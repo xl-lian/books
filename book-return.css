@@ -1,0 +1,11 @@
+.close-book {
+  flex: none;
+  margin-inline-end: auto;
+  color: var(--coral);
+  padding: .45em .65em;
+  font: 600 13px/1.2 system-ui, sans-serif;
+  text-decoration: none;
+  border-radius: 4px;
+}
+.close-book:hover { background: var(--surface-raised); }
+@media (max-width: 540px) { .toolbar, .langbar { flex-wrap: wrap; } }

@@ -3,60 +3,57 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>书架 · Books</title>
+  <title>在线书架 · Bookshelf</title>
   <link rel="stylesheet" href="theme.css?v=2">
-  <style>
-    body {
-      margin: 0;
-      background: var(--background);
-      color: var(--text);
-      font: 1rem/1.5 system-ui, sans-serif;
-    }
-    main {
-      width: var(--reading-width);
-      margin-inline: auto;
-      padding-block: clamp(2.5rem, 9vw, 7rem);
-    }
-    @media (max-width: 980px) {
-      main { width: calc(100% - 2rem); }
-    }
-    h1 {
-      margin: 0 0 1.25rem;
-      font-size: clamp(2rem, 6vw, 3.5rem);
-      color: var(--coral);
-    }
-    ul {
-      display: grid;
-      gap: .75rem;
-      margin: 0;
-      padding: 0;
-      list-style: none;
-    }
-    a {
-      display: block;
-      padding: 1rem 1.25rem;
-      border: 1px solid var(--border);
-      border-inline-start: 3px solid var(--accent);
-      border-radius: .5rem;
-      background: var(--surface);
-      color: var(--accent);
-      text-decoration: none;
-    }
-    li:first-child { --accent: var(--sage); }
-    li:nth-child(2) { --accent: var(--blue); }
-    li:last-child { --accent: var(--purple); }
-    a:hover, a:focus-visible { border-color: var(--accent); background: var(--surface-raised); }
-    strong { display: block; font-size: 1.12rem; }
-    span { color: var(--secondary); }
-  </style>
+  <link rel="stylesheet" href="bookshelf.css">
+  <script defer src="bookshelf.js"></script>
 </head>
 <body>
   <main>
-    <h1>书架</h1>
+    <header><h1>书架 <i lang="en">Bookshelf</i></h1><span>三本藏书</span></header>
     <ul>
-      <li><a href="Biology-on-Kaggle.html"><strong>Kaggle 生物建模竞赛之书</strong><span lang="en">Biology on Kaggle</span></a></li>
-      <li><a href="quantum-computing-book.html"><strong>量子计算与量子线路</strong><span lang="en">Quantum Computing &amp; Quantum Circuits</span></a></li>
-      <li><a href="Chemistry-book.html"><strong>Kaggle 化学建模竞赛手册</strong><span lang="en">Chemistry on Kaggle</span></a></li>
+      <li>
+        <a class="volume biology" id="biology" href="Biology-on-Kaggle.html" aria-label="打开《Kaggle 生物建模竞赛之书》">
+          <span class="binding">
+            <span class="endpaper" aria-hidden="true"><i>Biology on Kaggle</i><b>Kaggle 生物建模竞赛之书</b></span>
+            <span class="cover">
+              <span class="jacket">
+                <strong lang="en">Biology<br><i>on Kaggle</i></strong>
+                <img src="covers/biology.png" alt="" width="720" height="460">
+                <span class="imprint">Kaggle 生物建模竞赛之书</span>
+              </span>
+            </span>
+          </span>
+        </a>
+      </li>
+      <li>
+        <a class="volume quantum" id="quantum" href="quantum-computing-book.html" aria-label="打开《量子计算与量子线路》">
+          <span class="binding">
+            <span class="endpaper" aria-hidden="true"><i>Quantum Computing &amp; Quantum Circuits</i><b>量子计算与量子线路</b></span>
+            <span class="cover">
+              <span class="jacket">
+                <strong lang="en">Quantum<br><i>Computing</i></strong>
+                <img src="covers/quantum.png" alt="" width="720" height="460">
+                <span class="imprint">量子计算与量子线路</span>
+              </span>
+            </span>
+          </span>
+        </a>
+      </li>
+      <li>
+        <a class="volume chemistry" id="chemistry" href="Chemistry-book.html" aria-label="打开《Kaggle 化学建模竞赛手册》">
+          <span class="binding">
+            <span class="endpaper" aria-hidden="true"><i>Chemistry on Kaggle</i><b>Kaggle 化学建模竞赛手册</b></span>
+            <span class="cover">
+              <span class="jacket">
+                <strong lang="en">Chemistry<br><i>on Kaggle</i></strong>
+                <img src="covers/chemistry.png" alt="" width="720" height="460">
+                <span class="imprint">Kaggle 化学建模竞赛手册</span>
+              </span>
+            </span>
+          </span>
+        </a>
+      </li>
     </ul>
   </main>
 </body>

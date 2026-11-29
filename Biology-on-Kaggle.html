@@ -109,6 +109,7 @@ footer{color:var(--muted);font-size:13px;text-align:center;margin-top:60px}
 @media (max-width:980px){nav.toc{position:relative;height:auto;border-right:none;border-bottom:1px solid var(--rule)}.page{padding:0 20px}.toolbar{padding:9px 20px}.tl .row,.tl .axis{grid-template-columns:120px 1fr}.cover h1{font-size:34px}}
 @media print{nav.toc,.toolbar{display:none}h2.chap{page-break-before:always}}
 </style>
+<link rel="stylesheet" href="book-return.css">
 </head>
 <body class="lang-both">
 <div class="book-layout">
@@ -145,7 +146,8 @@ footer{color:var(--muted);font-size:13px;text-align:center;margin-top:60px}
   </ol>
 </nav>
 <main>
-<div class="toolbar"><span>Language · 语言</span>
+<div class="toolbar">
+  <a class="close-book" href="./?close=biology">‹ 合上书</a><span>Language · 语言</span>
   <button data-l="both" class="on">EN + 中文</button>
   <button data-l="en">English</button>
   <button data-l="zh">中文</button>
