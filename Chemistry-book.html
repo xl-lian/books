@@ -160,6 +160,7 @@ body:not(.only-en):not(.only-zh) .zh.plain{border-left:0;padding-left:0}
 <div class="en"><p>Eight competitions, three years. The <strong>generalization gap</strong> column is the single most useful thing to look at: it is how far the private test set sits from the training distribution, and it predicts almost everything else about how the competition played out.</p></div>
 <div class="zh"><p>八场比赛，三年。最值得先看的是<strong>泛化鸿沟</strong>这一列：它衡量私榜测试集离训练分布有多远，而比赛的几乎所有其他特征都由它决定。</p></div>
 
+<div class="table-scroll competition-table">
 <table>
 <tr><th>Competition 竞赛</th><th>Dates 时间</th><th>Task 任务</th><th>Metric 指标</th><th>Teams 队伍</th><th>Gap 鸿沟</th></tr>
 <tr><td>Open Problems – Single-Cell Perturbations</td><td>2023-09 → 11</td><td>Drug × cell type → differential expression<br><span class="zh plain">小分子×细胞类型 → 差异表达</span></td><td>MRRMSE</td><td>NeurIPS track</td><td>Unseen drug/cell pairs 未见组合</td></tr>
@@ -171,6 +172,7 @@ body:not(.only-en):not(.only-zh) .zh.plain{border-left:0;padding-left:0}
 <tr><td>Enveda CASMI 2026 <span class="tag live">live</span></td><td>2026-09 → 12</td><td>LC-MS/MS spectra → 2D structure<br><span class="zh plain">LC-MS/MS 谱 → 二维结构</span></td><td>MRR@25</td><td>~2,700</td><td>Unpublished natural products 未发表天然产物</td></tr>
 <tr><td>TasteBench (community)</td><td>2026</td><td>Molecule → sweet/bitter/sour/umami<br><span class="zh plain">分子 → 甜/苦/酸/鲜</span></td><td>Accuracy-type</td><td>community</td><td>Random-ish 接近随机划分</td></tr>
 </table>
+</div>
 
 <div class="card">
 <h5>The one-sentence version 一句话版本</h5>
@@ -271,6 +273,7 @@ body:not(.only-en):not(.only-zh) .zh.plain{border-left:0;padding-left:0}
 <section id="b3">
 <h3 class="ch">3. Model families and when each wins<span class="zh-title">模型谱系：各自何时取胜</span></h3>
 
+<div class="table-scroll">
 <table>
 <tr><th>Family 模型族</th><th>Wins when 取胜条件</th><th>Seen in 出现于</th></tr>
 <tr><td>GBDT (XGBoost / LightGBM / CatBoost) on fingerprints + descriptors</td><td>&lt; ~50k labels, tabular-friendly target, heavy feature engineering available<br><span class="zh plain">标签 &lt; 约 5 万、目标适合表格建模、可大量做特征工程</span></td><td>Open Polymer (dominant), photostability, most baselines</td></tr>
@@ -282,6 +285,7 @@ body:not(.only-en):not(.only-zh) .zh.plain{border-left:0;padding-left:0}
 <tr><td>Transformer with pairwise bias (triangular updates)</td><td>Sequence tasks where <em>pairs</em> of positions interact — base pairing, fragments<br><span class="zh plain">位置之间成对相互作用的序列任务——碱基配对、碎片</span></td><td>Ribonanza, RibonanzaNet, RNA 3D</td></tr>
 <tr><td>Retrieval + learning-to-rank</td><td>Output space is a huge discrete library you can enumerate<br><span class="zh plain">输出空间是可枚举的巨大离散库</span></td><td>CASMI 2026</td></tr>
 </table>
+</div>
 
 <div class="card">
 <h5>The inverse-complexity rule 复杂度反比律</h5>
@@ -482,6 +486,7 @@ body:not(.only-en):not(.only-zh) .zh.plain{border-left:0;padding-left:0}
 <span class="tag">Sep–Dec 2023</span><span class="tag">755 teams</span><span class="tag">MAE</span><span class="tag">$100,000</span>
 
 <div class="factbox card">
+<div class="table-scroll">
 <table>
 <tr><td>Task 任务</td><td>RNA sequence → per-nucleotide chemical reactivity for two reagents (DMS and SHAPE 2A3)</td></tr>
 <tr><td>Train 训练</td><td>~800,000 sequences with 2A3 and DMS data (lengths 115–206)</td></tr>
@@ -490,6 +495,7 @@ body:not(.only-en):not(.only-zh) .zh.plain{border-left:0;padding-left:0}
 <tr><td>Metric 指标</td><td>MAE, predictions and data clipped to [0, 1]</td></tr>
 <tr><td>Participation 参与</td><td>891 participants, 755 teams; 20 teams beat the organizers' RNAdegformer baseline</td></tr>
 </table>
+</div>
 </div>
 
 <div class="en">
@@ -548,6 +554,7 @@ body:not(.only-en):not(.only-zh) .zh.plain{border-left:0;padding-left:0}
 <span class="tag">Apr–Jul 2024</span><span class="tag">~1,950 teams</span><span class="tag">Mean average precision</span><span class="tag">Leash Biosciences</span>
 
 <div class="factbox card">
+<div class="table-scroll">
 <table>
 <tr><td>Task 任务</td><td>Does this small molecule bind BRD4, EPHX2/SEH, or ALB/HSA?</td></tr>
 <tr><td>Data 数据</td><td>~300M examples aggregated from ~4 billion physical measurements; ~133M molecules, all sharing one triazine core</td></tr>
@@ -556,6 +563,7 @@ body:not(.only-en):not(.only-zh) .zh.plain{border-left:0;padding-left:0}
 <tr><td>Metric 指标</td><td>Average precision computed per (protein, split) group, then averaged</td></tr>
 <tr><td>Result 结果</td><td>Winner: 1st of ~1,950 teams — and essentially zero generalization to the new library</td></tr>
 </table>
+</div>
 </div>
 
 <div class="en">
@@ -654,6 +662,7 @@ body:not(.only-en):not(.only-zh) .zh.plain{border-left:0;padding-left:0}
 <span class="tag">Mar 24 – Apr 26, 2025</span><span class="tag">522 entrants</span><span class="tag">MSLE</span><span class="tag">$150 total prizes</span>
 
 <div class="factbox card">
+<div class="table-scroll">
 <table>
 <tr><td>Task 任务</td><td>Predict T80, the photobleaching lifetime (time for absorbance to fall to 80% of initial under constant irradiation)</td></tr>
 <tr><td>Train 训练</td><td><strong>42 molecules</strong>, each with a SMILES, 144 precomputed features (RDKit + TD-DFT), and a measured T80</td></tr>
@@ -662,12 +671,14 @@ body:not(.only-en):not(.only-zh) .zh.plain{border-left:0;padding-left:0}
 <tr><td>Activity 参与</td><td>729 submissions from 522 entrants</td></tr>
 </table>
 </div>
+</div>
 
 <div class="en">
 <h4>Why this tiny competition matters more than its prize money</h4>
 <p>University of Illinois chemists had published a photostability study and an in-house model. They then used automated "block chemistry" to <em>synthesize nine new light-harvesting molecules specifically as a blinded community test set</em>, and asked Kaggle to beat them. This is the cleanest experimental design in this book: a genuinely prospective test on compounds that did not exist when the training data was published.</p>
 
 <h4>The results</h4>
+<div class="table-scroll">
 <table>
 <tr><th>Entry</th><th>Method</th><th>MSLE</th></tr>
 <tr><td>1st (anonymous)</td><td>All RDKit features → <code>SelectFromModel</code> keeps top 35 (trained on log T80) → <strong>linear-kernel SVR</strong></td><td><strong>1.026</strong></td></tr>
@@ -675,6 +686,7 @@ body:not(.only-en):not(.only-zh) .zh.plain{border-left:0;padding-left:0}
 <tr><td>Best pretrained</td><td>ChemBERTa embeddings → Ridge</td><td>1.760</td></tr>
 <tr><td>Organizers' in-house</td><td>4-feature SVR with RBF kernel (chosen for interpretability)</td><td>3.051</td></tr>
 </table>
+</div>
 <p>The top three community entries all beat the in-house model. The pretrained-embedding entry came last among the serious attempts, and the authors attribute that to model complexity outweighing a 42-sample dataset.</p>
 
 <h4>The scientific payoff</h4>
@@ -698,6 +710,7 @@ body:not(.only-en):not(.only-zh) .zh.plain{border-left:0;padding-left:0}
 <p>伊利诺伊大学的化学家此前发表过一项光稳定性研究和一个内部模型。随后他们用自动化"积木化学"<em>专门合成了九个新的捕光分子作为盲测集</em>，拿到 Kaggle 上请社区来打败自己。这是本书中实验设计最干净的一场：对训练数据发表时尚不存在的化合物做真正的前瞻性测试。</p>
 
 <h4>结果</h4>
+<div class="table-scroll">
 <table>
 <tr><th>名次</th><th>方法</th><th>MSLE</th></tr>
 <tr><td>第 1（匿名）</td><td>生成全部 RDKit 特征 → <code>SelectFromModel</code> 选出前 35 个（在 log T80 上训练）→ <strong>线性核 SVR</strong></td><td><strong>1.026</strong></td></tr>
@@ -705,6 +718,7 @@ body:not(.only-en):not(.only-zh) .zh.plain{border-left:0;padding-left:0}
 <tr><td>最佳预训练方案</td><td>ChemBERTa 嵌入 → Ridge 回归</td><td>1.760</td></tr>
 <tr><td>主办方内部模型</td><td>4 特征 + RBF 核 SVR（为可解释性而选）</td><td>3.051</td></tr>
 </table>
+</div>
 <p>社区前三名全部击败了内部模型。而预训练嵌入方案在认真的尝试中垫底，作者归因于：在 42 个样本的数据集上，模型复杂度得不偿失。</p>
 
 <h4>科学收获</h4>
@@ -731,6 +745,7 @@ body:not(.only-en):not(.only-zh) .zh.plain{border-left:0;padding-left:0}
 <span class="tag">Jun 16 – Sep 15, 2025</span><span class="tag">~2,000–2,240 teams</span><span class="tag">Weighted MAE</span><span class="tag">10,000+ registrations</span>
 
 <div class="factbox card">
+<div class="table-scroll">
 <table>
 <tr><td>Task 任务</td><td>Polymer SMILES (monomer with <code>*</code> attachment points) → five properties</td></tr>
 <tr><td>Properties 性质</td><td>Tg (glass transition, °C) · FFV (fractional free volume) · TC (thermal conductivity, W·m⁻¹·K⁻¹) · Rg (radius of gyration, Å) · Density (g·cm⁻³)</td></tr>
@@ -740,6 +755,7 @@ body:not(.only-en):not(.only-zh) .zh.plain{border-left:0;padding-left:0}
 <tr><td>Metric 指标</td><td>wMAE with <code>w_i = (1/r_i) · K√(1/n_i) / Σ√(1/n_j)</code></td></tr>
 <tr><td>Participation 参与</td><td>&gt;10,000 registrations, ~2,600 participants, ~2,000 teams, 50,000 submissions, 100+ countries</td></tr>
 </table>
+</div>
 </div>
 
 <div class="en">
@@ -882,6 +898,7 @@ body:not(.only-en):not(.only-zh) .zh.plain{border-left:0;padding-left:0}
 <span class="tag live">Live · ends 14 Dec 2026</span><span class="tag">~2,700 teams</span><span class="tag">MRR@25</span><span class="tag">$50,000</span>
 
 <div class="factbox card">
+<div class="table-scroll">
 <table>
 <tr><td>Task 任务</td><td>Given a molecule's LC-MS/MS spectra, output up to 25 ranked candidate SMILES</td></tr>
 <tr><td>Metric 指标</td><td>MRR@25 on the tautomer-canonical <strong>InChIKey-14</strong>: 1/rank of the first correct structure, 0 if absent. Rank 1 = 1.0, rank 2 = 0.5, rank 25 = 0.04</td></tr>
@@ -890,6 +907,7 @@ body:not(.only-en):not(.only-zh) .zh.plain{border-left:0;padding-left:0}
 <tr><td>Format 形式</td><td>Kaggle code competition: notebook, CPU or GPU, ≤ 9 h, no internet; public external data and pretrained models allowed</td></tr>
 <tr><td>Timeline 时间</td><td>Start 14 Sep 2026 · entry/merge deadline 7 Dec 2026 · final submission 14 Dec 2026</td></tr>
 </table>
+</div>
 </div>
 
 <div class="en">

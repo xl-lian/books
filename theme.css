@@ -33,12 +33,21 @@
 
   .book-layout > main {
     min-width: 0;
+    overflow-wrap: anywhere;
   }
 
   .book-layout > .toc {
     width: min(100%, 20rem);
     justify-self: end;
     overflow-wrap: anywhere;
+  }
+
+  .table-scroll {
+    overflow-x: auto;
+  }
+
+  .competition-table > table {
+    min-width: 35rem;
   }
 }
 

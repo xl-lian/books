@@ -193,6 +193,7 @@ footer{color:var(--muted);font-size:13px;text-align:center;margin-top:60px}
   <div class="legend"><span><i class="c-mol"></i>Molecules · 分子</span><span><i class="c-cell"></i>Cells · 细胞</span><span><i class="c-img"></i>3D bio-imaging · 三维成像</span><span><i class="c-eco"></i>Organisms &amp; ecosystems · 生物与生态</span></div>
 </div>
 
+<div class="table-scroll competition-table">
 <table class="data">
 <thead><tr><th>Competition · 竞赛</th><th>Task · 任务</th><th>Metric · 指标</th><th>What won · 致胜思路</th></tr></thead>
 <tbody>
@@ -212,6 +213,7 @@ footer{color:var(--muted);font-size:13px;text-align:center;margin-top:60px}
 <tr><td>BirdCLEF+ 2026</td><td>234 taxa in Pantanal soundscapes</td><td>Macro ROC-AUC</td><td>Distill into Perch 2.0 embedding space; ecological priors</td></tr>
 <tr><td>Biohub Cell Tracking (2026)</td><td>3D+time nuclei tracking &amp; lineage</td><td>Edge Jaccard + 0.1·division Jaccard</td><td>Tracking-by-detection, flow-based instances, visual tracker</td></tr>
 </tbody></table>
+</div>
 <p class="zh">上表中文要点：Ribonanza 用带碱基配对概率注意力偏置的 Transformer；单细胞扰动用简单编码 + 目标统计量 + 小型 RNN/CNN；SenNet 用 2.5D/3D U-Net 与稀疏标签伪标注；BELKA 用化学分词的小型 Transformer 与 MLM 预训练；BirdCLEF 系列靠伪标签、蒸馏与 CPU 推理优化；冷冻电镜两场比赛都靠三维热图/分割 + 强数据增强 + 集成；RNA 3D 两场都由“模板建模（TBM）+ 深度模型”主导；CAFA 6 靠蛋白语言模型嵌入 + 同源信息 + 基于 GO 结构的集成；FathomNet 靠分类学感知的损失与最小风险解码；Image2Biomass 靠视觉基础模型特征，冠军把问题重构为“计数”；细胞追踪冠军采用“先检测再追踪”的流程。</p>
 <p class="en"><em>Metric note:</em> the BELKA metric was changed during the competition to average precision computed per (split, protein) group and then averaged. The Image2Biomass weights follow the organizers' dataset paper.</p>
 <p class="zh"><em>指标说明：</em>BELKA 在比赛中途把指标改为按（划分, 蛋白）分组计算平均精度后再取平均。Image2Biomass 的权重依据主办方的数据集论文。</p>
@@ -265,6 +267,7 @@ footer{color:var(--muted);font-size:13px;text-align:center;margin-top:60px}
 <h2 class="chap" id="ch2"><span class="num">Chapter 2 · 第 2 章</span>The recurring ML toolkit<span class="zh">反复出现的机器学习工具箱</span></h2>
 
 <h3>2.1 Foundation models you will meet<span class="zh">2.1 你会遇到的基础模型</span></h3>
+<div class="table-scroll">
 <table class="data">
 <thead><tr><th>Domain · 领域</th><th>Models · 模型</th><th>Typical use · 典型用法</th></tr></thead>
 <tbody>
@@ -276,6 +279,7 @@ footer{color:var(--muted);font-size:13px;text-align:center;margin-top:60px}
 <tr><td>3D volumes</td><td>MONAI (FlexibleUNet, SegResNet, DynUNet), nnU-Net, 3D ResNets</td><td>Segmentation / heatmap detection</td></tr>
 <tr><td>Bioacoustics</td><td>Google Perch / bird vocalization classifier, BirdNET</td><td>Pseudo-labels, teacher for distillation</td></tr>
 </tbody></table>
+</div>
 <p class="zh">要点：RNA 领域常用 RibonanzaNet 系列（源自 Kaggle 竞赛）、DRfold2；共折叠模型有 Protenix（AlphaFold 3 的开源复现）、Boltz-2 和 RNAPro；蛋白任务用 ESM-2、ProtT5 冻结嵌入；化学用 ChemBERTa、ECFP、图神经网络；视觉用 DINOv3、SigLIP 等；三维体数据用 MONAI 与 nnU-Net；生物声学用 Google Perch 生成伪标签或充当蒸馏教师。</p>
 
 <h3>2.2 Metrics and what they reward<span class="zh">2.2 评估指标及其“偏好”</span></h3>
@@ -425,6 +429,7 @@ footer{color:var(--muted);font-size:13px;text-align:center;margin-top:60px}
 <p class="en">A LightGBM model predicts the TM-score of each query–template pair (about 198K training pairs), using RNA alignment similarity, text similarity of PDB descriptions (PubMedBERT embeddings), protein similarity (BLOSUM62), DNA/ligand similarity (Morgan-fingerprint Tanimoto) and composition counts. Fixed slots: 2 TBM, 2 Protenix, 1 RNAPro. RNAPro and Protenix ran in parallel on two T4 GPUs with 100 diffusion steps and MSA depth capped at 2,048; sequences over 448 nt were split with 96-nt overlap and stitched by Kabsch alignment.</p>
 <p class="zh">用 LightGBM 预测每个“查询–模板”对的 TM-score（约 19.8 万个训练对），特征包括 RNA 比对相似度、PDB 描述文本相似度（PubMedBERT 嵌入）、蛋白相似度（BLOSUM62）、DNA/配体相似度（Morgan 指纹 Tanimoto）以及组成计数。名额固定为 TBM×2、Protenix×2、RNAPro×1。RNAPro 与 Protenix 在两块 T4 上并行运行，扩散步数 100，MSA 深度上限 2,048；448 nt 以上序列以 96 nt 重叠切块，再用 Kabsch 叠合拼接。</p></div>
 </div>
+<div class="table-scroll">
 <table class="data">
 <thead><tr><th>Place · 名次</th><th>Distinctive idea · 特色思路</th></tr></thead>
 <tbody>
@@ -434,6 +439,7 @@ footer{color:var(--muted);font-size:13px;text-align:center;margin-top:60px}
 <tr><td>8th</td><td>Secondary structure (ViennaRNA) inside the alignment; Hungarian matching for multi-chain templates · 比对中加入 ViennaRNA 二级结构；多链模板用匈牙利匹配</td></tr>
 <tr><td>9th</td><td>Ignored the public LB and trusted local validation; generalized well to targets with few strong templates · 忽略公榜、信任本地验证；在强模板稀少的目标上泛化良好</td></tr>
 </tbody></table>
+</div>
 <div class="box warn"><div class="lbl">What did not work · 无效的尝试</div>
 <p class="en">Reported failures across top teams: reranking Protenix samples by their own confidence, fine-tuning Protenix in general, averaging multiple templates in coordinate space (often hurt multi-template cases), and explicit secondary-structure constraints.</p>
 <p class="zh">前排队伍报告的失败尝试：按 Protenix 自身置信度重排样本、一般性的 Protenix 微调、在坐标空间平均多个模板（多模板情况常常变差）、显式二级结构约束。</p></div>
@@ -685,6 +691,7 @@ footer{color:var(--muted);font-size:13px;text-align:center;margin-top:60px}
 </div>
 
 <h3>What the organizers measured<span class="zh">主办方的量化结论</span></h3>
+<div class="table-scroll">
 <table class="data">
 <thead><tr><th>Finding · 发现</th><th>Evidence · 证据</th></tr></thead>
 <tbody>
@@ -694,6 +701,7 @@ footer{color:var(--muted);font-size:13px;text-align:center;margin-top:60px}
 <tr><td>Over-picking is the real downstream risk · 过度挑选是真正的下游风险</td><td>It was the main failure mode for subtomogram averaging, though averaging tolerated moderate false positives · 它是子断层平均的主要失败模式，不过平均过程对中等程度的假阳性尚可容忍</td></tr>
 <tr><td>Borrowing the unscored class helped · 借用未计分类别有帮助</td><td>First place used beta-amylase labels in training, which improved beta-galactosidase predictions · 冠军在训练中使用了 β-淀粉酶标签，从而改善了 β-半乳糖苷酶的预测</td></tr>
 </tbody></table>
+</div>
 <p class="en">The winners' annotations were released on the CryoET Data Portal as a benchmark resource, and first-place picks for several species were deposited in the EMDB as subtomogram averages (for example apo-ferritin at about 6.0 Å and virus-like particles at about 5.2 Å), which is a real scientific output from a Kaggle leaderboard.</p>
 <p class="zh">获奖者的标注作为基准资源发布在 CryoET Data Portal 上，冠军方案对若干物种的挑选结果以子断层平均的形式存入 EMDB（例如脱铁铁蛋白约 6.0 Å、类病毒颗粒约 5.2 Å）——这是 Kaggle 榜单带来的真实科学产出。</p>
 <div class="box key"><div class="lbl">Takeaways · 要点</div>
@@ -930,6 +938,7 @@ footer{color:var(--muted);font-size:13px;text-align:center;margin-top:60px}
 <h3>15.1 The metric is half the problem<span class="zh">15.1 指标就是问题的一半</span></h3>
 <p class="en">In almost every chapter, a substantial share of the winning margin came from the decision rule rather than the model.</p>
 <p class="zh">几乎每一章中，致胜优势的相当一部分来自决策规则，而非模型本身。</p>
+<div class="table-scroll">
 <table class="data">
 <thead><tr><th>Metric · 指标</th><th>Implied strategy · 隐含策略</th><th>Seen in · 出现于</th></tr></thead>
 <tbody>
@@ -941,6 +950,7 @@ footer{color:var(--muted);font-size:13px;text-align:center;margin-top:60px}
 <tr><td>Adjusted edge Jaccard</td><td>Jointly optimize the output graph against a surrogate of the metric · 针对指标的代理目标，对输出图做联合优化</td><td>Biohub cell tracking</td></tr>
 <tr><td>Surface Dice</td><td>3D consistency across 2D predictions is what is scored · 评分的是二维预测在三维上的一致性</td><td>SenNet + HOA</td></tr>
 </tbody></table>
+</div>
 <p class="en">A practical habit: before writing any model code, write the scoring function yourself, then ask what the cheapest way to score well on it would be if you had no model at all. That answer is your real baseline, and sometimes — as with "predict all zeros" in single-cell perturbations — it is uncomfortably strong.</p>
 <p class="zh">一个实用习惯：动手写模型代码之前，先自己实现评分函数，然后问：如果完全没有模型，拿高分最省力的办法是什么？这个答案就是你真正的基线——有时它强得令人不安，比如单细胞扰动任务中的“全预测为零”。</p>
 
@@ -1048,6 +1058,7 @@ footer{color:var(--muted);font-size:13px;text-align:center;margin-top:60px}
 <hr class="soft">
 
 <h2 class="chap" id="gloss"><span class="num">Appendix A · 附录 A</span>Glossary<span class="zh">术语表</span></h2>
+<div class="table-scroll">
 <table class="data">
 <thead><tr><th>Term · 术语</th><th>Meaning · 含义</th></tr></thead>
 <tbody>
@@ -1071,6 +1082,7 @@ footer{color:var(--muted);font-size:13px;text-align:center;margin-top:60px}
 <tr><td>Kabsch alignment · Kabsch 叠合</td><td>Optimal rigid superposition of two point sets; used to stitch chunked structure predictions · 两组点的最优刚体叠合；用于拼接分块的结构预测</td></tr>
 <tr><td>Histogram matching · 直方图匹配</td><td>Rank-based remapping of one model's outputs onto another's distribution so they can be ensembled · 基于排序把一个模型的输出重映射到另一个的分布，以便集成</td></tr>
 </tbody></table>
+</div>
 
 <h2 class="chap" id="sources"><span class="num">Appendix B · 附录 B</span>Sources<span class="zh">参考资料</span></h2>
 <p class="en">Primary sources used in compiling this book. Competition pages are at <code>kaggle.com/competitions/&lt;slug&gt;</code>; solution write-ups are under <code>/writeups/</code> or <code>/discussion/</code> on the same pages.</p>
