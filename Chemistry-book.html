@@ -1,0 +1,1281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chemistry on Kaggle, 2023–2026 · Kaggle 化学建模竞赛手册</title>
+<style>
+:root{
+  --bg:#fbfaf7; --ink:#1c1b19; --muted:#6b6660; --rule:#e2ddd4;
+  --accent:#8a3324; --accent2:#1f4f4a; --chip:#f1ede4; --code:#f5f2ea;
+  --maxw:860px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#15151a; --ink:#e9e6e0; --muted:#a09a92; --rule:#30303a;
+         --accent:#e08a6a; --accent2:#7fc4b8; --chip:#232330; --code:#1d1d25; }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font:17px/1.65 ui-serif,Georgia,"Songti SC","Noto Serif SC",serif;
+  -webkit-font-smoothing:antialiased;
+}
+header.book{
+  padding:72px 24px 40px; border-bottom:1px solid var(--rule); text-align:center;
+}
+header.book .kicker{font:600 12px/1 ui-sans-serif,system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);}
+header.book h1{font-size:clamp(28px,5vw,44px);line-height:1.15;margin:18px 0 6px;font-weight:600}
+header.book h2{font-size:clamp(18px,3vw,24px);font-weight:400;color:var(--muted);margin:0 0 18px}
+header.book .meta{font:13px/1.6 ui-sans-serif,system-ui,sans-serif;color:var(--muted)}
+.wrap{display:grid;grid-template-columns:260px minmax(0,1fr);gap:0;max-width:1200px;margin:0 auto}
+nav.toc{
+  position:sticky;top:46px;align-self:start;max-height:calc(100vh - 46px);overflow:auto;
+  padding:28px 18px 60px;border-right:1px solid var(--rule);
+  font:14px/1.5 ui-sans-serif,system-ui,sans-serif;
+}
+nav.toc h3{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:22px 0 8px}
+nav.toc a{display:block;padding:4px 0;color:var(--ink);text-decoration:none;border-left:2px solid transparent;padding-left:10px}
+nav.toc a:hover{color:var(--accent);border-left-color:var(--accent)}
+main{padding:36px 32px 120px;max-width:var(--maxw)}
+section{scroll-margin-top:72px;padding-bottom:10px}
+h2.part{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);
+  font-family:ui-sans-serif,system-ui,sans-serif;margin:64px 0 4px;padding-top:24px;border-top:1px solid var(--rule)}
+h3.ch{font-size:27px;line-height:1.25;margin:10px 0 4px;font-weight:600}
+h3.ch .zh-title{display:block;font-size:19px;color:var(--muted);font-weight:400;margin-top:4px}
+h4{font-size:19px;margin:30px 0 8px;font-weight:600}
+h5{font-size:15px;margin:20px 0 6px;font-weight:600;font-family:ui-sans-serif,system-ui,sans-serif;letter-spacing:.01em}
+p{margin:10px 0}
+ul,ol{margin:10px 0 10px 22px;padding:0}
+li{margin:5px 0}
+a{color:var(--accent)}
+code{font:0.88em/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--code);padding:1px 5px;border-radius:4px}
+pre{background:var(--code);padding:14px 16px;border-radius:8px;overflow:auto;border:1px solid var(--rule)}
+pre code{background:none;padding:0;font-size:13px}
+blockquote{margin:16px 0;padding:10px 18px;border-left:3px solid var(--accent2);color:var(--muted);font-style:italic}
+table{border-collapse:collapse;width:100%;margin:16px 0;font:14px/1.5 ui-sans-serif,system-ui,sans-serif}
+th,td{border-bottom:1px solid var(--rule);padding:8px 10px;text-align:left;vertical-align:top}
+th{font-weight:600;background:var(--chip)}
+.card{border:1px solid var(--rule);border-radius:10px;padding:16px 18px;margin:18px 0;background:var(--chip)}
+.card h5{margin-top:0}
+.factbox{font:13px/1.6 ui-sans-serif,system-ui,sans-serif}
+.factbox table{margin:0}
+.factbox td:first-child{width:34%;color:var(--muted)}
+.tag{display:inline-block;font:600 11px/1 ui-sans-serif,system-ui,sans-serif;letter-spacing:.08em;
+  text-transform:uppercase;background:var(--chip);border:1px solid var(--rule);color:var(--muted);
+  padding:5px 8px;border-radius:999px;margin:0 6px 6px 0}
+.tag.live{background:var(--accent);color:#fff;border-color:var(--accent)}
+.src{font:12px/1.6 ui-sans-serif,system-ui,sans-serif;color:var(--muted);margin-top:14px}
+.src a{color:var(--muted)}
+.lead{font-size:18px;color:var(--muted)}
+hr{border:0;border-top:1px solid var(--rule);margin:34px 0}
+/* language switch */
+.langbar{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--rule);
+  padding:10px 32px;display:flex;gap:8px;align-items:center;
+  font:13px/1 ui-sans-serif,system-ui,sans-serif}
+.langbar span{color:var(--muted);margin-right:4px}
+.langbar button{font:inherit;padding:7px 14px;border-radius:999px;border:1px solid var(--rule);
+  background:transparent;color:var(--ink);cursor:pointer}
+.langbar button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+body.only-en .zh{display:none}
+body.only-zh .en{display:none}
+.zh{font-family:ui-serif,"Songti SC","Noto Serif SC",Georgia,serif}
+body:not(.only-en):not(.only-zh) .zh{border-left:2px solid var(--rule);padding-left:14px;margin-left:0;color:var(--ink)}
+body:not(.only-en):not(.only-zh) .zh.plain{border-left:0;padding-left:0}
+@media (max-width:900px){
+  .wrap{grid-template-columns:1fr}
+  nav.toc{position:static;max-height:none;border-right:0;border-bottom:1px solid var(--rule)}
+  main{padding:24px 18px 80px}
+  .langbar{padding:10px 18px}
+}
+@media print{
+  nav.toc,.langbar{display:none}
+  .wrap{display:block} main{max-width:none;padding:0}
+  body{font-size:11pt;background:#fff;color:#000}
+  h3.ch{page-break-after:avoid} section{page-break-inside:auto}
+}
+</style>
+</head>
+<body>
+
+<header class="book">
+  <div class="kicker">A field guide · 实战手册</div>
+  <h1>Chemistry on Kaggle, 2023–2026</h1>
+  <h2>Kaggle 化学建模竞赛：基础知识与顶尖解法</h2>
+  <div class="meta">Eight competitions · base knowledge, data generation, winning solutions, and transferable tactics<br>
+  八场竞赛 · 基础知识、数据来源、冠军方案与可迁移的套路 &nbsp;|&nbsp; Compiled 22 Nov 2026</div>
+</header>
+
+<div class="langbar">
+  <span>Language 语言</span>
+  <button data-lang="both" aria-pressed="true">Bilingual 双语</button>
+  <button data-lang="en" aria-pressed="false">English</button>
+  <button data-lang="zh" aria-pressed="false">中文</button>
+</div>
+
+<div class="wrap">
+<nav class="toc">
+  <h3>Front matter</h3>
+  <a href="#intro">How to read this book 导读</a>
+  <a href="#map">The competition map 竞赛地图</a>
+  <h3>Part I · Base knowledge 基础</h3>
+  <a href="#b1">1. Molecules as data 分子的数字化</a>
+  <a href="#b2">2. Representations 表征</a>
+  <a href="#b3">3. Model families 模型谱系</a>
+  <a href="#b4">4. Splits &amp; metrics 划分与指标</a>
+  <a href="#b5">5. Where labels come from 标签从哪来</a>
+  <a href="#b6">6. The playbook 通用打法</a>
+  <h3>Part II · Competitions 竞赛</h3>
+  <a href="#c1">1. Single-Cell Perturbations 2023</a>
+  <a href="#c2">2. Stanford Ribonanza 2023–24</a>
+  <a href="#c3">3. BELKA 2024</a>
+  <a href="#c4">4. Photostability 2025</a>
+  <a href="#c5">5. Open Polymer 2025</a>
+  <a href="#c6">6. Enveda CASMI 2026 <span style="color:var(--accent)">●</span></a>
+  <a href="#c7">7. Also worth knowing 其他</a>
+  <h3>Part III · Synthesis 总结</h3>
+  <a href="#s1">What wins, what doesn't 规律</a>
+  <a href="#s2">A reusable pipeline 可复用流水线</a>
+  <a href="#s3">Generating ideas 想法从哪来</a>
+  <a href="#s4">Reading list 延伸阅读</a>
+  <a href="#sources">Sources 资料来源</a>
+</nav>
+
+<main>
+
+<section id="intro">
+<h2 class="part">Front matter</h2>
+<h3 class="ch">How to read this book<span class="zh-title">导读</span></h3>
+
+<div class="en">
+<p class="lead">Between late 2023 and late 2026, Kaggle hosted a remarkable run of chemistry competitions: binding affinity from a DNA-encoded library of 133 million molecules, five polymer properties from molecular-dynamics labels, RNA chemical reactivity, photostability from 42 training molecules, and — running as this is written — structure elucidation from tandem mass spectra.</p>
+<p>They look unrelated. They are not. Every one of them is the same shape of problem: <em>a chemical object, encoded as a string or a graph, mapped to a number or a label that was expensive to measure, where the test set deliberately sits somewhere the training set does not.</em> The winning moves repeat across all of them, and so do the traps.</p>
+<p>Part I is the base knowledge: what a SMILES is, what a fingerprint buys you, which model families actually win, and how chemistry-specific splits break the CV habits you brought from tabular competitions. Part II is one chapter per competition: the chemistry, the data, the metric, what the top teams actually did, and what the organizers concluded afterwards. Part III pulls out the patterns and turns them into a checklist you can run against your next competition.</p>
+<p>A note on honesty: where a number comes from an organizer's post-competition paper or a host's public write-up, it is cited at the end of the chapter. Where a detail comes from a participant's blog or repo, it is marked as such. Some write-ups live behind Kaggle's login and are summarized second-hand; those are flagged.</p>
+</div>
+<div class="zh">
+<p class="lead">2023 年底到 2026 年底，Kaggle 上出现了一批密集且高质量的化学类竞赛：1.33 亿分子 DNA 编码库的结合亲和力预测、分子动力学标注的五种聚合物性质、RNA 化学反应性、仅 42 个训练分子的光稳定性，以及正在进行中的——从串联质谱反推分子结构。</p>
+<p>它们看上去互不相干，其实是同一类问题：<em>把一个化学对象（字符串或图）映射到一个昂贵测得的数值或标签，而测试集被刻意放在训练集覆盖不到的地方。</em>获胜的招式在这些比赛里反复出现，踩过的坑也一样。</p>
+<p>第一部分是基础知识：SMILES 是什么、指纹能买到什么、哪些模型族真的能赢，以及化学特有的数据划分如何摧毁你从表格赛带来的 CV 习惯。第二部分每章讲一场比赛：化学背景、数据、指标、前排到底做了什么、主办方赛后的结论。第三部分把规律抽成一张可以直接对照执行的清单。</p>
+<p>关于可信度：来自主办方赛后论文或官方公开文章的数字，在每章末尾给出出处；来自选手博客或代码仓库的细节会单独标注。部分 writeup 需登录 Kaggle 才能查看，本书据二手材料转述，已在文中注明。</p>
+</div>
+</section>
+
+<section id="map">
+<h3 class="ch">The competition map<span class="zh-title">竞赛地图</span></h3>
+<div class="en"><p>Eight competitions, three years. The <strong>generalization gap</strong> column is the single most useful thing to look at: it is how far the private test set sits from the training distribution, and it predicts almost everything else about how the competition played out.</p></div>
+<div class="zh"><p>八场比赛，三年。最值得先看的是<strong>泛化鸿沟</strong>这一列：它衡量私榜测试集离训练分布有多远，而比赛的几乎所有其他特征都由它决定。</p></div>
+
+<table>
+<tr><th>Competition 竞赛</th><th>Dates 时间</th><th>Task 任务</th><th>Metric 指标</th><th>Teams 队伍</th><th>Gap 鸿沟</th></tr>
+<tr><td>Open Problems – Single-Cell Perturbations</td><td>2023-09 → 11</td><td>Drug × cell type → differential expression<br><span class="zh plain">小分子×细胞类型 → 差异表达</span></td><td>MRRMSE</td><td>NeurIPS track</td><td>Unseen drug/cell pairs 未见组合</td></tr>
+<tr><td>Stanford Ribonanza RNA Folding</td><td>2023-09 → 12</td><td>RNA sequence → per-base chemical reactivity<br><span class="zh plain">RNA 序列 → 每碱基化学反应性</span></td><td>MAE</td><td>755</td><td>Longer sequences 更长序列</td></tr>
+<tr><td>NeurIPS 2024 – BELKA (Leash Bio)</td><td>2024-04 → 07</td><td>Small molecule → binds 3 proteins?<br><span class="zh plain">小分子 → 是否结合三种蛋白</span></td><td>Mean average precision</td><td>~1,950</td><td>New building blocks + new library 新砌块+新文库</td></tr>
+<tr><td>Molecular Data Machine Learning (photostability)</td><td>2025-03 → 04</td><td>42 molecules + 144 features → lifetime T80<br><span class="zh plain">42 分子+144 特征 → 寿命 T80</span></td><td>MSLE</td><td>522 entrants</td><td>7 newly synthesized molecules 新合成分子</td></tr>
+<tr><td>Stanford RNA 3D Folding</td><td>2025-02 → 06</td><td>RNA sequence → 3D coordinates<br><span class="zh plain">RNA 序列 → 三维坐标</span></td><td>TM-score</td><td>two phases</td><td>Future-release structures 未来发布结构</td></tr>
+<tr><td>NeurIPS 2025 – Open Polymer Prediction</td><td>2025-06 → 09</td><td>Polymer SMILES → 5 properties<br><span class="zh plain">聚合物 SMILES → 五种性质</span></td><td>Weighted MAE</td><td>~2,000–2,240</td><td>Shifted Tg distribution Tg 分布漂移</td></tr>
+<tr><td>Enveda CASMI 2026 <span class="tag live">live</span></td><td>2026-09 → 12</td><td>LC-MS/MS spectra → 2D structure<br><span class="zh plain">LC-MS/MS 谱 → 二维结构</span></td><td>MRR@25</td><td>~2,700</td><td>Unpublished natural products 未发表天然产物</td></tr>
+<tr><td>TasteBench (community)</td><td>2026</td><td>Molecule → sweet/bitter/sour/umami<br><span class="zh plain">分子 → 甜/苦/酸/鲜</span></td><td>Accuracy-type</td><td>community</td><td>Random-ish 接近随机划分</td></tr>
+</table>
+
+<div class="card">
+<h5>The one-sentence version 一句话版本</h5>
+<div class="en"><p>When the gap is small, feature engineering and ensembling win. When the gap is large, <em>nothing</em> wins — and the competition's real output is the measurement that the field was over-claiming.</p></div>
+<div class="zh plain"><p>鸿沟小的时候，特征工程和集成取胜；鸿沟大的时候，<em>没有任何方法</em>取胜——这种比赛真正的产出，是量化了整个领域此前的过度宣称。</p></div>
+</div>
+</section>
+
+<section id="b1">
+<h2 class="part">Part I · Base knowledge 基础知识</h2>
+<h3 class="ch">1. Molecules as data<span class="zh-title">把分子变成数据</span></h3>
+
+<div class="en">
+<h4>SMILES, and why it is both a gift and a trap</h4>
+<p>A SMILES string writes a molecular graph as text: <code>CC(=O)Oc1ccccc1C(=O)O</code> is aspirin. Atoms are letters, bonds are implied or written (<code>=</code>, <code>#</code>), rings are opened and closed by digits, branches sit in parentheses, and lowercase letters mean aromatic atoms. Because it is text, every NLP tool in existence can be pointed at it — which is exactly what the top polymer solution did.</p>
+<p>The trap: the mapping is many-to-one. The same molecule has dozens of valid SMILES depending on which atom you start from. RDKit's <code>MolToSmiles</code> gives a <strong>canonical</strong> form, so always canonicalize before deduplicating or joining. Conversely, generating several non-canonical SMILES for the same molecule is a free augmentation — "SMILES enumeration" — and it appears in winning solutions in nearly every string-model competition in this book.</p>
+<p>Polymers add a wrinkle. A polymer is written as a <em>monomer with attachment points</em>, usually marked <code>[*]</code> or <code>*</code> (Open Polymer used <code>*</code>-terminated SMILES). The string describes a repeat unit, not the real chain, which is why "chain extension" augmentation — stitching the monomer to itself into a dimer or trimer — was a real idea in that competition rather than a gimmick.</p>
+
+<h4>InChI and InChIKey: the identity layer</h4>
+<p>If SMILES is how you write a molecule, InChI is how you <em>identify</em> it. The InChIKey is a 27-character hash: the first 14 characters (<strong>InChIKey-14</strong>, the "skeleton block") encode the 2D connectivity and are invariant to stereochemistry; the rest encodes stereo and charge. CASMI 2026 scores on exactly this first block after tautomer canonicalization — which tells you precisely how much the organizers expect you to get right (the flat skeleton) and what they forgive (stereocenters, tautomer choice, salt form).</p>
+<p>Tautomers are the quiet killer. Keto and enol forms are the same compound under most assays but different SMILES and different InChIKeys unless you canonicalize tautomers first. Any time you join two chemical datasets, the join key should be: strip salts → neutralize → canonical tautomer → InChIKey-14.</p>
+
+<h4>The vocabulary you actually need</h4>
+<ul>
+<li><strong>Scaffold</strong> — the ring system plus linkers with side chains stripped (Bemis–Murcko). The unit of "is this molecule really new?"</li>
+<li><strong>Functional group</strong> — a reactive substructure (carbonyl, amine, nitrile). Fingerprints detect these implicitly; descriptors count them explicitly.</li>
+<li><strong>Building block</strong> — a reagent attached to a core in combinatorial synthesis. Central to BELKA, where the split is defined over building blocks, not molecules.</li>
+<li><strong>Conformer</strong> — one 3D arrangement of a molecule. A molecule has many; picking one is already a modeling decision and a source of noise.</li>
+<li><strong>Adduct</strong> — in mass spectrometry, the ion the molecule picks up (+H, +NH₄, −H). It shifts observed mass, so you must subtract it before matching by formula.</li>
+</ul>
+</div>
+
+<div class="zh">
+<h4>SMILES：既是礼物也是陷阱</h4>
+<p>SMILES 用文本写出分子图：<code>CC(=O)Oc1ccccc1C(=O)O</code> 就是阿司匹林。原子是字母，键可省略或显式写（<code>=</code>、<code>#</code>），数字配对表示成环，括号表示支链，小写字母表示芳香原子。因为它是文本，所有 NLP 工具都能直接用上——这正是聚合物赛冠军方案干的事。</p>
+<p>陷阱在于多对一映射：同一个分子，从不同原子出发可以写出几十种合法 SMILES。RDKit 的 <code>MolToSmiles</code> 给出<strong>规范形式</strong>，所以去重和拼表之前必须先规范化。反过来，为同一分子生成多个非规范 SMILES 就是免费的数据增强——"SMILES enumeration"，本书中几乎每场用到字符串模型的比赛，前排都在用。</p>
+<p>聚合物还多一层。聚合物写成<em>带连接点的单体</em>，一般用 <code>[*]</code> 或 <code>*</code> 标记（Open Polymer 用 <code>*</code> 结尾的 SMILES）。这个字符串描述的是重复单元而非真实长链，所以"链延长"增强——把单体首尾相接成二聚体、三聚体——在那场比赛里是真有道理的做法，而不是花招。</p>
+
+<h4>InChI 与 InChIKey：身份层</h4>
+<p>如果说 SMILES 是书写分子的方式，InChI 就是<em>识别</em>分子的方式。InChIKey 是 27 字符哈希：前 14 位（<strong>InChIKey-14</strong>，骨架块）编码二维连接关系、对立体化学不敏感；后面编码立体与电荷。CASMI 2026 正是在互变异构规范化之后、按这前 14 位判分——这等于明确告诉你主办方要求你答对什么（平面骨架），又原谅什么（手性中心、互变异构选择、成盐形式）。</p>
+<p>互变异构是沉默的杀手。酮式与烯醇式在多数实验里是同一化合物，但 SMILES 和 InChIKey 不同，除非先做互变异构规范化。因此任何时候拼接两个化学数据集，连接键都应该是：去盐 → 中性化 → 规范互变异构 → InChIKey-14。</p>
+
+<h4>必须掌握的术语</h4>
+<ul>
+<li><strong>骨架 Scaffold</strong>——去掉侧链后的环系加连接子（Bemis–Murcko）。判断"这个分子是否真的新"的单位。</li>
+<li><strong>官能团</strong>——具反应性的子结构（羰基、胺、腈）。指纹隐式捕获它们，描述符显式计数。</li>
+<li><strong>砌块 Building block</strong>——组合合成中连接到核心上的试剂。BELKA 的关键：划分是按砌块而非按分子做的。</li>
+<li><strong>构象 Conformer</strong>——分子的一种三维排布。一个分子有很多构象；选哪个本身就是建模决策，也是噪声来源。</li>
+<li><strong>加合物 Adduct</strong>——质谱中分子带上的离子（+H、+NH₄、−H）。它会移动观测质量，按分子式匹配前必须扣掉。</li>
+</ul>
+</div>
+</section>
+
+<section id="b2">
+<h3 class="ch">2. Representations: what you feed the model<span class="zh-title">表征：到底喂给模型什么</span></h3>
+
+<div class="en">
+<p>Five families. Top solutions in this book almost always use at least three of them and blend.</p>
+
+<h5>1. Fingerprints — bit vectors of substructures</h5>
+<p><strong>Morgan / ECFP</strong> (circular fingerprints) hash every atom's neighborhood up to radius <em>r</em> into bits. ECFP4 means radius 2. This is the workhorse: <em>every single top-10 team in the Open Polymer Challenge used Morgan fingerprints.</em> <strong>MACCS</strong> is 166 hand-designed keys — small, interpretable, weak alone. <strong>Atom-pair</strong> and <strong>topological torsion</strong> encode distances between atom types and are usefully complementary to Morgan because they are not purely local.</p>
+<p>Practical defaults: Morgan radius 2–3, 2048 bits, with counts rather than bits when your model is a GBDT. Concatenate Morgan + atom-pair + torsion + MACCS and let feature selection sort it out — that is literally what the polymer winner did.</p>
+
+<h5>2. Descriptors — physical and topological numbers</h5>
+<p>RDKit gives ~210 descriptors (MolWt, TPSA, LogP, ring counts, fraction sp³…), Mordred gives ~1,800. They are cheap, they capture size/polarity/flexibility, and they are what makes a GBDT competitive on small data. The photostability winner's entire solution was: generate all RDKit descriptors, select 35, fit a linear-kernel SVR.</p>
+
+<h5>3. Graphs — the molecule as it actually is</h5>
+<p>Atoms are nodes, bonds are edges. Message-passing networks (GIN, GAT, MPNN, Graphormer) learn representations end to end. They shine with lots of data and underperform fingerprints+GBDT on a few thousand labels — in Open Polymer only the 3rd-place team used a GNN at all, and the 1st place used graph <em>features</em> (via NetworkX) rather than a graph network.</p>
+
+<h5>4. 3D — conformers and geometry</h5>
+<p>Uni-Mol, Uni-Mol2, and equivariant nets (EGNN, SchNet, Allegro) take coordinates. They are the right tool when the property is genuinely geometric (dipole moment, binding pose, free volume). Cost: conformer generation, GPU memory that scales badly with atom count, and a dependence on which conformer you chose. The polymer winner used Uni-Mol-2-84M, and had to <em>drop it from the FFV ensemble</em> because molecules over ~130 atoms did not fit in 24 GB.</p>
+
+<h5>5. Language models — SMILES as text</h5>
+<p>ChemBERTa (SMILES-pretrained), polyBERT (polymer-specific), MolFormer; and — the surprise of 2025 — <strong>general-purpose text models</strong>. The Open Polymer winner found ModernBERT-base beat ChemBERTa, polyBERT, and DeBERTa, keeping polyBERT only as a source of tabular embeddings. A reproduction attempt got a top-8-equivalent private score using CodeBERTa-small, a <em>code</em>-pretrained model. The lesson is that SMILES is a formal language with brackets, ring-closure pairing, and long-range matching — code models have seen exactly that structure, chemistry-specific pretraining on small corpora apparently has not seen enough.</p>
+</div>
+
+<div class="zh">
+<p>五大类。本书中的顶尖方案几乎总是同时用上其中三类以上并做融合。</p>
+
+<h5>1. 指纹——子结构的比特向量</h5>
+<p><strong>Morgan / ECFP</strong>（圆形指纹）把每个原子半径 <em>r</em> 以内的邻域哈希成比特，ECFP4 即半径 2。这是主力：<em>Open Polymer 前十名的队伍无一例外全部使用了 Morgan 指纹。</em><strong>MACCS</strong> 是 166 个人工设计的键——小、可解释、单独用很弱。<strong>Atom-pair</strong> 与<strong>拓扑扭转</strong>编码原子类型之间的距离，因为不是纯局部信息，与 Morgan 形成有效互补。</p>
+<p>实用默认值：Morgan 半径 2–3、2048 位，模型是 GBDT 时用计数而非二值。把 Morgan + atom-pair + torsion + MACCS 直接拼起来再做特征选择——聚合物赛冠军就是这么干的。</p>
+
+<h5>2. 描述符——物理与拓扑数值</h5>
+<p>RDKit 提供约 210 个描述符（分子量、TPSA、LogP、环数、sp³ 占比……），Mordred 约 1800 个。它们便宜，能刻画大小/极性/柔性，是小数据上 GBDT 具备竞争力的根本原因。光稳定性赛冠军的全部方案就是：生成所有 RDKit 特征、选出 35 个、拟合线性核 SVR。</p>
+
+<h5>3. 图——分子本来的样子</h5>
+<p>原子为节点、键为边，消息传递网络（GIN、GAT、MPNN、Graphormer）端到端学表征。数据多时优势明显；只有几千个标签时打不过"指纹+GBDT"——Open Polymer 里只有第 3 名用了 GNN，而第 1 名用的是图<em>特征</em>（NetworkX）而非图网络。</p>
+
+<h5>4. 三维——构象与几何</h5>
+<p>Uni-Mol、Uni-Mol2 以及等变网络（EGNN、SchNet、Allegro）吃坐标。当性质本质上是几何量时（偶极矩、结合构象、自由体积）它们是正确工具。代价：要生成构象、显存随原子数急剧增长、结果依赖你选了哪个构象。聚合物赛冠军用了 Uni-Mol-2-84M，并且因为超过约 130 个原子的分子塞不进 24 GB 显存，<em>不得不把它从 FFV 的集成里剔除</em>。</p>
+
+<h5>5. 语言模型——把 SMILES 当文本</h5>
+<p>ChemBERTa（SMILES 预训练）、polyBERT（聚合物专用）、MolFormer；以及 2025 年的意外——<strong>通用文本模型</strong>。Open Polymer 冠军发现 ModernBERT-base 打败了 ChemBERTa、polyBERT 和 DeBERTa，polyBERT 只被保留用于产出表格化嵌入。一次复现尝试用 <em>代码</em>预训练的 CodeBERTa-small 就拿到了相当于私榜前八的分数。启示是：SMILES 是一门带括号、环闭合配对和长程匹配的形式语言——代码模型见过完全相同的结构，而小语料上的化学专用预训练显然见得不够多。</p>
+</div>
+</section>
+
+<section id="b3">
+<h3 class="ch">3. Model families and when each wins<span class="zh-title">模型谱系：各自何时取胜</span></h3>
+
+<table>
+<tr><th>Family 模型族</th><th>Wins when 取胜条件</th><th>Seen in 出现于</th></tr>
+<tr><td>GBDT (XGBoost / LightGBM / CatBoost) on fingerprints + descriptors</td><td>&lt; ~50k labels, tabular-friendly target, heavy feature engineering available<br><span class="zh plain">标签 &lt; 约 5 万、目标适合表格建模、可大量做特征工程</span></td><td>Open Polymer (dominant), photostability, most baselines</td></tr>
+<tr><td>Linear / SVR / Ridge on selected descriptors</td><td>&lt; ~100 labels. Complexity actively hurts.<br><span class="zh plain">标签 &lt; 约 100 个，此时复杂度本身是负担</span></td><td>Photostability (1st place)</td></tr>
+<tr><td>1D-CNN / Transformer over SMILES tokens</td><td>Millions of rows, cheap-to-tokenize input, GPU-bound<br><span class="zh plain">百万级样本、输入易分词、受 GPU 限制</span></td><td>BELKA (dominant)</td></tr>
+<tr><td>Pretrained chemical/text LM, fine-tuned</td><td>Thousands of labels + a large unlabeled corpus to pretrain on<br><span class="zh plain">数千标签 + 可用于预训练的大规模无标注语料</span></td><td>Open Polymer (ModernBERT), BELKA (MLM pretraining)</td></tr>
+<tr><td>GNN / graph transformer</td><td>Structure–property relation is genuinely topological and data is plentiful<br><span class="zh plain">结构—性质关系确属拓扑性且数据充足</span></td><td>Open Polymer 3rd (GAT), BELKA mid-pack</td></tr>
+<tr><td>3D / equivariant</td><td>Geometric target; conformers are meaningful and affordable<br><span class="zh plain">几何类目标；构象有意义且算得起</span></td><td>Open Polymer 1st (Uni-Mol2), RNA 3D folding</td></tr>
+<tr><td>Transformer with pairwise bias (triangular updates)</td><td>Sequence tasks where <em>pairs</em> of positions interact — base pairing, fragments<br><span class="zh plain">位置之间成对相互作用的序列任务——碱基配对、碎片</span></td><td>Ribonanza, RibonanzaNet, RNA 3D</td></tr>
+<tr><td>Retrieval + learning-to-rank</td><td>Output space is a huge discrete library you can enumerate<br><span class="zh plain">输出空间是可枚举的巨大离散库</span></td><td>CASMI 2026</td></tr>
+</table>
+
+<div class="card">
+<h5>The inverse-complexity rule 复杂度反比律</h5>
+<div class="en"><p>Across these competitions the relationship between model sophistication and final rank is close to <em>inverted</em> below ~10k labels. The Open Polymer organizers recorded a 14th-place team reporting exactly this; the photostability competition made it stark, where a ChemBERTa+Ridge pipeline (MSLE 1.760) lost to feature-selection+SVR (MSLE 1.026). Deep models need data volume to pay for their capacity; chemistry competitions often do not have it.</p></div>
+<div class="zh plain"><p>在这些比赛中，当标签量低于约 1 万时，模型复杂度与最终名次的关系接近<em>反比</em>。Open Polymer 主办方记录了第 14 名队伍明确报告这一现象；光稳定性赛更极端：ChemBERTa+Ridge（MSLE 1.760）输给了特征选择+SVR（MSLE 1.026）。深度模型需要数据量来兑现其容量，而化学竞赛往往没有这个量。</p></div>
+</div>
+</section>
+
+<section id="b4">
+<h3 class="ch">4. Splits and metrics: where chemistry competitions differ<span class="zh-title">划分与指标：化学竞赛的特殊之处</span></h3>
+
+<div class="en">
+<h4>Four splits, in increasing order of cruelty</h4>
+<ol>
+<li><strong>Random split.</strong> Near-duplicate molecules land on both sides. Scores look wonderful and mean nothing. Only acceptable as a sanity check.</li>
+<li><strong>Scaffold split.</strong> Group by Bemis–Murcko scaffold; no scaffold appears in both sets. The standard honest default in cheminformatics.</li>
+<li><strong>Building-block split.</strong> For combinatorial libraries: no <em>reagent</em> is shared between train and test, so the model cannot memorize "this amine is good." BELKA used this and it is brutal — as the organizers noted, many molecules get discarded to construct it.</li>
+<li><strong>New-library / new-chemistry split.</strong> The test set is built from a different core and different attachment chemistry. BELKA's kinase0 set. This is the split that measures whether a model has learned chemistry at all, and in BELKA the answer was essentially no.</li>
+</ol>
+<p>Your CV must mirror the test split or your CV is a lie. In BELKA, participants who validated randomly saw high scores that did not survive; in Open Polymer, the leaderboard itself shifted because the private labels came from a different simulation batch.</p>
+
+<h4>Metrics you will meet</h4>
+<ul>
+<li><strong>MAE / weighted MAE.</strong> Open Polymer's wMAE weights each property by <code>1/range</code> (scale normalization) times a factor proportional to <code>√(1/n)</code> (so rare properties count more). Consequence: Tg, with only 511 training labels, was worth far more per sample than FFV with 7,030 — and that is why the whole competition turned into a fight over Tg.</li>
+<li><strong>Mean average precision.</strong> BELKA averaged AP within each (protein, split) group and then across groups, after the organizers realized pooling all groups together let shared-building-block performance mask failure elsewhere.</li>
+<li><strong>MRR@k.</strong> CASMI: <code>1/rank</code> of your first correct candidate among 25, zero if absent. A ranking metric with a long tail of partial credit — getting the right answer at rank 5 is worth 0.2, so breadth of candidate generation matters as much as precision of ranking.</li>
+<li><strong>MSLE.</strong> Photostability. Log-space error, because lifetimes span orders of magnitude; always train on <code>log(y)</code> for such targets.</li>
+<li><strong>MCRMSE / MRRMSE.</strong> Column-wise RMSE averaged over outputs; used in RNA reactivity and single-cell perturbation tasks where each row has many outputs.</li>
+</ul>
+</div>
+
+<div class="zh">
+<h4>四种划分，残酷度递增</h4>
+<ol>
+<li><strong>随机划分。</strong>近重复分子会同时落在两边，分数好看但毫无意义，只能用作冒烟测试。</li>
+<li><strong>骨架划分。</strong>按 Bemis–Murcko 骨架分组，同一骨架不跨集合。这是化学信息学中诚实的默认做法。</li>
+<li><strong>砌块划分。</strong>针对组合库：训练集与测试集不共享任何<em>试剂</em>，模型无法记住"这个胺很好"。BELKA 用的就是这个，极其残酷——主办方指出，为了构造它必须丢弃大量分子。</li>
+<li><strong>新文库／新化学划分。</strong>测试集来自不同核心骨架、不同连接化学，即 BELKA 的 kinase0 集。这是真正衡量模型是否学到化学的划分，而 BELKA 给出的答案基本是：没有。</li>
+</ol>
+<p>你的 CV 必须镜像测试划分，否则 CV 就是谎言。BELKA 中按随机方式验证的选手看到的高分根本撑不到最后；Open Polymer 里榜单本身发生漂移，因为私榜标签来自另一批模拟。</p>
+
+<h4>你会遇到的指标</h4>
+<ul>
+<li><strong>MAE / 加权 MAE。</strong>Open Polymer 的 wMAE 按 <code>1/取值范围</code>（量纲归一）乘以正比于 <code>√(1/n)</code> 的因子（稀有性质权重更高）。后果：仅 511 个训练标签的 Tg，其单样本价值远高于 7030 个标签的 FFV——这就是整场比赛变成 Tg 之战的原因。</li>
+<li><strong>平均精度均值 MAP。</strong>BELKA 先在每个（蛋白，划分）组内算 AP 再跨组平均——因为主办方意识到，把所有组混在一起算，会让"共享砌块"上的高分掩盖其他地方的彻底失败。</li>
+<li><strong>MRR@k。</strong>CASMI：25 个候选中第一个正确答案的 <code>1/排名</code>，不在其中则为 0。这是带长尾部分得分的排序指标——排第 5 也值 0.2，因此候选生成的覆盖度与排序精度同等重要。</li>
+<li><strong>MSLE。</strong>光稳定性赛。对数空间误差，因为寿命跨数个量级；这类目标一律在 <code>log(y)</code> 上训练。</li>
+<li><strong>MCRMSE / MRRMSE。</strong>按列算 RMSE 再对输出取平均；用于 RNA 反应性与单细胞扰动这类每行多输出的任务。</li>
+</ul>
+</div>
+</section>
+
+<section id="b5">
+<h3 class="ch">5. Where the labels come from (and how they lie)<span class="zh-title">标签从哪来，以及它们如何撒谎</span></h3>
+
+<div class="en">
+<p>You cannot debug a chemistry dataset without knowing how it was measured. Four generation methods cover everything in this book.</p>
+
+<h5>DNA-encoded libraries (DEL) — BELKA</h5>
+<p>Each molecule is built combinatorially on a core and tagged with a unique DNA barcode. The whole pooled library is washed over an immobilized protein; what sticks is amplified by PCR and sequenced; read counts become binding labels. You get hundreds of millions of measurements for the price of one experiment. You also get: PCR amplification bias, DNA-linker effects on binding, truncated synthesis products, and a hit definition that is a threshold on a noisy count. BELKA's ~133M molecules all shared a single triazine core — enormous <em>n</em>, tiny chemical diversity.</p>
+
+<h5>Molecular dynamics simulation — Open Polymer</h5>
+<p>Labels are not measurements at all; they are the output of a simulation pipeline (here: PySIMM/LAMMPS with GAFF2 force field, chains annealed to 300 K and 1 atm, with density and radius of gyration from NPT runs and thermal conductivity from non-equilibrium MD). Cost per label is enormous — the organizers report ~2,880 CPU-hours per Tg sample. That cost forces small datasets, and it means the "ground truth" inherits every force-field approximation. Worse, as Open Polymer discovered, two groups running two pipelines produce <em>systematically different numbers for the same property</em>.</p>
+
+<h5>Chemical mapping (SHAPE/DMS) — Ribonanza</h5>
+<p>Reagents such as DMS and the SHAPE reagent 2A3 modify nucleotides that are <em>not</em> locked into base pairs. The modifications are read out by reverse transcription and sequencing, where mutations and deletions in the cDNA count as signal. So "reactivity" is a per-nucleotide proxy for flexibility/unpairedness, not a structure — and it has per-position read-depth noise, which is why these datasets ship with error estimates and why top models downweight low-confidence positions.</p>
+
+<h5>Tandem mass spectrometry (LC-MS/MS) — CASMI</h5>
+<p>Molecules are separated by liquid chromatography, ionized (acquiring an adduct), selected by precursor mass, then shattered by collision. The resulting fragment masses and intensities are the spectrum. The inverse problem — spectrum → structure — is not uniquely determined: isomers can fragment near-identically. This is why CASMI is scored as ranking over candidates rather than exact generation, and why the flat InChIKey-14 is the target rather than full stereochemistry.</p>
+
+<div class="card">
+<h5>The general rule</h5>
+<p>Every label in chemistry is a <em>proxy</em> produced by an instrument or a simulator with its own biases. Before modeling, write down in one sentence what physical quantity the label actually is, what the noise floor is, and what would make two labels incomparable. In Open Polymer, teams that did this noticed the Tg distribution shift; teams that did not, lost the competition to it.</p>
+</div>
+</div>
+
+<div class="zh">
+<p>不了解测量方式，就无法调试化学数据集。本书涉及的标签生成方式只有四种。</p>
+
+<h5>DNA 编码化合物库（DEL）——BELKA</h5>
+<p>每个分子在核心骨架上组合合成，并带一段唯一 DNA 条形码。整个混合库流过固定化的靶蛋白，粘住的分子经 PCR 扩增后测序，读数变成结合标签。一次实验就能得到上亿条测量。但同时得到的还有：PCR 扩增偏差、DNA 连接臂对结合的影响、合成不完全的副产物，以及"命中"这个由噪声读数阈值定义的标签。BELKA 的约 1.33 亿分子共享同一个三嗪核心——<em>n</em> 极大，化学多样性极小。</p>
+
+<h5>分子动力学模拟——Open Polymer</h5>
+<p>标签根本不是实测值，而是模拟流水线的输出（此处为 PySIMM/LAMMPS + GAFF2 力场，链退火至 300 K、1 atm，密度与回转半径来自 NPT 系综，热导率来自非平衡 MD）。单标签成本极高——主办方报告每个 Tg 样本约 2880 CPU 小时。高成本迫使数据集很小，也意味着"真值"继承了力场的全部近似。更糟的是，正如 Open Polymer 所发现的：两个课题组跑两条流水线，<em>同一性质会得到系统性不同的数值</em>。</p>
+
+<h5>化学标记（SHAPE/DMS）——Ribonanza</h5>
+<p>DMS 与 SHAPE 试剂 2A3 会修饰<em>未</em>被锁进碱基配对的核苷酸。修饰位点通过逆转录和测序读出，cDNA 中的突变与缺失计为信号。因此"反应性"是每个核苷酸柔性／未配对程度的代理量，而不是结构本身；它还带有逐位置的测序深度噪声——这就是这类数据集附带误差估计、以及顶尖模型会给低置信位置降权的原因。</p>
+
+<h5>串联质谱（LC-MS/MS）——CASMI</h5>
+<p>分子先经液相色谱分离，电离（带上加合物），按母离子质量选择，再经碰撞碎裂。碎片质量与强度构成质谱图。其逆问题——由谱反推结构——并不唯一确定：同分异构体的碎裂模式可能几乎相同。这正是 CASMI 采用候选排序而非精确生成来评分、并以平面 InChIKey-14 而非完整立体化学为目标的原因。</p>
+
+<div class="card">
+<h5>一般规律</h5>
+<p>化学中的每个标签都是某台仪器或某个模拟器带着自身偏差产出的<em>代理量</em>。建模之前，用一句话写下：这个标签究竟是什么物理量、噪声下限是多少、什么情况会让两个标签不可比。Open Polymer 里做了这件事的队伍发现了 Tg 分布漂移；没做的队伍输给了它。</p>
+</div>
+</div>
+</section>
+
+<section id="b6">
+<h3 class="ch">6. The playbook<span class="zh-title">通用打法</span></h3>
+
+<div class="en">
+<h5>Validation</h5>
+<p>5-fold CV, grouped by whatever the test set is grouped by. All top-5 Open Polymer teams used 5-fold. If the test split is by building block or scaffold, your folds must be too. Hold out a "hardest fold" that mimics the worst-case distribution shift and track it separately — it will disagree with your mean CV, and it is the one that predicts the private leaderboard.</p>
+
+<h5>External data (handle with gloves)</h5>
+<p>Public chemistry data is abundant: PI1M (polymer), ChEMBL/PubChem (bioactivity), COCONUT (natural products), RadonPy, Duke ChemProps. It helps only after you check distribution overlap, compare value ranges, and <em>linearly calibrate on overlapping samples</em>. The Open Polymer winner used isotonic regression to rescale external labels, error-based filtering to drop bad rows, Optuna-tuned sample weights, and manual removal of thermal-conductivity outliers. That is four layers of hygiene on borrowed data.</p>
+
+<h5>Augmentation that is chemically real</h5>
+<ul>
+<li><strong>SMILES enumeration</strong> — 10 random SMILES per molecule in training, 50 at inference with median aggregation (the polymer winner's exact recipe). Essentially free robustness for string models.</li>
+<li><strong>Polymer chain extension</strong> — link the monomer to itself into dimers/trimers. Worked for the 3rd place.</li>
+<li><strong>Bioisosteric substitution</strong> — swap a functional group for a chemically similar one, keep the label. The 4th place's trick; the photostability runner-up did the same with methyl additions and halogen swaps.</li>
+<li><strong>What failed</strong> — random stereoisomer enumeration for GNNs (3rd place reported it ineffective), and GAN-based augmentation in BELKA.</li>
+</ul>
+
+<h5>Pseudo-labeling and self-training</h5>
+<p>Take a large unlabeled corpus (PI1M for polymers, ZINC/PubChem for small molecules), predict with your ensemble, and train on the predictions. Powerful when the unlabeled set covers the test distribution. RibonanzaNet was trained partly on pseudo-labels from the top three Kaggle models and <em>beat</em> the first-place solution.</p>
+
+<h5>Ensembling</h5>
+<p>Property-specific or target-specific ensembles beat one global model on multi-task problems. Blend across representation families, not across seeds of one architecture — in Ribonanza, blending the top three solutions equally beat each of them individually, precisely because they were architecturally different.</p>
+
+<h5>Leaderboard probing (and its ethics)</h5>
+<p>When the public test set is small, you can estimate distributional statistics by submitting constant or shifted predictions. Open Polymer's top teams used this to calibrate Tg offsets — the winner shifted every Tg prediction by <code>σ × 0.5644</code>. It is legal, it is effective, and it is a sign that the competition's data has a problem the organizers did not intend. Expect to need it; do not build a career on it.</p>
+</div>
+
+<div class="zh">
+<h5>验证</h5>
+<p>5 折交叉验证，按测试集的分组方式分组。Open Polymer 前五名全部使用 5 折。如果测试划分按砌块或骨架，你的折也必须如此。额外留一个模拟最坏分布漂移的"最难折"单独跟踪——它会和你的平均 CV 不一致，而它才是预测私榜的那个。</p>
+
+<h5>外部数据（务必戴手套）</h5>
+<p>公开化学数据很多：PI1M（聚合物）、ChEMBL/PubChem（生物活性）、COCONUT（天然产物）、RadonPy、Duke ChemProps。但它只有在你检查了分布重叠、比对了取值范围、并<em>在重叠样本上做线性校准</em>之后才有用。Open Polymer 冠军用保序回归重标外部标签、用误差阈值过滤坏行、用 Optuna 调样本权重、再手工剔除热导率离群点——借来的数据上套了四层清洗。</p>
+
+<h5>化学上站得住脚的增强</h5>
+<ul>
+<li><strong>SMILES 枚举</strong>——训练时每分子 10 个随机 SMILES，推理时 50 个取中位数（聚合物冠军的原始配方）。对字符串模型而言是近乎免费的鲁棒性。</li>
+<li><strong>聚合物链延长</strong>——把单体首尾相连成二聚／三聚体。第 3 名实测有效。</li>
+<li><strong>生物电子等排替换</strong>——把官能团换成化学上相似的基团、保留标签。第 4 名的招数；光稳定性赛亚军用加甲基和换卤素做了同样的事。</li>
+<li><strong>失败的做法</strong>——给 GNN 做随机立体异构枚举（第 3 名报告无效）、BELKA 中基于 GAN 的增强。</li>
+</ul>
+
+<h5>伪标签与自训练</h5>
+<p>拿一个大规模无标注库（聚合物用 PI1M，小分子用 ZINC/PubChem），用你的集成模型预测，再拿预测值训练。当无标注集覆盖测试分布时威力很大。RibonanzaNet 部分使用了 Kaggle 前三名模型的伪标签训练，最终<em>超过</em>了第一名方案。</p>
+
+<h5>集成</h5>
+<p>在多任务问题上，按性质／按目标分别集成优于一个全局模型。要跨表征族融合，而不是跨同一架构的随机种子——Ribonanza 中前三名等权融合超过了其中任何一个，正是因为它们架构不同。</p>
+
+<h5>榜单探测（及其分寸）</h5>
+<p>公榜测试集较小时，可以通过提交常数或平移后的预测来估计分布统计量。Open Polymer 前排用它校准 Tg 偏移——冠军把每个 Tg 预测平移了 <code>σ × 0.5644</code>。这合规、有效，同时也是一个信号：这场比赛的数据存在主办方并不希望出现的问题。你大概率会需要它，但不要把它当成立身之本。</p>
+</div>
+</section>
+
+
+<section id="c1">
+<h2 class="part">Part II · The competitions 竞赛详解</h2>
+<h3 class="ch">1. Open Problems – Single-Cell Perturbations (2023)<span class="zh-title">单细胞扰动预测：小分子如何改变基因表达</span></h3>
+<span class="tag">Sep–Nov 2023</span><span class="tag">NeurIPS 2023 track</span><span class="tag">MRRMSE</span><span class="tag">Chemistry × biology</span>
+
+<div class="en">
+<h4>The problem</h4>
+<p>Human peripheral blood mononuclear cells were exposed to small-molecule drugs; single-cell RNA sequencing measured how gene expression shifted. Competitors had to predict the differential-expression profile for <em>(compound, cell type)</em> combinations that were never measured — in particular for cell types where a given drug had not been tested. The scientific motivation is direct: if you can infer the unmeasured cells of the screen, you can screen a fraction and interpolate the rest.</p>
+
+<h4>Why it belongs in a chemistry book</h4>
+<p>Because the generalization you need is <em>chemical</em>. Generalizing across cell types for a known drug is interpolation; generalizing to an unseen compound requires the model to read something from the molecule's structure that predicts its biological effect. This is the same "does the model know chemistry or just the catalogue?" question BELKA would ask a year later, and the answers rhymed.</p>
+
+<h4>What worked</h4>
+<ul>
+<li>The headline fact from the public solutions is anticlimactic and instructive: strong entries leaned heavily on <strong>one-hot encodings of cell type and compound name</strong> plus neural-network ensembles, rather than on rich molecular featurization. When the compound vocabulary is small and mostly shared between train and test, identity features beat structure features.</li>
+<li>Heavy ensembling across architectures and seeds, with careful handling of the row-wise metric (which rewards getting the <em>shape</em> of each profile right, not each gene independently).</li>
+<li>A separate Judges' Award went to a solution prized for biological interpretability rather than leaderboard rank — a reminder that these NeurIPS-track competitions score two different things.</li>
+</ul>
+
+<h4>Transferable lesson</h4>
+<p>Before building a molecular encoder, check how many distinct molecules exist and how many appear in both splits. If the answer is "a few dozen, mostly shared," you are in a recommender-system problem wearing a lab coat, and categorical embeddings will beat ECFP. The chemistry only starts to pay when the test compounds are genuinely new.</p>
+</div>
+
+<div class="zh">
+<h4>问题</h4>
+<p>人外周血单个核细胞暴露于小分子药物，单细胞 RNA 测序测量基因表达的变化。选手需要预测那些<em>（化合物，细胞类型）</em>组合下的差异表达谱——尤其是某药物未在该细胞类型上测过的组合。科学动机很直接：如果能推断未测量的部分，就只需筛一小部分、其余靠插值。</p>
+
+<h4>为什么它属于化学竞赛</h4>
+<p>因为所需的泛化本质上是<em>化学</em>泛化。对已知药物跨细胞类型泛化只是插值；要泛化到未见化合物，模型必须从分子结构中读出能预测其生物效应的信息。这与一年后 BELKA 提出的"模型究竟懂化学，还是只记住了目录"是同一个问题，答案也遥相呼应。</p>
+
+<h4>有效的做法</h4>
+<ul>
+<li>公开方案中最醒目的事实既扫兴又极具启发性：强方案主要依赖<strong>细胞类型与化合物名称的 one-hot 编码</strong>加神经网络集成，而非精细的分子特征化。当化合物词表很小、且训练与测试基本共享时，身份特征胜过结构特征。</li>
+<li>跨架构、跨种子的大量集成，并针对逐行指标做专门处理（该指标奖励把每条谱的<em>整体形状</em>预测对，而非逐基因独立预测对）。</li>
+<li>另设的评委奖颁给了一个以生物可解释性见长、而非榜单名次见长的方案——提醒我们这类 NeurIPS 赛道同时在评两件不同的事。</li>
+</ul>
+
+<h4>可迁移的教训</h4>
+<p>在动手搭分子编码器之前，先数一下：有多少不同分子？其中多少同时出现在训练和测试里？如果答案是"几十个，而且基本共享"，那你面对的是一个披着白大褂的推荐系统问题，类别嵌入会打败 ECFP。只有当测试化合物真正是新的，化学才开始产生价值。</p>
+</div>
+</section>
+
+<section id="c2">
+<h3 class="ch">2. Stanford Ribonanza RNA Folding (2023–24)<span class="zh-title">Ribonanza：从序列预测 RNA 的化学反应性</span></h3>
+<span class="tag">Sep–Dec 2023</span><span class="tag">755 teams</span><span class="tag">MAE</span><span class="tag">$100,000</span>
+
+<div class="factbox card">
+<table>
+<tr><td>Task 任务</td><td>RNA sequence → per-nucleotide chemical reactivity for two reagents (DMS and SHAPE 2A3)</td></tr>
+<tr><td>Train 训练</td><td>~800,000 sequences with 2A3 and DMS data (lengths 115–206)</td></tr>
+<tr><td>Public test 公榜</td><td>~300,000 held-out sequences from the same pool</td></tr>
+<tr><td>Private test 私榜</td><td>~1,000,000 sequences, lengths <strong>207–457</strong>, mostly synthesized after the competition started</td></tr>
+<tr><td>Metric 指标</td><td>MAE, predictions and data clipped to [0, 1]</td></tr>
+<tr><td>Participation 参与</td><td>891 participants, 755 teams; 20 teams beat the organizers' RNAdegformer baseline</td></tr>
+</table>
+</div>
+
+<div class="en">
+<h4>The chemistry</h4>
+<p>Chemical mapping uses reagents that attack nucleotides which are <em>not</em> sequestered into base pairs. DMS and the SHAPE reagent 2A3 leave adducts at flexible, unpaired positions; reverse transcription then writes those adducts into the cDNA as mutations and deletions, which sequencing counts. High reactivity ≈ unpaired and flexible; low reactivity ≈ paired or stacked. So the label is a one-dimensional, per-base readout of a three-dimensional fold.</p>
+
+<h4>The competition's defining design choice</h4>
+<p>The private test set was <strong>deliberately longer</strong> than training data — 207 to 457 nucleotides against 115 to 206. This turns the competition into a length-extrapolation problem, and it immediately invalidated several intuitive tricks. The sliding-window approach (train a 300-token transformer, slide it, average overlapping predictions) seemed like the obvious answer; the first-place write-up reported it as useless, because an RNA fold is global — a window cannot see the partner of a base pair 300 positions away, so averaging windows is "wrong in a biological sense."</p>
+
+<h4>What the top solutions did</h4>
+<ul>
+<li><strong>Transformer encoders with convolutions.</strong> Convolutional layers for local sequence motifs, self-attention for long-range pairing, almost universally.</li>
+<li><strong>Relative position encodings</strong> rather than absolute — the single most important choice for length generalization, since an absolute positional embedding has simply never seen index 400.</li>
+<li><strong>Attention biased by pairwise features.</strong> Nearly all top teams fed in <strong>EternaFold base-pair probability (BPP) matrices</strong> as an additive bias on the attention logits. This injects a thermodynamic folding prior directly into the model: positions that a physics-based folding algorithm thinks are paired get to attend to each other. One of the two models in the third-place blend went without BPP, using a "twin tower" design instead.</li>
+<li><strong>Blending.</strong> The organizers reported that an equal-weight blend of the top three submissions beat every one of them individually.</li>
+</ul>
+
+<h4>The sequel: RibonanzaNet</h4>
+<p>After the competition, the Das Lab distilled the lessons into a single sequence-only model: 1D convolutions, self-attention, and <em>triangular updates</em> over a learned pairwise representation (the AlphaFold trick — enforce consistency among positions i, j, k). Crucially it needs <strong>no BPP input at all</strong>, and it was trained partly on pseudo-labels from the top three Kaggle models. It surpassed the first-place solution. Fine-tuned variants predict experimental dropout, RNA degradation (beating the earlier OpenVaccine winners), and secondary structure, where RibonanzaNet-SS reached mean F1 0.890 on a PDB test set versus 0.867 for the next best method, and 0.936 on CASP15 RNA targets.</p>
+
+<div class="card">
+<h5>The lesson competitors should steal</h5>
+<p>Two things. First, <strong>inject the physics as a feature, not as a constraint</strong>: BPP matrices from a thermodynamic folding package were the single highest-leverage input, and they cost nothing to compute. Second, <strong>distillation beats the ensemble</strong>: the organizers turned a blend of competition models into one cleaner architecture trained on their pseudo-labels, and it won. If you are building something to keep rather than to submit, that is the final step.</p>
+</div>
+</div>
+
+<div class="zh">
+<h4>化学背景</h4>
+<p>化学标记使用的试剂会攻击<em>未</em>被锁进碱基配对的核苷酸。DMS 与 SHAPE 试剂 2A3 在柔性、未配对位点留下加合物；逆转录把这些加合物写成 cDNA 上的突变与缺失，再由测序统计。高反应性≈未配对且柔性；低反应性≈配对或堆叠。因此标签是三维折叠在每个碱基上的一维读出。</p>
+
+<h4>决定这场比赛性质的设计</h4>
+<p>私榜测试集的序列被<strong>刻意设计得更长</strong>——207 到 457 个核苷酸，而训练集是 115 到 206。这把比赛变成了长度外推问题，并立刻让若干看似聪明的技巧失效。滑窗方法（训练 300 token 的 transformer，滑动并对重叠预测取平均）看上去是显然答案；但冠军 writeup 明确指出它没用，因为 RNA 折叠是全局的——一个窗口看不到 300 个位置之外的配对伙伴，所以窗口平均"在生物学意义上是错的"。</p>
+
+<h4>前排做了什么</h4>
+<ul>
+<li><strong>带卷积的 Transformer 编码器。</strong>卷积层捕获局部序列模体，自注意力捕获长程配对，几乎人人如此。</li>
+<li><strong>相对位置编码</strong>而非绝对编码——这是长度泛化中最关键的一个选择，因为绝对位置嵌入压根没见过索引 400。</li>
+<li><strong>用成对特征给注意力加偏置。</strong>几乎所有前排都把 <strong>EternaFold 碱基配对概率（BPP）矩阵</strong>作为加性偏置注入注意力 logits。这等于把热力学折叠先验直接塞进模型：被物理折叠算法认为配对的位置，获准互相关注。第 3 名融合中的两个模型有一个没用 BPP，改用"双塔"设计。</li>
+<li><strong>融合。</strong>主办方报告：前三名等权融合的结果超过了其中任何单个方案。</li>
+</ul>
+
+<h4>后续：RibonanzaNet</h4>
+<p>赛后 Das 实验室把经验提炼成一个纯序列输入的模型：一维卷积 + 自注意力 + 在学习得到的成对表征上做<em>三角更新</em>（AlphaFold 的技巧——强制 i、j、k 三个位置之间保持一致性）。关键是它<strong>完全不需要 BPP 输入</strong>，并且部分使用 Kaggle 前三名模型的伪标签训练，最终超过了第一名方案。其微调版本可预测实验 dropout、RNA 降解（优于此前 OpenVaccine 的冠军方案）以及二级结构：RibonanzaNet-SS 在 PDB 测试集上平均 F1 达 0.890（次优方法 0.867），在 CASP15 的 RNA 目标上达 0.936。</p>
+
+<div class="card">
+<h5>值得照搬的两点</h5>
+<p>第一，<strong>把物理当特征注入，而不是当约束施加</strong>：来自热力学折叠软件的 BPP 矩阵是杠杆率最高的输入，而且计算成本几乎为零。第二，<strong>蒸馏优于集成</strong>：主办方把一堆竞赛模型的融合，蒸馏成一个更干净的架构并用伪标签训练，结果更强。如果你造的东西是要长期用而非只为提交，这就是最后一步。</p>
+</div>
+</div>
+
+<div class="src">Sources: Ribonanza paper (He, Huang, Townley et al., bioRxiv 2024, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10925082">PMC10925082</a>); community notes on the 1st-place write-up.</div>
+</section>
+
+<section id="c3">
+<h3 class="ch">3. NeurIPS 2024 – Predict New Medicines with BELKA<span class="zh-title">BELKA：1.33 亿分子的结合预测，以及它揭露的真相</span></h3>
+<span class="tag">Apr–Jul 2024</span><span class="tag">~1,950 teams</span><span class="tag">Mean average precision</span><span class="tag">Leash Biosciences</span>
+
+<div class="factbox card">
+<table>
+<tr><td>Task 任务</td><td>Does this small molecule bind BRD4, EPHX2/SEH, or ALB/HSA?</td></tr>
+<tr><td>Data 数据</td><td>~300M examples aggregated from ~4 billion physical measurements; ~133M molecules, all sharing one triazine core</td></tr>
+<tr><td>Library design 库设计</td><td>305 / 768 / 951 building blocks at three attachment positions</td></tr>
+<tr><td>Splits 划分</td><td>Shared building blocks · non-shared building blocks · a test-only "new library" (kinase0, ~120k molecules, ~1,000 hits per protein)</td></tr>
+<tr><td>Metric 指标</td><td>Average precision computed per (protein, split) group, then averaged</td></tr>
+<tr><td>Result 结果</td><td>Winner: 1st of ~1,950 teams — and essentially zero generalization to the new library</td></tr>
+</table>
+</div>
+
+<div class="en">
+<h4>The chemistry: what a DEL actually measures</h4>
+<p>In a DNA-encoded library every molecule carries a DNA barcode. All 133 million are pooled, washed over immobilized protein, and whatever sticks is amplified and sequenced. Read counts become the binding label. The economics are extraordinary — ~4 billion measurements from one lab — and the structure of the data follows from the chemistry of combinatorial synthesis: three building blocks hung off a shared triazine core, with <code>[Dy]</code> standing in for the DNA linker in the published SMILES.</p>
+<p>That shared core is the story. You have a colossal <em>n</em> and almost no chemical diversity. The competition's entire design was an attempt to measure whether models trained on such data learn <em>binding</em> or merely learn <em>this library</em>.</p>
+
+<h4>The split design, and a mid-competition metric fix</h4>
+<p>Three test regimes of increasing difficulty: molecules whose building blocks appeared in training; molecules whose building blocks did not; and kinase0, a separate library with different cores and different attachment chemistry, sharing nothing with training. The organizers initially computed average precision over all groups pooled — then realized that strong performance on the shared-building-block group was masking failure elsewhere, and changed the metric mid-competition to average AP <em>within</em> each (split, protein) group before averaging. That change is itself a lesson in metric design.</p>
+
+<h4>The winning architecture</h4>
+<p>Victor Shlepov's first-place model, as presented at NeurIPS 2024:</p>
+<ul>
+<li><strong>Tokenization:</strong> <code>atomInSmiles</code>, a chemistry-aware tokenizer with a 43-token vocabulary. He reported that n-gram, WordPiece, and BERT-style tokenizers did not work — the token boundaries have to respect atoms.</li>
+<li><strong>Architecture:</strong> token embeddings + positional encodings → four self-attention encoder blocks (attention, FFN, residual) → a <strong>GRU "neck"</strong> → dense sigmoid head. Latent dimension just <strong>32</strong>.</li>
+<li><strong>Pretraining:</strong> masked language modeling, BERT-style, on ~100M samples.</li>
+<li><strong>Auxiliary tasks:</strong> predict ECFP fingerprint bits and binding affinity from a GRU feature extractor on top of the encoder. This is the clever part — forcing the latent space to be able to reconstruct a classical fingerprint regularizes it toward chemistry rather than toward library memorization.</li>
+<li><strong>Losses:</strong> mini-batch adaptive categorical focal cross-entropy for the main task; binary focal cross-entropy for the auxiliaries. Focal losses because hits are rare.</li>
+<li><strong>Extra data:</strong> a published DEL paper's data, processed by the community.</li>
+<li><strong>Explicitly failed:</strong> ZINC and MTR pretraining, fixed fingerprints (MACCS, PubChem) as inputs, ECFP-based multi-input models, high-dimensional latents, gated fusion and cross-attention across building blocks, pretraining on reaction outcomes, GAN augmentation, SMILES-to-3D fingerprint pretraining.</li>
+</ul>
+<p>Notice the dimension: <strong>32</strong>. He explicitly lists "high-dimensional models" among the failures. With 300M rows and a single core scaffold, capacity buys memorization, and memorization is exactly what the non-shared splits punish.</p>
+
+<h4>The broader field</h4>
+<p>The public solution landscape was unusually diverse: 1D-CNNs over SMILES characters (fast, strong, the basis of the most popular public notebook), ChemBERTa fine-tunes, Mamba state-space models, GNNs, and fingerprint+GBDT baselines. The 5th place was an ensemble of 1D-CNN, transformer, and Mamba. A recurring complaint in participant retrospectives was the absence of a reliable CV signal — the public leaderboard shook badly, and people who trusted it were misled.</p>
+
+<h4>What the host concluded — read this part twice</h4>
+<p>Leash's own post-mortem is the most valuable document to come out of any competition in this book. Their findings:</p>
+<ul>
+<li>The top competitor did well on shared building blocks, mostly worse on non-shared, and <strong>could not predict the new library at all</strong>. Every other competitor looked the same or worse.</li>
+<li>Simulating a real screen — take each model's top 100 predictions on kinase0 and count true binders — the winner found <strong>2</strong> true binders for EPHX2/SEH and <strong>none</strong> for BRD4 or ALB/HSA. Random selection yields about 1 per 100.</li>
+<li>Three of the top five teams used the same public tutorial notebook with minimal changes, which the host suggests may have beaten more elaborate approaches partly by chance.</li>
+</ul>
+<blockquote>The host's own framing: computers can memorize drugs, but not yet create them.</blockquote>
+
+<div class="card">
+<h5>What a competitor should take from BELKA</h5>
+<ul>
+<li><strong>Diagnose the split before choosing the model.</strong> Three regimes with different difficulty means three sub-models or at minimum three validation sets. A model tuned on the easy regime will be tuned for memorization.</li>
+<li><strong>Auxiliary fingerprint prediction is a cheap, powerful regularizer</strong> when you fear memorization. It costs one extra head.</li>
+<li><strong>Small latent dimensions on huge, low-diversity data.</strong> Counter-intuitive, and it won.</li>
+<li><strong>A public baseline notebook is a competitive threat, not a courtesy.</strong> If three of the top five barely modified it, the marginal value of elaborate modeling in that competition was near zero — which is itself diagnostic information about the problem.</li>
+</ul>
+</div>
+</div>
+
+<div class="zh">
+<h4>化学背景：DEL 到底测了什么</h4>
+<p>在 DNA 编码库中，每个分子带一段 DNA 条形码。1.33 亿个分子混成一池，流过固定化的靶蛋白，粘住的经扩增、测序，读数成为结合标签。其经济性惊人——一个实验室产出约 40 亿次测量——而数据结构直接来自组合合成的化学：三个砌块挂在共享的三嗪核心上，公开 SMILES 中用 <code>[Dy]</code> 代表 DNA 连接臂。</p>
+<p>关键就在这个共享核心：样本量极其庞大，化学多样性几乎为零。整场比赛的设计，就是为了测量在这种数据上训练的模型究竟学到了<em>结合</em>，还是只学会了<em>这个库</em>。</p>
+
+<h4>划分设计，以及赛中途的指标修正</h4>
+<p>三档难度递增的测试：砌块在训练集出现过的分子；砌块未出现过的分子；以及 kinase0——一个核心骨架与连接化学都不同、与训练集毫无交集的独立文库。主办方最初把所有组混在一起算平均精度，随后意识到"共享砌块"组上的高分掩盖了其他地方的失败，于是在赛中把指标改为先在每个（划分，蛋白）组<em>内</em>算 AP 再平均。这个改动本身就是一堂指标设计课。</p>
+
+<h4>冠军架构</h4>
+<p>Victor Shlepov 在 NeurIPS 2024 上介绍的第一名方案：</p>
+<ul>
+<li><strong>分词：</strong><code>atomInSmiles</code>，一个化学感知的分词器，词表仅 43 个 token。他报告 n-gram、WordPiece 和 BERT 式分词器都不work——token 边界必须尊重原子边界。</li>
+<li><strong>架构：</strong>token 嵌入 + 位置编码 → 四个自注意力编码块（注意力、前馈、残差）→ 一个 <strong>GRU "neck"</strong> → 全连接 sigmoid 输出头。隐层维度只有 <strong>32</strong>。</li>
+<li><strong>预训练：</strong>BERT 式掩码语言建模，约 1 亿样本。</li>
+<li><strong>辅助任务：</strong>在编码器之上用 GRU 特征提取器预测 ECFP 指纹位和结合亲和力。这是最精巧的一笔——强迫隐空间有能力重建经典指纹，等于把它朝"化学"而非"记住这个库"的方向正则化。</li>
+<li><strong>损失：</strong>主任务用 mini-batch 自适应类别 focal 交叉熵，辅助任务用二元 focal 交叉熵。用 focal 是因为命中极其稀少。</li>
+<li><strong>额外数据：</strong>一篇已发表 DEL 论文的数据，由社区处理后使用。</li>
+<li><strong>明确失败的尝试：</strong>ZINC 与 MTR 预训练、把固定指纹（MACCS、PubChem）作为输入、基于 ECFP 的多输入模型、高维隐空间、跨砌块的门控融合与交叉注意力、在反应结果上预训练、GAN 增强、SMILES 转三维指纹的预训练。</li>
+</ul>
+<p>注意那个维度：<strong>32</strong>。他把"高维模型"明确列入失败清单。在 3 亿行、单一核心骨架的数据上，更大的容量换来的是记忆，而记忆正是非共享划分要惩罚的东西。</p>
+
+<h4>更广的生态</h4>
+<p>公开方案的多样性罕见：直接在 SMILES 字符上跑的 1D-CNN（快、强，是最流行公开 notebook 的基础）、ChemBERTa 微调、Mamba 状态空间模型、GNN，以及指纹+GBDT 基线。第 5 名是 1D-CNN、Transformer 与 Mamba 的集成。选手复盘中反复出现的抱怨是缺乏可靠的 CV 信号——公榜剧烈抖动，相信它的人被带偏了。</p>
+
+<h4>主办方的结论——这部分请读两遍</h4>
+<p>Leash 自己的赛后分析，是本书所有比赛中最有价值的一份文档。他们的发现：</p>
+<ul>
+<li>冠军在共享砌块上表现良好，在非共享砌块上大多变差，而在新文库上<strong>完全无法预测</strong>。其他所有选手与之相当或更差。</li>
+<li>模拟真实筛选——取每个模型在 kinase0 上的前 100 个预测、数其中真正的结合物——冠军对 EPHX2/SEH 找到 <strong>2</strong> 个，对 BRD4 与 ALB/HSA <strong>一个都没有</strong>。而随机挑选大约每 100 个就有 1 个。</li>
+<li>前五名中有三支队伍使用的是同一个公开教程 notebook、几乎未做修改；主办方认为它们胜过更精巧的方案，可能部分出于偶然。</li>
+</ul>
+<blockquote>主办方自己的说法：计算机能记住药物，但还不会创造药物。</blockquote>
+
+<div class="card">
+<h5>选手该从 BELKA 带走什么</h5>
+<ul>
+<li><strong>先诊断划分，再选模型。</strong>三档难度意味着三个子模型，至少也要三套验证集。在简单档上调出来的模型，调的是记忆能力。</li>
+<li><strong>担心记忆时，辅助指纹预测是便宜而有效的正则化</strong>，代价只是多一个输出头。</li>
+<li><strong>在海量但低多样性的数据上用小隐层维度。</strong>反直觉，但它赢了。</li>
+<li><strong>公开基线 notebook 是竞争威胁，不是善意赠品。</strong>如果前五名里有三个几乎没改它，说明在那场比赛里精巧建模的边际价值接近于零——而这本身就是关于问题性质的诊断信息。</li>
+</ul>
+</div>
+</div>
+
+<div class="src">Sources: Leash Biosciences, <a href="https://leashbio.substack.com/p/belka-results-suggest-computers-can">"BELKA results suggest computers can memorize, but not create, drugs"</a> (Aug 2024); organizer and winner slide decks, NeurIPS 2024 (<a href="https://nips.cc/media/neurips-2024/Slides/109287.pdf">winner</a>, <a href="https://neurips.cc/media/neurips-2024/Slides/84787_5pLX4pN.pdf">hosts</a>).</div>
+</section>
+
+<section id="c4">
+<h3 class="ch">4. Molecular Data Machine Learning — photostability (2025)<span class="zh-title">光稳定性：42 个训练分子的小数据战争</span></h3>
+<span class="tag">Mar 24 – Apr 26, 2025</span><span class="tag">522 entrants</span><span class="tag">MSLE</span><span class="tag">$150 total prizes</span>
+
+<div class="factbox card">
+<table>
+<tr><td>Task 任务</td><td>Predict T80, the photobleaching lifetime (time for absorbance to fall to 80% of initial under constant irradiation)</td></tr>
+<tr><td>Train 训练</td><td><strong>42 molecules</strong>, each with a SMILES, 144 precomputed features (RDKit + TD-DFT), and a measured T80</td></tr>
+<tr><td>Test 测试</td><td>7 blinded, newly synthesized molecules (9 were made; 2 moved into training for diversity)</td></tr>
+<tr><td>Metric 指标</td><td>Mean squared log error</td></tr>
+<tr><td>Activity 参与</td><td>729 submissions from 522 entrants</td></tr>
+</table>
+</div>
+
+<div class="en">
+<h4>Why this tiny competition matters more than its prize money</h4>
+<p>University of Illinois chemists had published a photostability study and an in-house model. They then used automated "block chemistry" to <em>synthesize nine new light-harvesting molecules specifically as a blinded community test set</em>, and asked Kaggle to beat them. This is the cleanest experimental design in this book: a genuinely prospective test on compounds that did not exist when the training data was published.</p>
+
+<h4>The results</h4>
+<table>
+<tr><th>Entry</th><th>Method</th><th>MSLE</th></tr>
+<tr><td>1st (anonymous)</td><td>All RDKit features → <code>SelectFromModel</code> keeps top 35 (trained on log T80) → <strong>linear-kernel SVR</strong></td><td><strong>1.026</strong></td></tr>
+<tr><td>2nd (Valterri Valo)</td><td>100+ RDKit features + 100 Morgan bits; augmented with 74 modified molecules (methyl additions, halogen swaps) reusing the parent T80; 13 features selected; <strong>XGBoost</strong></td><td>1.208</td></tr>
+<tr><td>Best pretrained</td><td>ChemBERTa embeddings → Ridge</td><td>1.760</td></tr>
+<tr><td>Organizers' in-house</td><td>4-feature SVR with RBF kernel (chosen for interpretability)</td><td>3.051</td></tr>
+</table>
+<p>The top three community entries all beat the in-house model. The pretrained-embedding entry came last among the serious attempts, and the authors attribute that to model complexity outweighing a 42-sample dataset.</p>
+
+<h4>The scientific payoff</h4>
+<p>The winner's selected features included the number of pyridine rings, which exposed a real structure–property relationship: <em>more bipyridine rings lower T80</em>. A feature-selection pipeline on 42 molecules produced a chemically interpretable finding. That is the argument for keeping interpretable models in your toolkit even when they are not the thing that maximizes leaderboard score.</p>
+
+<div class="card">
+<h5>The small-data protocol this competition validates</h5>
+<ol>
+<li>Transform the target into the space the metric lives in (<code>log T80</code> for MSLE).</li>
+<li>Generate a large descriptor pool — it is cheap.</li>
+<li>Select aggressively down to tens of features, using a model-based selector trained on the transformed target.</li>
+<li>Fit a <em>linear or near-linear</em> estimator. Kernel tricks and boosting can come second.</li>
+<li>Augment with chemically conservative perturbations (methyl, halogen swaps) if you need more rows — but only ones where you believe the label barely moves.</li>
+<li>Do not reach for a pretrained transformer. With n &lt; 100 it will lose.</li>
+</ol>
+</div>
+</div>
+
+<div class="zh">
+<h4>为什么这场奖金只有 150 美元的小比赛格外重要</h4>
+<p>伊利诺伊大学的化学家此前发表过一项光稳定性研究和一个内部模型。随后他们用自动化"积木化学"<em>专门合成了九个新的捕光分子作为盲测集</em>，拿到 Kaggle 上请社区来打败自己。这是本书中实验设计最干净的一场：对训练数据发表时尚不存在的化合物做真正的前瞻性测试。</p>
+
+<h4>结果</h4>
+<table>
+<tr><th>名次</th><th>方法</th><th>MSLE</th></tr>
+<tr><td>第 1（匿名）</td><td>生成全部 RDKit 特征 → <code>SelectFromModel</code> 选出前 35 个（在 log T80 上训练）→ <strong>线性核 SVR</strong></td><td><strong>1.026</strong></td></tr>
+<tr><td>第 2（Valterri Valo）</td><td>100+ RDKit 特征 + 100 位 Morgan；用 74 个修饰分子增强（加甲基、换卤素）并沿用母体 T80；选 13 个特征；<strong>XGBoost</strong></td><td>1.208</td></tr>
+<tr><td>最佳预训练方案</td><td>ChemBERTa 嵌入 → Ridge 回归</td><td>1.760</td></tr>
+<tr><td>主办方内部模型</td><td>4 特征 + RBF 核 SVR（为可解释性而选）</td><td>3.051</td></tr>
+</table>
+<p>社区前三名全部击败了内部模型。而预训练嵌入方案在认真的尝试中垫底，作者归因于：在 42 个样本的数据集上，模型复杂度得不偿失。</p>
+
+<h4>科学收获</h4>
+<p>冠军选出的特征里包含吡啶环数量，由此暴露出一条真实的构效关系：<em>联吡啶环越多，T80 越低</em>。在 42 个分子上跑一条特征选择流水线，竟得到了化学上可解释的发现。这正是"即使可解释模型不是榜单最优解，也要保留在工具箱里"的理由。</p>
+
+<div class="card">
+<h5>这场比赛验证的小数据协议</h5>
+<ol>
+<li>把目标变换到指标所在的空间（MSLE 对应 <code>log T80</code>）。</li>
+<li>生成一个很大的描述符池——反正很便宜。</li>
+<li>激进地筛到几十个特征，用在变换后目标上训练的基于模型的选择器。</li>
+<li>拟合<em>线性或接近线性</em>的估计器。核技巧和提升树排第二位考虑。</li>
+<li>需要更多样本时，用化学上保守的扰动做增强（加甲基、换卤素）——但只做那些你相信标签几乎不变的修改。</li>
+<li>不要去碰预训练 Transformer。n &lt; 100 时它会输。</li>
+</ol>
+</div>
+</div>
+
+<div class="src">Source: Friday et al., "Democratizing machine learning in chemistry with community-engaged test sets," <em>Digital Discovery</em> 2026, 5, 304–309, <a href="https://doi.org/10.1039/d5dd00424a">10.1039/d5dd00424a</a>.</div>
+</section>
+
+<section id="c5">
+<h3 class="ch">5. NeurIPS 2025 – Open Polymer Prediction<span class="zh-title">Open Polymer：五种性质、小数据、以及一场分布漂移引发的混战</span></h3>
+<span class="tag">Jun 16 – Sep 15, 2025</span><span class="tag">~2,000–2,240 teams</span><span class="tag">Weighted MAE</span><span class="tag">10,000+ registrations</span>
+
+<div class="factbox card">
+<table>
+<tr><td>Task 任务</td><td>Polymer SMILES (monomer with <code>*</code> attachment points) → five properties</td></tr>
+<tr><td>Properties 性质</td><td>Tg (glass transition, °C) · FFV (fractional free volume) · TC (thermal conductivity, W·m⁻¹·K⁻¹) · Rg (radius of gyration, Å) · Density (g·cm⁻³)</td></tr>
+<tr><td>Size 规模</td><td>11,475 unique polymers, 9,625 with at least one label; train 7,973 SMILES; public LB 295; private LB 3,207 (1,354 labelled)</td></tr>
+<tr><td>Label counts 标签数</td><td>Train: Tg 511 · FFV 7,030 · TC 737 · Rg 614 · Density 613</td></tr>
+<tr><td>Label source 标签来源</td><td>Molecular dynamics (ADEPT pipeline, PySIMM + LAMMPS, GAFF2; FFV via Materials Studio + PoreBlazer). ~2,880 CPU-hours per Tg sample</td></tr>
+<tr><td>Metric 指标</td><td>wMAE with <code>w_i = (1/r_i) · K√(1/n_i) / Σ√(1/n_j)</code></td></tr>
+<tr><td>Participation 参与</td><td>&gt;10,000 registrations, ~2,600 participants, ~2,000 teams, 50,000 submissions, 100+ countries</td></tr>
+</table>
+</div>
+
+<div class="en">
+<h4>Read the metric before you read anything else</h4>
+<p>The weight for each property is <code>1/range</code> (removing unit scale) multiplied by a term proportional to <code>√(1/n)</code>, so <em>rare properties are worth more per sample</em>. Tg has 511 training labels, FFV has 7,030. Combine that with the fact that Tg is the hardest property to simulate and the one whose distribution shifted, and you get the central dynamic of the competition: <strong>everything was decided on Tg.</strong> Reading the metric formula on day one would have told you where to spend your three months.</p>
+
+<h4>The distribution shift that defined the leaderboard</h4>
+<p>The organizers generated labels live, in two groups running two pipelines — one did TC, density, and Rg; the other did Tg and FFV. Several things went wrong, and the post-mortem is admirably frank about all of them:</p>
+<ul>
+<li><strong>Leakage.</strong> Previously public data was reused by participants. The organizers detected the overlap by SMILES matching, released that subset, and generated fresh MD labels.</li>
+<li><strong>RDKit version drift.</strong> About 20 SMILES were valid in older RDKit and invalid in newer versions.</li>
+<li><strong>A K vs °C mismatch</strong> in some new Tg values, fixed in the public update.</li>
+<li><strong>The big one: a Tg distribution shift between public and private.</strong> Public Tg mean/SD were 102.9 / 103.7; private were 179.8 / 134.9. Median Tg: 74.0 °C in train, 97.8 °C public, 169.7 °C private.</li>
+</ul>
+<p>The organizers investigated whether this was a unit error — a °C→°F conversion would imply slope 1.8, intercept 32; the fitted map was slope ≈1.3, intercept ≈46, so no. They traced it instead to <strong>Tg fitting methodology</strong>: Tg is extracted by fitting density-vs-temperature during cooling, and hyperbolic versus bilinear fits give systematically inconsistent values, with hyperbolic fits often higher and sensitive to parameter bounds.</p>
+<p>Here is the delicious part. One of the top teams (2nd place) reportedly found that applying something close to a Celsius→Fahrenheit transform to Tg dramatically improved their score. They were not right about the mechanism — the organizers ruled out unit conversion — but the empirical correction captured a real affine shift anyway. Most top-10 teams applied some Tg offset or linear correction, typically a heuristic +20 to +40 °C validated by leaderboard probing.</p>
+
+<h4>The winning solution (James Day, 1st place)</h4>
+<p>A three-family property-specific ensemble, with unusually heavy data work underneath:</p>
+<h5>Models</h5>
+<ul>
+<li><strong>Text:</strong> <strong>ModernBERT-base</strong> — a <em>general-purpose</em> model — was the best text model, beating ChemBERTa, polyBERT, DeBERTa, and CodeBERT. polyBERT was demoted to an embedding generator feeding the tabular model. BERT pretraining used a pairwise-comparison task on PI1M across all five properties.</li>
+<li><strong>3D:</strong> <strong>Uni-Mol-2-84M</strong>, chosen largely for implementation efficiency. Excluded from the FFV ensemble because molecules over ~130 atoms exceeded 24 GB of GPU memory.</li>
+<li><strong>Tabular:</strong> <strong>AutoGluon</strong>, with Optuna selecting features per property. XGBoost, LightGBM, and TabM were each tuned with roughly <em>20×</em> AutoGluon's compute budget and still did not beat it.</li>
+<li><strong>Blend:</strong> property-specific ensembles of ModernBERT + AutoGluon + Uni-Mol-2.</li>
+</ul>
+<h5>Features</h5>
+<p>RDKit 2D and graph descriptors; Morgan, atom-pair, torsion, and MACCS fingerprints; NetworkX graph features; backbone and sidechain features; Gasteiger charge statistics; element and bond-type ratios; polyBERT embeddings; and — the distinctive one — <strong>predictions from 41 XGBoost models trained on MD simulation results</strong>.</p>
+<h5>Data work</h5>
+<ul>
+<li><strong>Own simulations:</strong> fast neural-network-driven MD to compute density, FFV, and Rg for <strong>1,116 PI1M polymers</strong>. The winner generated his own physics labels.</li>
+<li><strong>External sources:</strong> PI1M pseudolabels, LAMALAB, RadonPy, Seok et al., Borredon et al., Duke ChemProps.</li>
+<li><strong>Cleaning:</strong> isotonic-regression label rescaling, error-based filtering (drop training rows whose ensemble-predicted error exceeds a threshold), Optuna-tuned sample weights, manual removal of RadonPy TC outliers, and dropping polymers with TC above 0.402 as out-of-distribution.</li>
+<li><strong>Deduplication:</strong> canonical SMILES matching <em>plus</em> removal of training examples with Tanimoto similarity &gt; 0.99 to any test monomer.</li>
+<li><strong>Augmentation:</strong> 10 non-canonical SMILES per molecule in training, 50 at inference aggregated by median.</li>
+<li><strong>Tg correction:</strong> add <code>σ(Tg predictions) × 0.5644</code> to every Tg prediction.</li>
+</ul>
+
+<h4>Places 2 through 5, and what they contributed</h4>
+<ul>
+<li><strong>2nd (Ezra):</strong> the Tg unit-style transform, plus a strong showing from <code>ExtraTreesRegressor</code> — a notably plain model for second place in a NeurIPS competition.</li>
+<li><strong>3rd:</strong> the only top team to use a real <strong>GNN</strong> (graph attention network). Explicit multi-monomer chain representation and chain-extension augmentation (linking polymerization points into dimers/trimers). Reported that random stereoisomer enumeration did <em>not</em> help GNNs. Fold-wise regression calibration improved their score by <strong>5.5%</strong>. External Tg and density data from public sources.</li>
+<li><strong>4th:</strong> functional-group substitution augmentation; <strong>quantile regression at α = 0.85</strong> improved Tg and Rg — i.e. deliberately predicting an upper quantile rather than the mean, a direct hedge against the known upward shift.</li>
+<li><strong>5th:</strong> <strong>hierarchical prediction</strong> — predict FFV and TC first, then feed those predictions as features for density, Rg, and Tg. Tree ensemble combined with a physics-based mathematical model and physics-inspired descriptors.</li>
+</ul>
+
+<h4>Patterns across the top 10</h4>
+<ul>
+<li><strong>Every single top-10 team used Morgan fingerprints.</strong> RDKit, MACCS, atom-pair, topological torsion, Mordred, and ECFP also appeared.</li>
+<li>Tree models (XGBoost, LightGBM, CatBoost) dominated.</li>
+<li>All top-5 used 5-fold CV.</li>
+<li>Most canonicalized and kekulized; three of the top 10 deliberately used non-canonical SMILES to generate training data.</li>
+<li>Most applied a Tg offset or linear correction.</li>
+<li>Only the top 3 used graph features; only one used a graph network.</li>
+</ul>
+
+<div class="card">
+<h5>The organizers' own lessons</h5>
+<ul>
+<li>Small data favors simple models — a 14th-place team reported an inverse relationship between model complexity and performance; lightweight ensembles were more stable than deep fusion.</li>
+<li>Feature pools often exceeded thousands of features and were pruned by importance scores, correlation tests, and collinearity removal.</li>
+<li>Augmentation must be chemically grounded; aggressive enumeration overfit.</li>
+<li>External data helps only after distribution checks and linear calibration on overlapping samples.</li>
+<li><strong>Distribution shift is the biggest risk</strong> — and current practice handles it with leaderboard probing and manual calibration rather than systematic diagnostics. That is an open research problem, and it is the one the organizers flag most loudly.</li>
+</ul>
+</div>
+</div>
+
+<div class="zh">
+<h4>先读指标，再读别的</h4>
+<p>每个性质的权重是 <code>1/取值范围</code>（消除量纲）乘以正比于 <code>√(1/n)</code> 的项，因此<em>稀有性质的单样本价值更高</em>。Tg 只有 511 个训练标签，FFV 有 7030 个。再加上 Tg 既是最难模拟的性质、又是发生分布漂移的那个，整场比赛的核心动力学就出来了：<strong>胜负全在 Tg 上决定。</strong>第一天读懂权重公式，就知道三个月该花在哪。</p>
+
+<h4>定义了榜单的分布漂移</h4>
+<p>主办方是边比赛边生成标签的，两个组跑两条流水线——一个负责 TC、密度、Rg，另一个负责 Tg 与 FFV。出了好几处问题，而赛后报告对此坦诚得令人敬佩：</p>
+<ul>
+<li><strong>泄漏。</strong>选手重用了此前已公开的数据。主办方通过 SMILES 匹配检测到重叠，公布了这部分子集，并重新生成了 MD 标签。</li>
+<li><strong>RDKit 版本漂移。</strong>约 20 个 SMILES 在旧版 RDKit 中合法、在新版中非法。</li>
+<li>部分新 Tg 值存在 <strong>K 与 °C 的单位错配</strong>，在公开更新中修正。</li>
+<li><strong>最要命的：公榜与私榜之间的 Tg 分布漂移。</strong>公榜 Tg 均值/标准差为 102.9 / 103.7，私榜为 179.8 / 134.9。中位数：训练集 74.0 °C，公榜 97.8 °C，私榜 169.7 °C。</li>
+</ul>
+<p>主办方查证过这是否是单位错误——若是 °C→°F，斜率应为 1.8、截距 32；而实际拟合为斜率约 1.3、截距约 46，故排除。他们最终归因于 <strong>Tg 的拟合方法</strong>：Tg 是在降温过程中拟合"密度—温度"曲线提取的，双曲拟合与双线性拟合会给出系统性不一致的值，双曲拟合常偏高且对参数边界敏感。</p>
+<p>有趣的地方在这里：据报道，第 2 名发现对 Tg 施加接近"摄氏转华氏"的变换能显著提分。他们对机理的判断是错的——主办方已排除单位换算——但这个经验性修正确实捕捉到了真实存在的仿射漂移。前十名中大多数都施加了某种 Tg 偏移或线性修正，典型是经验性的 +20 至 +40 °C，并通过榜单探测验证。</p>
+
+<h4>冠军方案（James Day，第 1 名）</h4>
+<p>按性质分别集成的三族模型，底下是异常扎实的数据工程：</p>
+<h5>模型</h5>
+<ul>
+<li><strong>文本：</strong><strong>ModernBERT-base</strong>——一个<em>通用</em>模型——是最好的文本模型，击败 ChemBERTa、polyBERT、DeBERTa 与 CodeBERT。polyBERT 被降级为嵌入生成器，输出喂给表格模型。BERT 预训练用的是在 PI1M 上跨五种性质的成对比较任务。</li>
+<li><strong>三维：</strong><strong>Uni-Mol-2-84M</strong>，主要出于实现效率的考虑而选。因超过约 130 个原子的分子撑爆 24 GB 显存，被排除在 FFV 的集成之外。</li>
+<li><strong>表格：</strong><strong>AutoGluon</strong>，用 Optuna 为每个性质做特征选择。XGBoost、LightGBM 和 TabM 各自以约 <em>20 倍</em>于 AutoGluon 的算力预算调参，仍未能胜出。</li>
+<li><strong>融合：</strong>按性质分别集成 ModernBERT + AutoGluon + Uni-Mol-2。</li>
+</ul>
+<h5>特征</h5>
+<p>RDKit 二维与图描述符；Morgan、atom-pair、torsion、MACCS 指纹；NetworkX 图特征；主链与侧链特征；Gasteiger 电荷统计量；元素与键型比例；polyBERT 嵌入；以及最具特色的一项——<strong>41 个在 MD 模拟结果上训练的 XGBoost 模型的预测值</strong>。</p>
+<h5>数据工程</h5>
+<ul>
+<li><strong>自建模拟：</strong>用神经网络驱动的快速 MD，为 <strong>1116 个 PI1M 聚合物</strong>计算密度、FFV 和 Rg。冠军自己生产了物理标签。</li>
+<li><strong>外部数据源：</strong>PI1M 伪标签、LAMALAB、RadonPy、Seok 等、Borredon 等、Duke ChemProps。</li>
+<li><strong>清洗：</strong>保序回归重标签、基于误差的过滤（剔除集成预测误差超阈值的训练行）、Optuna 调样本权重、手工剔除 RadonPy 的 TC 离群点，并把 TC 高于 0.402 的聚合物作为分布外样本丢弃。</li>
+<li><strong>去重：</strong>规范 SMILES 匹配，<em>外加</em>剔除与任一测试单体 Tanimoto 相似度 &gt; 0.99 的训练样本。</li>
+<li><strong>增强：</strong>训练时每分子 10 个非规范 SMILES，推理时 50 个取中位数聚合。</li>
+<li><strong>Tg 修正：</strong>给每个 Tg 预测加上 <code>σ(Tg 预测) × 0.5644</code>。</li>
+</ul>
+
+<h4>第 2 到第 5 名各自的贡献</h4>
+<ul>
+<li><strong>第 2（Ezra）：</strong>那个类单位变换的 Tg 修正，外加 <code>ExtraTreesRegressor</code> 的出色表现——对一场 NeurIPS 竞赛的亚军而言，这个模型朴素得惊人。</li>
+<li><strong>第 3：</strong>前排中唯一真正使用 <strong>GNN</strong>（图注意力网络）的队伍。显式多单体链表示 + 链延长增强（把聚合位点相连成二聚／三聚体）。报告随机立体异构枚举对 GNN <em>无效</em>。按折的回归校准带来 <strong>5.5%</strong> 的提升。使用了公开来源的 Tg 与密度外部数据。</li>
+<li><strong>第 4：</strong>官能团替换增强；<strong>α = 0.85 的分位数回归</strong>改善了 Tg 与 Rg——即刻意预测上分位数而非均值，直接对冲已知的向上漂移。</li>
+<li><strong>第 5：</strong><strong>层级预测</strong>——先预测 FFV 与 TC，再把这两个预测当作特征去预测密度、Rg 和 Tg。树集成与基于物理的数学模型结合，并使用物理启发的描述符。</li>
+</ul>
+
+<h4>前十名的共性</h4>
+<ul>
+<li><strong>前十名无一例外全部使用 Morgan 指纹。</strong>RDKit、MACCS、atom-pair、拓扑扭转、Mordred、ECFP 也都出现过。</li>
+<li>树模型（XGBoost、LightGBM、CatBoost）占绝对主导。</li>
+<li>前五名全部使用 5 折交叉验证。</li>
+<li>多数做了规范化与 Kekulé 化；前十中有三支刻意用非规范 SMILES 生成训练数据。</li>
+<li>多数施加了 Tg 偏移或线性修正。</li>
+<li>只有前三名用了图特征，其中只有一支用了图网络。</li>
+</ul>
+
+<div class="card">
+<h5>主办方自己总结的教训</h5>
+<ul>
+<li>小数据偏爱简单模型——第 14 名队伍报告模型复杂度与表现呈反比；轻量集成比深度融合更稳定。</li>
+<li>特征池常常超过数千维，通过重要度打分、相关性检验和共线性剔除来修剪。</li>
+<li>增强必须有化学依据；激进枚举会过拟合。</li>
+<li>外部数据只有在做过分布检查、并在重叠样本上做线性校准之后才有帮助。</li>
+<li><strong>分布漂移是最大风险</strong>——而当前做法靠的是榜单探测和手工校准，而非系统性诊断。这是一个开放的研究问题，也是主办方呼声最高的一点。</li>
+</ul>
+</div>
+</div>
+
+<div class="src">Sources: Liu, Alosious, Mahajan et al., "Open Polymer Challenge: Post-Competition Report," <a href="https://arxiv.org/abs/2512.08896">arXiv:2512.08896</a>; Xebia's analysis of the 1st-place write-up (<a href="https://xebia.com/blog/winning-recipe-for-predicting-polymer-properties/">link</a>); community reproduction notes on dev.to. The original Kaggle write-ups require a Kaggle login; details above are as reported by these secondary sources.</div>
+</section>
+
+<section id="c6">
+<h3 class="ch">6. Enveda CASMI 2026 — Molecule ID from Mass Spectra<span class="zh-title">CASMI 2026：从质谱反推结构（进行中）</span></h3>
+<span class="tag live">Live · ends 14 Dec 2026</span><span class="tag">~2,700 teams</span><span class="tag">MRR@25</span><span class="tag">$50,000</span>
+
+<div class="factbox card">
+<table>
+<tr><td>Task 任务</td><td>Given a molecule's LC-MS/MS spectra, output up to 25 ranked candidate SMILES</td></tr>
+<tr><td>Metric 指标</td><td>MRR@25 on the tautomer-canonical <strong>InChIKey-14</strong>: 1/rank of the first correct structure, 0 if absent. Rank 1 = 1.0, rank 2 = 0.5, rank 25 = 0.04</td></tr>
+<tr><td>Test 测试</td><td>~400 molecules represented by roughly 2,500 previously unpublished spectra, generated on Enveda's isolation and profiling platforms; real or potential natural products and analogs</td></tr>
+<tr><td>Train 训练</td><td>Millions of reference spectra with associated structures (community repos report ~2.5M spectra / ~275k structures); Enveda also released spectra from 184,330 synthetic small molecules</td></tr>
+<tr><td>Format 形式</td><td>Kaggle code competition: notebook, CPU or GPU, ≤ 9 h, no internet; public external data and pretrained models allowed</td></tr>
+<tr><td>Timeline 时间</td><td>Start 14 Sep 2026 · entry/merge deadline 7 Dec 2026 · final submission 14 Dec 2026</td></tr>
+</table>
+</div>
+
+<div class="en">
+<h4>The problem, and why it is the hardest task in this book</h4>
+<p>Mass spectrometry detects thousands of molecules in any biological extract, and the overwhelming majority are never identified — Enveda's framing is that ~90% of biological small molecules cannot currently be assigned a structure. You are given fragment masses and intensities, a precursor mass, an ionization mode and adduct. You must return the 2D structure.</p>
+<p>This is an inverse problem with a non-unique solution: isomers can fragment almost identically. That is why the metric is ranking over 25 candidates against the flat InChIKey-14 after tautomer canonicalization — stereochemistry and tautomer form are explicitly forgiven, because the data cannot distinguish them.</p>
+
+<h4>Three strategy classes</h4>
+<ol>
+<li><strong>Library match (class 1).</strong> Find the molecule in a reference spectral library by spectral similarity (cosine on sqrt-transformed intensities, modified cosine, spectral entropy similarity). Works when the compound or a close analog has been measured before. A key published observation from community repos: a <strong>5 ppm precursor-mass window contains the true structure ~98.8% of the time, with a median of about 12 candidates</strong> — mass alone prunes the space brutally, so formula-level filtering is the first thing to get right.</li>
+<li><strong>Retrieval / ranking (class 2).</strong> Embed the spectrum and candidate structures into a shared space, or predict a molecular fingerprint from the spectrum and rank candidates (drawn from PubChem, COCONUT, PubChemLite, or the training structures) by formula match plus fingerprint similarity. This is the CSI:FingerID lineage, now done with transformers. Public repos describe peak-transformer spectrum encoders scored against frozen chemical-LM embeddings of candidates, and LightGBM LambdaRank models over multiple evidence channels.</li>
+<li><strong>De novo generation (class 3).</strong> Generate candidate structures conditioned on the molecular formula and a predicted fingerprint, then re-rank. Necessary for genuinely novel natural products with no database entry — and the hardest to make pay off.</li>
+</ol>
+
+<h4>Where the public leaderboard sits (as of late 2026)</h4>
+<p>Public scores reported in open community repositories cluster around MRR@25 of 0.41–0.47, with the top of the public leaderboard near 0.47. That is a useful calibration: the best public approaches put the correct structure at roughly rank 2 on average, or rank 1 for about half the molecules. Several teams report the same shape of result — a strong retrieval baseline carries almost all the score, and learned re-ranking adds single-digit percentages.</p>
+
+<div class="card">
+<h5>Tactical notes for anyone entering before 14 December</h5>
+<ul>
+<li><strong>Get the scorer exactly right locally.</strong> Tautomer canonicalization plus InChIKey-14 truncation is fiddly and version-dependent (the official scorer pins an RDKit version). Several public repos ship a replica of the official metric as their first module — do the same before tuning anything.</li>
+<li><strong>Validate molecule-disjoint.</strong> Spectra of the same compound must never straddle the split, or your retrieval model will look spectacular and transfer nothing.</li>
+<li><strong>Candidate recall is the ceiling.</strong> If the true structure is not among your candidates, no ranker can save you. Measure recall@N of your candidate generator separately from your ranker's MRR, and improve whichever is binding.</li>
+<li><strong>Exploit multiple spectra per molecule.</strong> Test molecules come with roughly 1–16 spectra each; aggregating evidence across them (max or mean of per-spectrum scores) is close to free signal.</li>
+<li><strong>Budget for the 9-hour, offline notebook.</strong> Any approach requiring a live PubChem query is disqualified by the rules — pre-package your candidate database as a Kaggle dataset.</li>
+</ul>
+</div>
+</div>
+
+<div class="zh">
+<h4>问题，以及为什么它是本书中最难的任务</h4>
+<p>质谱能在任何生物提取物中检出成千上万个分子，而其中绝大多数从未被鉴定——Enveda 的说法是，目前约 90% 的生物小分子无法被指认结构。给你的是碎片质量与强度、母离子质量、电离模式与加合物，你要还原出二维结构。</p>
+<p>这是一个解不唯一的逆问题：同分异构体的碎裂模式可能几乎相同。所以指标才是"对 25 个候选排序、按互变异构规范化后的平面 InChIKey-14 判定"——立体化学与互变异构形式被明确豁免，因为数据本身区分不了。</p>
+
+<h4>三类策略</h4>
+<ol>
+<li><strong>库匹配（class 1）。</strong>用谱相似度（开方强度上的余弦、modified cosine、谱熵相似度）在参考谱库中找到该分子。适用于该化合物或其近似类似物此前被测过的情况。社区仓库中一个关键的公开观察：<strong>5 ppm 的母离子质量窗口在约 98.8% 的情况下包含真实结构，候选数中位数约 12 个</strong>——仅靠质量就能把空间砍得极狠，所以分子式层面的过滤是第一件必须做对的事。</li>
+<li><strong>检索／排序（class 2）。</strong>把谱和候选结构嵌入同一空间；或从谱预测分子指纹，再按分子式匹配加指纹相似度对候选（来自 PubChem、COCONUT、PubChemLite 或训练结构）排序。这是 CSI:FingerID 的技术路线，如今用 Transformer 实现。公开仓库中可见：峰 Transformer 谱编码器对齐冻结的化学语言模型候选嵌入、以及在多路证据通道上做 LightGBM LambdaRank。</li>
+<li><strong>从头生成（class 3）。</strong>以分子式与预测指纹为条件生成候选结构，再重排序。对数据库中根本不存在的全新天然产物是必需的——也是最难做出收益的一条路。</li>
+</ol>
+
+<h4>公榜大致在什么位置（2026 年末）</h4>
+<p>公开社区仓库报告的公榜分数集中在 MRR@25 约 0.41–0.47，公榜头部接近 0.47。这是个有用的标尺：最好的公开方法平均把正确结构排在第 2 位左右，或者说对约一半分子排在第 1 位。多支队伍报告了相同形状的结果——一个强检索基线贡献了几乎全部分数，学习式重排序只增加个位数百分比。</p>
+
+<div class="card">
+<h5>12 月 14 日前参赛者的战术要点</h5>
+<ul>
+<li><strong>先在本地把评分器复刻到完全一致。</strong>互变异构规范化加 InChIKey-14 截断相当繁琐且依赖版本（官方评分器锁定了 RDKit 版本）。多个公开仓库把官方指标的复刻作为第一个模块——调任何东西之前，先做这件事。</li>
+<li><strong>验证必须按分子互斥。</strong>同一化合物的不同谱绝不能跨越划分，否则检索模型看起来惊艳、迁移为零。</li>
+<li><strong>候选召回率是天花板。</strong>真实结构不在候选里，再强的排序器也救不了。把候选生成器的 recall@N 与排序器的 MRR 分开度量，哪个是瓶颈就改哪个。</li>
+<li><strong>利用每个分子的多张谱。</strong>测试分子每个大约带 1–16 张谱；跨谱聚合证据（取每谱得分的最大值或均值）几乎是白送的信号。</li>
+<li><strong>为 9 小时、无网络的 notebook 做预算。</strong>任何需要在线查询 PubChem 的方案都会被规则判死——把候选数据库预先打包成 Kaggle dataset。</li>
+</ul>
+</div>
+</div>
+
+<div class="src">Sources: Kaggle competition page; Enveda press release (Sep 2026); metric, timeline, and public-leaderboard figures as reported in open community repositories (several linked from GitHub searches for "enveda-casmi26"). Community-repo numbers are participant-reported, not official.</div>
+</section>
+
+<section id="c7">
+<h3 class="ch">7. Also worth knowing<span class="zh-title">其他值得了解的比赛</span></h3>
+
+<div class="en">
+<h5>Stanford RNA 3D Folding (2025, with a second part launched Jan 2026)</h5>
+<p>Sequence → 3D coordinates, scored by TM-score, timed to surface methods ahead of CASP. Not chemistry in the molecular-property sense, but it shares Ribonanza's toolkit exactly: transformers with pairwise bias and triangular updates, equivariant networks on coordinates, and severe data scarcity relative to protein folding. If you competed in Ribonanza, your code transfers.</p>
+
+<h5>TasteBench: Molecular Taste Classification (2026, community)</h5>
+<p>Molecule → sweet / bitter / sour / umami / undefined, with 10,517 training, 2,254 validation, and 2,254 test molecules, released as a public benchmark with a transparent leaderboard. A clean, small, fast playground for exactly the fingerprint+GBDT versus fine-tuned-ChemBERTa comparison that the bigger competitions settle more expensively.</p>
+
+<h5>Short-form and community competitions</h5>
+<p>A steady trickle of small chemistry competitions runs on Kaggle: dipole-moment prediction from QM9 XYZ structures, materials-property playgrounds, and course-hosted challenges. These are worthless for a medal and excellent for building the pipeline you will reuse in a featured competition. The QM9 one in particular is the cheapest way to learn 3D representations, because the structures are already optimized and the target is genuinely geometric.</p>
+
+<h5>Historical competitions still worth reading</h5>
+<p>Two older Kaggle competitions remain the best reading in the archive: <em>Predicting Molecular Properties</em> (scalar coupling constants, 2019) which produced an entire generation of graph-transformer solutions, and <em>OpenVaccine</em> (2020, mRNA degradation) whose solutions are the direct ancestors of the Ribonanza architectures. Top solutions from both are public and heavily documented.</p>
+</div>
+
+<div class="zh">
+<h5>Stanford RNA 3D Folding（2025，第二阶段于 2026 年 1 月启动）</h5>
+<p>序列 → 三维坐标，以 TM-score 评分，时间节点刻意安排在 CASP 之前以催生新方法。就分子性质而言它不算化学，但工具箱与 Ribonanza 完全相同：带成对偏置与三角更新的 Transformer、坐标上的等变网络，以及相对蛋白质折叠而言严重的数据稀缺。打过 Ribonanza 的话，代码可以直接迁移。</p>
+
+<h5>TasteBench：分子味觉分类（2026，社区赛）</h5>
+<p>分子 → 甜／苦／酸／鲜／未定义，训练 10,517、验证 2,254、测试 2,254 个分子，作为带透明榜单的公开基准发布。一个干净、小巧、迭代快的练兵场，正好用来做"指纹+GBDT 对比微调 ChemBERTa"这种实验——大比赛要花大得多的代价才能给出同样的答案。</p>
+
+<h5>短期与社区竞赛</h5>
+<p>Kaggle 上持续有小型化学比赛：用 QM9 的 XYZ 结构预测偶极矩、材料性质练习赛、课程举办的挑战等。它们对拿奖牌毫无价值，但对搭建一条日后在 Featured 赛中复用的流水线极其有用。其中 QM9 那个尤其是学习三维表征最便宜的途径，因为结构已优化好，而目标确实是几何量。</p>
+
+<h5>仍值得一读的历史竞赛</h5>
+<p>档案里有两场老比赛仍是最佳读物：<em>Predicting Molecular Properties</em>（标量耦合常数，2019），催生了一整代图 Transformer 方案；以及 <em>OpenVaccine</em>（2020，mRNA 降解），其方案是 Ribonanza 架构的直系祖先。两者的顶尖方案都公开且文档详尽。</p>
+</div>
+</section>
+
+
+<section id="s1">
+<h2 class="part">Part III · Synthesis 总结</h2>
+<h3 class="ch">1. What wins, and what reliably doesn't<span class="zh-title">什么赢，什么必输</span></h3>
+
+<div class="en">
+<h4>Seven things that won, repeatedly</h4>
+<ol>
+<li><strong>Morgan fingerprints plus a gradient-boosted tree, as the floor.</strong> Every top-10 team in Open Polymer used Morgan. The question is never "should I use fingerprints," it is "what do I add on top."</li>
+<li><strong>Property-specific or regime-specific models.</strong> One global multi-task model loses to five tuned single-task models when the tasks have different label counts and different physics. Open Polymer's winner built per-property ensembles; BELKA's three splits demanded three behaviors.</li>
+<li><strong>Blending across representation families.</strong> String model + tabular model + 3D model beats three seeds of the same architecture. Ribonanza: equal-weight blend of the top three beat each alone.</li>
+<li><strong>SMILES enumeration.</strong> 10 variants at train time, 50 at inference, median-aggregated. Nearly free, and it appears in winning solutions across three different competitions.</li>
+<li><strong>Explicit distribution-shift correction.</strong> Most Open Polymer top-10 teams applied a Tg offset. The 4th place went further and switched to an α = 0.85 quantile objective — a structural hedge rather than a post-hoc patch, and a genuinely original idea.</li>
+<li><strong>Generating your own labels.</strong> The polymer winner ran neural-network-accelerated MD on 1,116 extra polymers. The Ribonanza organizers distilled pseudo-labels from the top three models. If the label is simulatable, simulate more of it.</li>
+<li><strong>Auxiliary tasks that force chemical structure into the latent space.</strong> BELKA's winner predicted ECFP bits as a side task on a 32-dimensional latent. That is a regularizer aimed precisely at the failure mode the competition was designed to expose.</li>
+</ol>
+
+<h4>Six things that reliably lost</h4>
+<ol>
+<li><strong>Big models on small data.</strong> ChemBERTa+Ridge finished behind SVR on 42 molecules. BELKA's winner lists high-dimensional models among his failures.</li>
+<li><strong>Random-split CV when the test split is structured.</strong> The single most common cause of a private-leaderboard collapse in this book.</li>
+<li><strong>Chemistry-specific pretrained models assumed to be better.</strong> ModernBERT beat polyBERT at polymers. Test the general-purpose model; do not assume the domain model wins.</li>
+<li><strong>Augmentation without chemical grounding.</strong> Random stereoisomer enumeration did nothing for GNNs; GAN augmentation failed in BELKA; aggressive enumeration overfit in Open Polymer.</li>
+<li><strong>External data dropped in raw.</strong> It needs distribution checks, range comparison, and calibration on overlapping samples — four layers of it in the polymer winner's pipeline.</li>
+<li><strong>Window/chunking tricks that break the physics.</strong> Sliding-window transformers in Ribonanza were "wrong in a biological sense" because folding is global.</li>
+</ol>
+
+<div class="card">
+<h5>The uncomfortable meta-finding</h5>
+<p>In BELKA, three of the top five teams used a public tutorial notebook with minimal changes, and the overall winner could not beat random selection on genuinely new chemistry. In Open Polymer, a plain <code>ExtraTreesRegressor</code> plus a Tg transform took second place out of ~2,240 teams. The honest reading is that in chemistry competitions, <strong>modeling sophistication has a low ceiling and data understanding has a high one</strong>. The marginal hour is better spent reading how the labels were generated than tuning an architecture.</p>
+</div>
+</div>
+
+<div class="zh">
+<h4>反复取胜的七件事</h4>
+<ol>
+<li><strong>Morgan 指纹 + 梯度提升树，作为下限。</strong>Open Polymer 前十全部用了 Morgan。问题从来不是"要不要用指纹"，而是"在它之上再加什么"。</li>
+<li><strong>按性质／按区段分别建模。</strong>当各任务标签量不同、物理机制不同时，一个全局多任务模型打不过五个分别调优的单任务模型。聚合物赛冠军按性质分别集成；BELKA 的三档划分要求三种行为。</li>
+<li><strong>跨表征族融合。</strong>字符串模型 + 表格模型 + 三维模型，胜过同一架构的三个随机种子。Ribonanza：前三名等权融合超过其中任何一个。</li>
+<li><strong>SMILES 枚举。</strong>训练 10 个变体、推理 50 个取中位数。近乎免费，且出现在三场不同比赛的冠军方案里。</li>
+<li><strong>显式的分布漂移修正。</strong>Open Polymer 前十中多数施加了 Tg 偏移。第 4 名更进一步，改用 α = 0.85 的分位数目标——这是结构性对冲而非事后补丁，是真正原创的想法。</li>
+<li><strong>自己生产标签。</strong>聚合物赛冠军用神经网络加速的 MD 多算了 1116 个聚合物。Ribonanza 主办方从前三名模型蒸馏伪标签。如果标签是可模拟的，就多模拟一些。</li>
+<li><strong>用辅助任务把化学结构压进隐空间。</strong>BELKA 冠军在 32 维隐空间上附加了预测 ECFP 位的任务。这是一个精确瞄准"该比赛意在暴露的失败模式"的正则化。</li>
+</ol>
+
+<h4>必输的六件事</h4>
+<ol>
+<li><strong>小数据上用大模型。</strong>42 个分子上，ChemBERTa+Ridge 输给 SVR。BELKA 冠军把高维模型列入自己的失败清单。</li>
+<li><strong>测试集有结构化划分，却用随机划分做 CV。</strong>本书中私榜崩盘最常见的单一原因。</li>
+<li><strong>默认化学专用预训练模型更好。</strong>在聚合物上 ModernBERT 打败了 polyBERT。要去测通用模型，不要假定领域模型必胜。</li>
+<li><strong>没有化学依据的增强。</strong>随机立体异构枚举对 GNN 毫无作用；GAN 增强在 BELKA 失败；激进枚举在 Open Polymer 导致过拟合。</li>
+<li><strong>外部数据生扔进去。</strong>它需要分布检查、取值范围比对、以及在重叠样本上做校准——聚合物赛冠军的流水线里套了四层。</li>
+<li><strong>破坏物理的分窗／切块技巧。</strong>Ribonanza 中的滑窗 Transformer"在生物学意义上是错的"，因为折叠是全局的。</li>
+</ol>
+
+<div class="card">
+<h5>一个不太舒服的元结论</h5>
+<p>BELKA 中前五名有三支几乎未修改地使用了公开教程 notebook，而总冠军在真正全新的化学空间上连随机挑选都打不过。Open Polymer 中，一个朴素的 <code>ExtraTreesRegressor</code> 加一个 Tg 变换，在约 2240 支队伍中拿到第 2 名。诚实的解读是：在化学竞赛里，<strong>建模精巧度的天花板很低，而数据理解的天花板很高</strong>。边际的那一个小时，花在读懂标签是怎么产生的，比花在调架构更值。</p>
+</div>
+</div>
+</section>
+
+<section id="s2">
+<h3 class="ch">2. A reusable pipeline<span class="zh-title">一条可复用的流水线</span></h3>
+
+<div class="en">
+<p>What follows is the common skeleton behind the winning solutions in Part II, written as an order of operations. Week numbers assume a three-month competition.</p>
+
+<h5>Week 1 — understand before you model</h5>
+<ol>
+<li>Write one paragraph: what physical quantity is the label, which instrument or simulator produced it, what is the noise floor, what would make two labels incomparable.</li>
+<li>Read the metric formula literally. Compute, per target, how much one sample of each target is worth. Decide where the competition is actually won. (In Open Polymer this single step points at Tg.)</li>
+<li>Characterize the split. Are test molecules sharing scaffolds, building blocks, cores with training? Plot train vs public-test distributions of every target and of basic descriptors (MolWt, logP, atom count).</li>
+<li>Build the local scorer and verify it reproduces a known public score exactly.</li>
+</ol>
+
+<h5>Week 2 — the honest baseline</h5>
+<ol start="5">
+<li>Canonicalize everything: strip salts, neutralize, canonical tautomer, canonical SMILES, InChIKey-14 as join key.</li>
+<li>Deduplicate against the test set — exact match <em>and</em> near-duplicate (Tanimoto &gt; 0.99).</li>
+<li>Features: RDKit descriptors + Morgan(2, 2048, counts) + atom-pair + torsion + MACCS.</li>
+<li>Model: LightGBM, 5-fold CV <em>grouped the way the test set is grouped</em>. Record this number; everything is measured against it.</li>
+<li>Submit it. You now have a public-vs-CV calibration point, which is worth more than the score.</li>
+</ol>
+
+<h5>Weeks 3–6 — add the orthogonal views</h5>
+<ol start="10">
+<li>String model: fine-tune a text transformer on SMILES with enumeration augmentation. Try a general-purpose one (ModernBERT) alongside the chemical one.</li>
+<li>3D model only if the target is geometric and your molecules fit in memory.</li>
+<li>GNN only if you have &gt; ~50k labels or the relation is clearly topological.</li>
+<li>Blend by out-of-fold optimization, per target. Keep a blend-weight table; it tells you which view carries which property.</li>
+</ol>
+
+<h5>Weeks 7–10 — data work (where the rank actually moves)</h5>
+<ol start="14">
+<li>External data: load, check distribution overlap, compare ranges, calibrate linearly or isotonically on overlapping molecules, then weight it below native data.</li>
+<li>Filter training rows whose ensemble out-of-fold error exceeds a threshold. Re-fit. This is the polymer winner's trick and it is cheap.</li>
+<li>Pseudo-label a large unlabeled corpus and train on it.</li>
+<li>If the label is simulatable, simulate more labels.</li>
+</ol>
+
+<h5>Final two weeks — shift and robustness</h5>
+<ol start="18">
+<li>Probe the public leaderboard for distributional statistics of the hardest target. Fit an affine correction. Consider a quantile objective instead of a patch.</li>
+<li>Test-time augmentation: 50 enumerated SMILES, median aggregate.</li>
+<li>Select final submissions as one "best CV" and one "most robust to the shift you believe in." Never two variants of the same bet.</li>
+</ol>
+</div>
+
+<div class="zh">
+<p>下面是第二部分各冠军方案背后的共同骨架，按操作顺序写出。周数按三个月的比赛估算。</p>
+
+<h5>第 1 周——先理解，再建模</h5>
+<ol>
+<li>写一段话：标签是什么物理量、由哪台仪器或哪个模拟器产生、噪声下限是多少、什么情况会让两个标签不可比。</li>
+<li>逐字读懂指标公式。按目标计算：每个目标的一个样本值多少分。判断这场比赛到底在哪里决胜。（在 Open Polymer 中，仅这一步就指向 Tg。）</li>
+<li>刻画划分方式。测试分子与训练集共享骨架、砌块还是核心？把每个目标以及基础描述符（分子量、logP、原子数）的训练／公榜分布都画出来。</li>
+<li>搭好本地评分器，并验证它能精确复现一个已知的公开分数。</li>
+</ol>
+
+<h5>第 2 周——诚实的基线</h5>
+<ol start="5">
+<li>全部规范化：去盐、中性化、规范互变异构、规范 SMILES，以 InChIKey-14 作为连接键。</li>
+<li>对测试集去重——精确匹配<em>以及</em>近重复（Tanimoto &gt; 0.99）。</li>
+<li>特征：RDKit 描述符 + Morgan(2, 2048, 计数) + atom-pair + torsion + MACCS。</li>
+<li>模型：LightGBM，5 折 CV 且<em>按测试集的分组方式分组</em>。记下这个数字，后面一切都以它为基准。</li>
+<li>提交一次。你由此获得一个"公榜 vs CV"的标定点，它比分数本身更有价值。</li>
+</ol>
+
+<h5>第 3–6 周——加入正交视角</h5>
+<ol start="10">
+<li>字符串模型：在 SMILES 上微调文本 Transformer，配合枚举增强。把通用模型（ModernBERT）和化学模型放在一起比。</li>
+<li>三维模型：仅当目标是几何量、且分子能塞进显存时才上。</li>
+<li>GNN：仅当标签 &gt; 约 5 万、或关系明显是拓扑性的时候才上。</li>
+<li>按目标用 out-of-fold 优化融合权重。保留一张权重表，它会告诉你哪种视角扛起了哪个性质。</li>
+</ol>
+
+<h5>第 7–10 周——数据工程（名次真正变动的地方）</h5>
+<ol start="14">
+<li>外部数据：加载、检查分布重叠、比对取值范围、在重叠分子上做线性或保序校准，然后给它低于本体数据的权重。</li>
+<li>剔除集成 out-of-fold 误差超阈值的训练行，重新训练。这是聚合物赛冠军的招数，成本很低。</li>
+<li>对大规模无标注库打伪标签并用于训练。</li>
+<li>如果标签可模拟，就多模拟一些标签。</li>
+</ol>
+
+<h5>最后两周——漂移与鲁棒性</h5>
+<ol start="18">
+<li>用榜单探测估计最难目标的分布统计量，拟合仿射修正。考虑直接改用分位数目标，而不是打补丁。</li>
+<li>测试时增强：50 个枚举 SMILES，取中位数聚合。</li>
+<li>最终两个提交：一个"CV 最优"，一个"对你所相信的那种漂移最鲁棒"。绝不要选同一个赌注的两个变体。</li>
+</ol>
+</div>
+</section>
+
+<section id="s3">
+<h3 class="ch">3. Where the ideas you didn't think of come from<span class="zh-title">那些你没想到的想法，是从哪来的</span></h3>
+
+<div class="en">
+<p>Read enough winning write-ups and a pattern emerges: the ideas that separate first place from fiftieth are almost never novel machine learning. They come from four specific places, and each is a question you can ask deliberately.</p>
+
+<h5>1. From the metric's algebra</h5>
+<p>The 4th-place polymer team's quantile regression at α = 0.85 is not a modeling innovation; it is a direct reading of "the test distribution is shifted upward and my loss is symmetric." The question to ask: <em>what does my loss function assume about the error distribution, and is that assumption true here?</em> If MAE assumes a symmetric error you do not have, change the objective rather than the architecture.</p>
+
+<h5>2. From how the data was physically made</h5>
+<p>Chain-extension augmentation (3rd place, polymer) comes from knowing that a <code>*</code>-terminated SMILES is a repeat unit, not a molecule. BELKA's ECFP auxiliary task comes from knowing that a single-core library invites memorization. Ribonanza's BPP attention bias comes from knowing that a thermodynamic folding algorithm already exists and is free. The question: <em>what does a domain expert know about this data that is not in the CSV?</em> Usually the answer is in the organizers' own cited paper, which almost nobody reads.</p>
+
+<h5>3. From the failure mode, not the success mode</h5>
+<p>Error-based filtering (polymer, 1st) starts from "some of my training labels are wrong" rather than "my model is not good enough." Hierarchical prediction (5th) starts from "FFV is well-determined and Tg is not, so let the easy one inform the hard one." The question: <em>plot my worst 100 predictions and ask what they have in common.</em> This is the single most reliable idea generator in competitive ML and it is mechanical, not creative.</p>
+
+<h5>4. From the adjacent field</h5>
+<p>ModernBERT and CodeBERTa on SMILES is an NLP idea. Triangular updates in RibonanzaNet are an AlphaFold idea. Mamba in BELKA is a sequence-modeling idea. The question: <em>what is the structural analogy between my input and some other field's input?</em> SMILES is code-like; spectra are set-like (unordered peaks with magnitudes — think point clouds and set transformers); polymers are sequences of repeats.</p>
+
+<div class="card">
+<h5>A practical habit</h5>
+<p>Keep a running list, per competition, of every assumption you are making that could be false — about the labels, the split, the metric, and the chemistry. When you are stuck, do not reach for a bigger model; go down the list and test one assumption cheaply. The ideas in winning write-ups look like inspiration when you read them at the end; they were almost all produced by someone testing an assumption in week six.</p>
+</div>
+</div>
+
+<div class="zh">
+<p>读够多的冠军 writeup，会浮现一个规律：把第 1 名和第 50 名拉开的想法，几乎从不是新颖的机器学习。它们来自四个具体的地方，而每个地方都对应一个你可以主动去问的问题。</p>
+
+<h5>1. 来自指标的代数</h5>
+<p>聚合物赛第 4 名的 α = 0.85 分位数回归不是建模创新，而是对"测试分布整体上移而我的损失是对称的"这件事的直接读解。该问的问题是：<em>我的损失函数对误差分布做了什么假设？这个假设在这里成立吗？</em>如果 MAE 假设了一个你并不具备的对称误差，那就改目标函数，而不是改架构。</p>
+
+<h5>2. 来自数据在物理上是怎么产生的</h5>
+<p>链延长增强（聚合物第 3 名）来自"知道 <code>*</code> 结尾的 SMILES 是重复单元而非分子"。BELKA 的 ECFP 辅助任务来自"知道单一核心的库天然诱导记忆"。Ribonanza 的 BPP 注意力偏置来自"知道热力学折叠算法早就存在而且免费"。该问的问题是：<em>领域专家知道哪些关于这份数据的事，是 CSV 里没有的？</em>答案通常就在主办方自己引用的那篇论文里——而几乎没人去读。</p>
+
+<h5>3. 来自失败模式，而不是成功模式</h5>
+<p>基于误差的过滤（聚合物第 1 名）起点是"我的部分训练标签是错的"，而不是"我的模型还不够好"。层级预测（第 5 名）起点是"FFV 容易确定而 Tg 不容易，那就让容易的去告知困难的"。该做的事是：<em>把最差的 100 个预测画出来，问它们有什么共同点。</em>这是竞赛机器学习中最可靠的点子发生器，而且它是机械的，不需要灵感。</p>
+
+<h5>4. 来自隔壁领域</h5>
+<p>在 SMILES 上用 ModernBERT 和 CodeBERTa，是 NLP 的想法。RibonanzaNet 的三角更新，是 AlphaFold 的想法。BELKA 里的 Mamba，是序列建模的想法。该问的问题是：<em>我的输入和别的领域的输入，在结构上有什么类比关系？</em>SMILES 像代码；质谱像集合（无序的带强度的峰——联想点云与 set transformer）；聚合物是重复单元的序列。</p>
+
+<div class="card">
+<h5>一个实用习惯</h5>
+<p>每场比赛维护一份清单：列出你正在做的、可能为假的所有假设——关于标签、划分、指标和化学。卡住的时候不要去换更大的模型，而是顺着清单，低成本地验证其中一个假设。冠军 writeup 里的想法在赛后读起来像灵感，实际上它们绝大多数是某个人在第六周验证某个假设时产生的。</p>
+</div>
+</div>
+</section>
+
+<section id="s4">
+<h3 class="ch">4. Reading list and tools<span class="zh-title">延伸阅读与工具</span></h3>
+
+<div class="en">
+<h5>Read first</h5>
+<ul>
+<li>Leash Biosciences' BELKA post-mortem. The most honest document about what ML can and cannot currently do in drug discovery.</li>
+<li>The Open Polymer Challenge post-competition report (arXiv:2512.08896). A full accounting of top solutions <em>and</em> of the organizers' own data mistakes.</li>
+<li>The Ribonanza paper. Competition design, top-model architecture summary, and the distillation sequel in one place.</li>
+<li>"Democratizing machine learning in chemistry with community-engaged test sets" (Digital Discovery 2026). The small-data case study, with the community beating the in-house model.</li>
+</ul>
+
+<h5>Tools worth installing before your next competition</h5>
+<ul>
+<li><strong>RDKit</strong> — non-negotiable. Descriptors, fingerprints, canonicalization, tautomer handling, conformers.</li>
+<li><strong>Mordred</strong> or <strong>descriptastorus</strong> — bulk descriptor generation.</li>
+<li><strong>AutoGluon</strong> — the polymer winner's tabular model; beat 20× hand-tuned GBDT budgets.</li>
+<li><strong>Uni-Mol / Uni-Mol2</strong> — 3D representation when geometry matters.</li>
+<li><strong>PyTorch Geometric</strong> or <strong>DGL</strong> — graph models.</li>
+<li><strong>matchms</strong> / <strong>spectrum_utils</strong> — mass spectrometry processing, for CASMI-style tasks.</li>
+<li><strong>Optuna</strong> — used by the polymer winner for feature selection and sample weights, not just hyperparameters. That second use is the underrated one.</li>
+</ul>
+
+<h5>Datasets worth knowing the shape of</h5>
+<p>PI1M (polymers), PubChem and ChEMBL (bioactivity), COCONUT and PubChemLite (natural products), QM9 and PCQM4Mv2 (quantum properties), RadonPy and Duke ChemProps (polymer properties), MassSpecGym and GNPS (spectra). Having these already downloaded and canonicalized is a one-week head start in any chemistry competition.</p>
+</div>
+
+<div class="zh">
+<h5>先读这四篇</h5>
+<ul>
+<li>Leash Biosciences 的 BELKA 赛后复盘。关于机器学习在药物发现中当前能做什么、不能做什么，最诚实的一份文档。</li>
+<li>Open Polymer Challenge 赛后报告（arXiv:2512.08896）。完整交代了顶尖方案，<em>以及</em>主办方自己的数据失误。</li>
+<li>Ribonanza 论文。竞赛设计、顶尖模型架构综述、以及蒸馏续作，全在一处。</li>
+<li>《Democratizing machine learning in chemistry with community-engaged test sets》（Digital Discovery 2026）。小数据案例研究，社区击败内部模型。</li>
+</ul>
+
+<h5>下场比赛前值得装好的工具</h5>
+<ul>
+<li><strong>RDKit</strong>——没有商量余地。描述符、指纹、规范化、互变异构处理、构象生成。</li>
+<li><strong>Mordred</strong> 或 <strong>descriptastorus</strong>——批量生成描述符。</li>
+<li><strong>AutoGluon</strong>——聚合物赛冠军的表格模型，击败了 20 倍算力手调的 GBDT。</li>
+<li><strong>Uni-Mol / Uni-Mol2</strong>——几何重要时的三维表征。</li>
+<li><strong>PyTorch Geometric</strong> 或 <strong>DGL</strong>——图模型。</li>
+<li><strong>matchms</strong> / <strong>spectrum_utils</strong>——质谱处理，用于 CASMI 这类任务。</li>
+<li><strong>Optuna</strong>——聚合物赛冠军用它做特征选择和样本权重，而不只是调超参。后面这个用法被严重低估了。</li>
+</ul>
+
+<h5>应当熟悉其形态的数据集</h5>
+<p>PI1M（聚合物）、PubChem 与 ChEMBL（生物活性）、COCONUT 与 PubChemLite（天然产物）、QM9 与 PCQM4Mv2（量子性质）、RadonPy 与 Duke ChemProps（聚合物性质）、MassSpecGym 与 GNPS（质谱）。提前下载好并规范化，等于在任何化学竞赛中抢出一周。</p>
+</div>
+</section>
+
+<section id="sources">
+<h3 class="ch">Sources<span class="zh-title">资料来源</span></h3>
+<div class="en"><p>Primary sources used throughout. Where a Kaggle write-up requires a login, the book relies on the secondary sources listed and says so in the relevant chapter.</p></div>
+<div class="zh plain"><p>全书使用的主要资料。凡 Kaggle writeup 需登录查看之处，本书依据下列二手资料，并已在相应章节注明。</p></div>
+<ul style="font-size:14px;font-family:ui-sans-serif,system-ui,sans-serif">
+<li>Liu G., Alosious S., Mahajan S. et al. <em>Open Polymer Challenge: Post-Competition Report</em>, arXiv:2512.08896 (Dec 2025). <a href="https://arxiv.org/abs/2512.08896">arxiv.org/abs/2512.08896</a></li>
+<li>Quigley I. (Leash Biosciences). <em>BELKA results suggest computers can memorize, but not create, drugs</em> (Aug 2024). <a href="https://leashbio.substack.com/p/belka-results-suggest-computers-can">leashbio.substack.com</a></li>
+<li>BELKA organizer and winner slide decks, NeurIPS 2024. <a href="https://nips.cc/media/neurips-2024/Slides/109287.pdf">Winner (V. Shlepov)</a> · <a href="https://neurips.cc/media/neurips-2024/Slides/84787_5pLX4pN.pdf">Hosts</a></li>
+<li>He S., Huang R., Townley J. et al. <em>Ribonanza: deep learning of RNA structure through dual crowdsourcing</em>, bioRxiv 2024. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10925082">PMC10925082</a></li>
+<li>Friday D. et al. <em>Democratizing machine learning in chemistry with community-engaged test sets</em>, Digital Discovery 2026, 5, 304–309. <a href="https://doi.org/10.1039/d5dd00424a">doi.org/10.1039/d5dd00424a</a></li>
+<li>Schuurmans J. (Xebia). <em>Winning Recipe for Predicting Polymer Properties</em> (Jan 2026). <a href="https://xebia.com/blog/winning-recipe-for-predicting-polymer-properties/">xebia.com</a></li>
+<li>Kaggle competition pages: <a href="https://www.kaggle.com/competitions/leash-BELKA">leash-BELKA</a>, <a href="https://www.kaggle.com/competitions/neurips-open-polymer-prediction-2025">neurips-open-polymer-prediction-2025</a>, <a href="https://www.kaggle.com/competitions/stanford-ribonanza-rna-folding">stanford-ribonanza-rna-folding</a>, <a href="https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra">enveda-CASMI26</a>, <a href="https://www.kaggle.com/competitions/open-problems-single-cell-perturbations">open-problems-single-cell-perturbations</a>, <a href="https://www.kaggle.com/competitions/molecular-machine-learning/overview">molecular-machine-learning</a>, <a href="https://www.kaggle.com/competitions/molecular-taste-classification-2026">TasteBench</a></li>
+<li>Enveda press materials for CASMI 2026 (Sep 2026); public community repositories reporting CASMI metric details and leaderboard positions (participant-reported).</li>
+</ul>
+<hr>
+<div class="en"><p style="color:var(--muted);font-size:14px">Compiled 22 November 2026. Figures reflect the sources above as of that date; the CASMI 2026 chapter describes a competition still in progress.</p></div>
+<div class="zh plain"><p style="color:var(--muted);font-size:14px">编于 2026 年 11 月 22 日。数据反映截至该日期上述来源的内容；CASMI 2026 一章描述的是仍在进行中的比赛。</p></div>
+</section>
+
+
+</main>
+</div>
+
+<script>
+(function(){
+  var body=document.body, btns=[].slice.call(document.querySelectorAll('.langbar button'));
+  function set(lang){
+    body.classList.remove('only-en','only-zh');
+    if(lang==='en') body.classList.add('only-en');
+    if(lang==='zh') body.classList.add('only-zh');
+    btns.forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.lang===lang)); });
+    try{ localStorage.setItem('kcb-lang', lang); }catch(e){}
+  }
+  btns.forEach(function(b){ b.addEventListener('click', function(){ set(b.dataset.lang); }); });
+  var saved=null; try{ saved=localStorage.getItem('kcb-lang'); }catch(e){}
+  if(saved) set(saved);
+})();
+</script>
+</body>
+</html>

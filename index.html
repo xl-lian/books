@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>书架 · Books</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --background: #f7f5ee;
+      --surface: #fffcf6;
+      --text: #192928;
+      --secondary: #425653;
+      --border: #c8d4d0;
+      --accent: #145e56;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #151c1b;
+        --surface: #222c2a;
+        --text: #edf4f1;
+        --secondary: #baccc6;
+        --border: #465b56;
+        --accent: #a0dfcb;
+      }
+    }
+    body {
+      margin: 0;
+      background: var(--background);
+      color: var(--text);
+      font: 1rem/1.5 system-ui, sans-serif;
+    }
+    main {
+      max-width: 42rem;
+      margin-inline: auto;
+      padding: clamp(2.5rem, 9vw, 7rem) clamp(1rem, 5vw, 2rem);
+    }
+    h1 {
+      margin: 0 0 1.25rem;
+      font-size: clamp(2rem, 6vw, 3.5rem);
+    }
+    ul {
+      display: grid;
+      gap: .75rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    a {
+      display: block;
+      padding: 1rem 1.25rem;
+      border: 1px solid var(--border);
+      border-radius: .5rem;
+      background: var(--surface);
+      color: var(--accent);
+      text-decoration: none;
+    }
+    a:hover, a:focus-visible { border-color: var(--accent); }
+    a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    strong { display: block; font-size: 1.12rem; }
+    span { color: var(--secondary); }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>书架</h1>
+    <ul>
+      <li><a href="Biology-on-Kaggle.html"><strong>Kaggle 生物建模竞赛之书</strong><span lang="en">Biology on Kaggle</span></a></li>
+      <li><a href="quantum-computing-book.html"><strong>量子计算与量子线路</strong><span lang="en">Quantum Computing &amp; Quantum Circuits</span></a></li>
+      <li><a href="Chemistry-book.html"><strong>Kaggle 化学建模竞赛手册</strong><span lang="en">Chemistry on Kaggle</span></a></li>
+    </ul>
+  </main>
+</body>
+</html>

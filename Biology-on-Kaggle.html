@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Biology on Kaggle, 2023–2026 · Kaggle 生物建模竞赛之书</title>
+<style>
+:root{
+  --ink:#e6e9ec; --ink2:#b3bcc4; --muted:#8a95a0; --paper:#14181c; --panel:#1b2025;
+  --rule:#2d343b; --accent:#4fc1ba; --accent2:#e58a5c; --soft:#16292a; --soft2:#2c1f18;
+  --code:#262c33; --gold:#d4a84a; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Songti SC","Noto Serif CJK SC","Source Han Serif SC","SimSun",serif;
+  font-size:17px;line-height:1.7}
+.sans,h1,h2,h3,h4,nav,.card,table,.toolbar,.tag,.pipe,.tl{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue","PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Microsoft YaHei",sans-serif}
+a{color:var(--accent)}
+/* layout */
+.wrap{display:grid;grid-template-columns:290px minmax(0,1fr);min-height:100vh}
+nav.toc{position:sticky;top:0;height:100vh;overflow:auto;border-right:1px solid var(--rule);
+  background:#101417;padding:22px 18px 40px;font-size:13.5px;line-height:1.45}
+nav.toc .brand{font-weight:700;font-size:15px;margin-bottom:4px}
+nav.toc .brand small{display:block;font-weight:400;color:var(--muted);font-size:12.5px}
+nav.toc ol{list-style:none;padding:0;margin:10px 0}
+nav.toc li{margin:2px 0}
+nav.toc li.part{margin-top:14px;font-weight:700;color:var(--accent2);text-transform:uppercase;font-size:11.5px;letter-spacing:.06em}
+nav.toc a{color:var(--ink2);text-decoration:none;display:block;padding:3px 6px;border-radius:5px}
+nav.toc a:hover{background:#1f262c;color:var(--ink)}
+main{padding:0 0 80px}
+.page{max-width:860px;margin:0 auto;padding:0 40px}
+/* toolbar */
+.toolbar{position:sticky;top:0;z-index:5;background:rgba(20,24,28,.94);backdrop-filter:blur(6px);
+  border-bottom:1px solid var(--rule);padding:9px 40px;display:flex;gap:10px;align-items:center;justify-content:flex-end;font-size:13px}
+.toolbar span{color:var(--muted);margin-right:4px}
+.toolbar button{border:1px solid var(--rule);background:var(--panel);border-radius:999px;padding:5px 13px;cursor:pointer;font:inherit;color:var(--ink2)}
+.toolbar button.on{background:var(--accent);border-color:var(--accent);color:#0b1012}
+/* language switching */
+body.lang-en .zh{display:none!important}
+body.lang-zh .en{display:none!important}
+body.lang-both .zh{color:#c4ccd3}
+body.lang-both p.zh,body.lang-both li .zh{border-left:3px solid #2c4b49;padding-left:12px}
+h2 .zh,h3 .zh,h4 .zh{display:block;font-size:.78em;color:var(--accent);font-weight:600;margin-top:2px}
+body.lang-en h2 .zh,body.lang-en h3 .zh,body.lang-en h4 .zh{display:none}
+/* cover */
+.cover{padding:90px 0 60px;border-bottom:1px solid var(--rule);margin-bottom:30px}
+.cover .kicker{font-family:-apple-system,"Segoe UI",sans-serif;text-transform:uppercase;letter-spacing:.14em;font-size:12px;color:var(--accent2);font-weight:700}
+.cover h1{font-size:46px;line-height:1.12;margin:14px 0 10px;letter-spacing:-.01em}
+.cover h1 .zh{display:block!important;font-size:30px;color:var(--accent);margin-top:10px;font-weight:600}
+.cover .sub{font-size:19px;color:var(--ink2);max-width:640px}
+.cover .meta{margin-top:26px;font-size:13px;color:var(--muted);font-family:-apple-system,"Segoe UI",sans-serif}
+/* headings */
+h2.chap{font-size:31px;line-height:1.2;margin:70px 0 6px;padding-top:24px;border-top:2px solid var(--ink)}
+h2.chap .num{display:block;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent2);margin-bottom:8px;font-weight:700}
+h2.partttl{font-size:15px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent2);margin:90px 0 0;text-align:center;border:none}
+.partintro{text-align:center;color:var(--ink2);max-width:620px;margin:8px auto 0}
+h3{font-size:21px;margin:38px 0 8px;line-height:1.3}
+h4{font-size:16.5px;margin:24px 0 6px;color:var(--ink2)}
+p{margin:10px 0}
+ul,ol{padding-left:22px}
+li{margin:5px 0}
+/* fact card */
+.card{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:4px 0;margin:18px 0 22px;font-size:14px;overflow:hidden}
+.card table{width:100%;border-collapse:collapse}
+.card td{padding:8px 16px;border-bottom:1px solid var(--rule);vertical-align:top}
+.card tr:last-child td{border-bottom:none}
+.card td:first-child{width:150px;color:var(--muted);font-weight:600;white-space:nowrap}
+/* generic table */
+table.data{width:100%;border-collapse:collapse;font-size:14px;margin:16px 0;background:var(--panel);border:1px solid var(--rule)}
+table.data th{background:#232a31;text-align:left;padding:8px 10px;font-weight:600;border-bottom:1px solid var(--rule)}
+table.data td{padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+/* callouts */
+.box{border-radius:10px;padding:14px 18px;margin:20px 0;font-size:15.5px}
+.box.key{background:var(--soft);border:1px solid #27484a}
+.box.warn{background:var(--soft2);border:1px solid #4a3426}
+.box.idea{background:#211d2c;border:1px solid #3d3556}
+.box .lbl{font-family:-apple-system,"Segoe UI",sans-serif;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--accent);margin-bottom:4px}
+.box.warn .lbl{color:var(--accent2)}
+.box.idea .lbl{color:#b39ae6}
+/* podium */
+.podium{display:grid;gap:12px;margin:16px 0}
+.place{background:var(--panel);border:1px solid var(--rule);border-left:5px solid var(--gold);border-radius:8px;padding:10px 16px}
+.place.p2{border-left-color:#9aa4ad}.place.p3{border-left-color:#b87a4b}.place.px{border-left-color:var(--accent)}
+.place .who{font-family:-apple-system,"Segoe UI",sans-serif;font-weight:700;font-size:14px;color:var(--ink2)}
+.place p{margin:6px 0}
+/* pipeline */
+.pipe{display:flex;flex-wrap:wrap;align-items:stretch;gap:6px;margin:16px 0;font-size:13px}
+.pipe .st{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:8px 10px;flex:1 1 120px;min-width:110px}
+.pipe .st b{display:block;font-size:12px;color:var(--accent);margin-bottom:2px}
+.pipe .ar{align-self:center;color:var(--muted);font-size:16px}
+/* timeline */
+.tl{margin:20px 0;font-size:12.5px;background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:14px 16px}
+.tl .row{display:grid;grid-template-columns:215px 1fr;align-items:center;gap:10px;margin:5px 0}
+.tl .lab{color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tl .track{position:relative;height:16px;background:repeating-linear-gradient(90deg,#222830 0,#222830 calc(100%/12 - 1px),#2f373f calc(100%/12 - 1px),#2f373f calc(100%/12))}
+.tl .bar{position:absolute;top:2px;height:12px;border-radius:6px}
+.tl .axis{display:grid;grid-template-columns:215px 1fr;gap:10px;color:var(--muted);margin-bottom:6px}
+.tl .axis .yrs{position:relative;height:16px}
+.tl .axis .yrs span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
+.tl .axis .yrs span:first-child{transform:none;left:0}
+.c-mol{background:#3aa8a1}.c-cell{background:#9277d1}.c-img{background:#d9784a}.c-eco{background:#79b04f}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;color:var(--ink2)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.tag{display:inline-block;font-size:11px;padding:1px 8px;border-radius:999px;background:#262d34;color:var(--ink2);margin-right:4px;font-weight:600}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.9em}
+.src{font-size:13.5px;color:var(--ink2)}
+.src li{margin:3px 0;word-break:break-word}
+hr.soft{border:none;border-top:1px solid var(--rule);margin:40px 0}
+footer{color:var(--muted);font-size:13px;text-align:center;margin-top:60px}
+@media (max-width:980px){.wrap{grid-template-columns:1fr}nav.toc{position:relative;height:auto;border-right:none;border-bottom:1px solid var(--rule)}.page{padding:0 20px}.toolbar{padding:9px 20px}.tl .row,.tl .axis{grid-template-columns:120px 1fr}.cover h1{font-size:34px}}
+@media print{body{background:#fff;color:#111}nav.toc,.toolbar{display:none}.wrap{display:block}h2.chap{page-break-before:always}}
+</style>
+</head>
+<body class="lang-both">
+<div class="wrap">
+<nav class="toc" aria-label="Contents">
+  <div class="brand">Biology on Kaggle<small>Kaggle 生物建模竞赛之书 · 2023–2026</small></div>
+  <ol>
+    <li><a href="#preface">Preface · 前言</a></li>
+    <li><a href="#map">The map · 竞赛地图</a></li>
+    <li class="part">Part I · Foundations</li>
+    <li><a href="#ch1">1 · Biology primer · 生物学入门</a></li>
+    <li><a href="#ch2">2 · The ML toolkit · 机器学习工具箱</a></li>
+    <li class="part">Part II · Molecules</li>
+    <li><a href="#ch3">3 · Ribonanza RNA Folding</a></li>
+    <li><a href="#ch4">4 · RNA 3D Folding (Part 1)</a></li>
+    <li><a href="#ch5">5 · RNA 3D Folding Part 2</a></li>
+    <li><a href="#ch6">6 · CAFA 6 Protein Function</a></li>
+    <li><a href="#ch7">7 · Leash Bio BELKA</a></li>
+    <li class="part">Part III · Cells</li>
+    <li><a href="#ch8">8 · Single-Cell Perturbations</a></li>
+    <li><a href="#ch9">9 · Biohub Cell Tracking</a></li>
+    <li class="part">Part IV · Bio-imaging in 3D</li>
+    <li><a href="#ch10">10 · CZII CryoET Object ID</a></li>
+    <li><a href="#ch11">11 · BYU Flagellar Motors</a></li>
+    <li><a href="#ch12">12 · SenNet + HOA Vasculature</a></li>
+    <li class="part">Part V · Organisms &amp; ecosystems</li>
+    <li><a href="#ch13">13 · BirdCLEF 2024–2026</a></li>
+    <li><a href="#ch14">14 · FathomNet &amp; Image2Biomass</a></li>
+    <li class="part">Part VI · Synthesis</li>
+    <li><a href="#ch15">15 · Cross-cutting lessons · 共性规律</a></li>
+    <li><a href="#ch16">16 · Thinking like a winner · 像冠军一样思考</a></li>
+    <li class="part">Appendix</li>
+    <li><a href="#gloss">Glossary · 术语表</a></li>
+    <li><a href="#sources">Sources · 参考资料</a></li>
+  </ol>
+</nav>
+<main>
+<div class="toolbar"><span>Language · 语言</span>
+  <button data-l="both" class="on">EN + 中文</button>
+  <button data-l="en">English</button>
+  <button data-l="zh">中文</button>
+</div>
+<div class="page">
+
+<section class="cover">
+  <div class="kicker">A field guide · 实战指南</div>
+  <h1>Biology on Kaggle, 2023–2026<span class="zh">Kaggle 生物建模竞赛之书（2023–2026）</span></h1>
+  <p class="sub en">The domain knowledge you need and the approaches that won, for every major biology modeling competition on Kaggle in the last three years.</p>
+  <p class="sub zh">近三年 Kaggle 上各大生物建模竞赛所需的领域知识，以及真正拿下名次的方法。</p>
+  <div class="meta">Compiled November 2026 from public solution write-ups, host papers and competition pages. · 2026 年 11 月整理，资料来自公开解法、主办方论文与竞赛页面。</div>
+</section>
+
+<h2 class="chap" id="preface"><span class="num">Preface · 前言</span>How to read this book<span class="zh">如何阅读本书</span></h2>
+<p class="en">This book covers Kaggle competitions whose core task is modeling a biological system, from molecules up to ecosystems, that ended between late 2023 and November 2026. It leaves out clinical and medical-imaging contests (radiology, pathology, EEG), because those are mainly about diagnosing patients rather than modeling biology. The only exception is one tissue-atlas competition, kept because its methods carry straight over to the 3D bio-imaging chapters.</p>
+<p class="zh">本书收录核心任务是“为生物系统建模”的 Kaggle 竞赛，覆盖从分子到生态系统的各个尺度，时间范围为 2023 年底至 2026 年 11 月之间结束的比赛。临床与医学影像类竞赛（放射、病理、脑电等）主要关注诊断病人而非生物建模，因此未收录；唯一例外是一个组织图谱类竞赛，它的方法与 3D 生物成像章节直接相通。</p>
+<p class="en">Part I gives the biology and the recurring ML vocabulary. Parts II–V take one competition per chapter. Each chapter has a fact card, the domain background, why the problem was hard, and what the top teams actually did. Part VI pulls out the patterns that repeat across competitions and turns them into a checklist for your next one.</p>
+<p class="zh">第一部分介绍生物学背景和反复出现的机器学习概念。第二至第五部分每章讲一个竞赛：基本信息卡、领域背景、难点，以及前排队伍的真实做法。第六部分提炼跨竞赛反复出现的规律，并整理成可直接用于下一场比赛的清单。</p>
+<div class="box warn"><div class="lbl">A note on evidence · 关于资料可靠性</div>
+<p class="en">Rankings and methods come from winners' write-ups and organizers' papers. Where the top write-ups could not be found (for example, CAFA 6's top three), the book says so and describes the strongest verified evidence instead. Numbers are as reported by the teams. Use the Sources section to check anything you plan to build on.</p>
+<p class="zh">名次与方法来自获奖者的解法说明和主办方论文。若找不到前排解法（例如 CAFA 6 的前三名），书中会明确说明，并改为介绍能核实的最强证据。数字均以队伍自报为准。准备在某个结论上投入时，请先对照“参考资料”核实。</p></div>
+
+<h2 class="chap" id="map"><span class="num">Overview · 总览</span>The map of competitions<span class="zh">竞赛地图</span></h2>
+<p class="en">Fifteen competitions in four families. The bars show approximate run dates (start to final submission).</p>
+<p class="zh">四大类、十五场比赛。横条表示大致的比赛时间（开赛至最终提交）。</p>
+<div class="tl">
+  <div class="axis"><div></div><div class="yrs"><span style="left:0">2023</span><span style="left:14.3%">2024</span><span style="left:42.9%">2025</span><span style="left:71.4%">2026</span></div></div>
+  <!-- scale: 0% = 2023-07-01, 100% = 2026-12-31 (42 months); 1 month = 2.381% -->
+  <div class="row"><div class="lab">Ribonanza RNA Folding</div><div class="track"><span class="bar c-mol" style="left:4.8%;width:7.1%"></span></div></div>
+  <div class="row"><div class="lab">Single-Cell Perturbations</div><div class="track"><span class="bar c-cell" style="left:4.8%;width:5.2%"></span></div></div>
+  <div class="row"><div class="lab">SenNet + HOA Vasculature</div><div class="track"><span class="bar c-img" style="left:8.3%;width:7.4%"></span></div></div>
+  <div class="row"><div class="lab">Leash Bio BELKA</div><div class="track"><span class="bar c-mol" style="left:21.4%;width:7.6%"></span></div></div>
+  <div class="row"><div class="lab">BirdCLEF 2024</div><div class="track"><span class="bar c-eco" style="left:19.6%;width:7.1%"></span></div></div>
+  <div class="row"><div class="lab">CZII CryoET Object ID</div><div class="track"><span class="bar c-img" style="left:38.3%;width:7.4%"></span></div></div>
+  <div class="row"><div class="lab">RNA 3D Folding (Part 1)</div><div class="track"><span class="bar c-mol" style="left:46.4%;width:18.6%"></span></div></div>
+  <div class="row"><div class="lab">BYU Flagellar Motors</div><div class="track"><span class="bar c-img" style="left:47.8%;width:7.1%"></span></div></div>
+  <div class="row"><div class="lab">BirdCLEF+ 2025</div><div class="track"><span class="bar c-eco" style="left:47.6%;width:7.4%"></span></div></div>
+  <div class="row"><div class="lab">FathomNet 2025</div><div class="track"><span class="bar c-eco" style="left:50%;width:5.2%"></span></div></div>
+  <div class="row"><div class="lab">CAFA 6 Protein Function</div><div class="track"><span class="bar c-mol" style="left:65.8%;width:7.9%"></span></div></div>
+  <div class="row"><div class="lab">CSIRO Image2Biomass</div><div class="track"><span class="bar c-eco" style="left:66.7%;width:7.1%"></span></div></div>
+  <div class="row"><div class="lab">RNA 3D Folding Part 2</div><div class="track"><span class="bar c-mol" style="left:73.9%;width:5.2%"></span></div></div>
+  <div class="row"><div class="lab">BirdCLEF+ 2026</div><div class="track"><span class="bar c-eco" style="left:76.2%;width:7.1%"></span></div></div>
+  <div class="row"><div class="lab">Biohub Cell Tracking</div><div class="track"><span class="bar c-cell" style="left:85.5%;width:6.4%"></span></div></div>
+  <div class="legend"><span><i class="c-mol"></i>Molecules · 分子</span><span><i class="c-cell"></i>Cells · 细胞</span><span><i class="c-img"></i>3D bio-imaging · 三维成像</span><span><i class="c-eco"></i>Organisms &amp; ecosystems · 生物与生态</span></div>
+</div>
+
+<table class="data">
+<thead><tr><th>Competition · 竞赛</th><th>Task · 任务</th><th>Metric · 指标</th><th>What won · 致胜思路</th></tr></thead>
+<tbody>
+<tr><td>Stanford Ribonanza (2023)</td><td>RNA sequence → per-base chemical reactivity</td><td>MAE</td><td>Transformers with base-pair-probability attention bias</td></tr>
+<tr><td>Open Problems Single-Cell Perturbations (2023)</td><td>Drug × cell type → gene expression change</td><td>MRRMSE</td><td>Simple encodings + target statistics + small RNNs/CNNs</td></tr>
+<tr><td>SenNet + HOA (2023–24)</td><td>3D kidney vessel segmentation</td><td>Surface Dice</td><td>2.5D/3D U-Nets, pseudo-labeling sparse labels</td></tr>
+<tr><td>Leash Bio BELKA (2024)</td><td>Molecule × protein → binds?</td><td>Grouped average precision</td><td>Small chemistry-tokenized transformer, MLM pretraining</td></tr>
+<tr><td>BirdCLEF 2024</td><td>Soundscape → bird species</td><td>Macro ROC-AUC</td><td>Light CNNs, Google-classifier pseudo-labels, CPU tricks</td></tr>
+<tr><td>CZII CryoET (2024–25)</td><td>Find 5 particle types in 3D tomograms</td><td>F-β (β=4)</td><td>Segmentation + detection ensemble, heavy augmentation</td></tr>
+<tr><td>Stanford RNA 3D Folding (2025)</td><td>RNA sequence → 3D C1′ coordinates</td><td>TM-score, best of 5</td><td>Template-based modeling + DRfold2</td></tr>
+<tr><td>BYU Flagellar Motors (2025)</td><td>Locate motor in bacterial tomogram</td><td>F-β (β=2)</td><td>3D U-Net heatmap, extra hand-labeled data, quantile threshold</td></tr>
+<tr><td>BirdCLEF+ 2025</td><td>Multi-taxon soundscape ID</td><td>Macro ROC-AUC</td><td>Iterative noisy-student pseudo-labeling</td></tr>
+<tr><td>FathomNet 2025</td><td>Hierarchical marine taxon classification</td><td>Mean taxonomic distance</td><td>Taxonomy-aware loss and minimum-risk decoding</td></tr>
+<tr><td>CAFA 6 (2025–26)</td><td>Protein sequence → GO terms</td><td>Weighted F-measure, time-delayed</td><td>PLM embeddings + homology + GO-aware ensembling</td></tr>
+<tr><td>CSIRO Image2Biomass (2025–26)</td><td>Pasture photo → 5 biomass values</td><td>Weighted R² on log(1+y)</td><td>Foundation-model features; reframe as counting</td></tr>
+<tr><td>RNA 3D Folding Part 2 (2026)</td><td>Harder RNA 3D, complexes</td><td>TM-score, best of 5</td><td>TBM + Protenix/Boltz-2/RNAPro, slot allocation</td></tr>
+<tr><td>BirdCLEF+ 2026</td><td>234 taxa in Pantanal soundscapes</td><td>Macro ROC-AUC</td><td>Distill into Perch 2.0 embedding space; ecological priors</td></tr>
+<tr><td>Biohub Cell Tracking (2026)</td><td>3D+time nuclei tracking &amp; lineage</td><td>Edge Jaccard + 0.1·division Jaccard</td><td>Tracking-by-detection, flow-based instances, visual tracker</td></tr>
+</tbody></table>
+<p class="zh">上表中文要点：Ribonanza 用带碱基配对概率注意力偏置的 Transformer；单细胞扰动用简单编码 + 目标统计量 + 小型 RNN/CNN；SenNet 用 2.5D/3D U-Net 与稀疏标签伪标注；BELKA 用化学分词的小型 Transformer 与 MLM 预训练；BirdCLEF 系列靠伪标签、蒸馏与 CPU 推理优化；冷冻电镜两场比赛都靠三维热图/分割 + 强数据增强 + 集成；RNA 3D 两场都由“模板建模（TBM）+ 深度模型”主导；CAFA 6 靠蛋白语言模型嵌入 + 同源信息 + 基于 GO 结构的集成；FathomNet 靠分类学感知的损失与最小风险解码；Image2Biomass 靠视觉基础模型特征，冠军把问题重构为“计数”；细胞追踪冠军采用“先检测再追踪”的流程。</p>
+<p class="en"><em>Metric note:</em> the BELKA metric was changed during the competition to average precision computed per (split, protein) group and then averaged. The Image2Biomass weights follow the organizers' dataset paper.</p>
+<p class="zh"><em>指标说明：</em>BELKA 在比赛中途把指标改为按（划分, 蛋白）分组计算平均精度后再取平均。Image2Biomass 的权重依据主办方的数据集论文。</p>
+
+<h2 class="partttl">Part I · 第一部分</h2>
+<p class="partintro en">Foundations: the minimum biology, and the ML ideas that keep coming back.</p>
+<p class="partintro zh">基础：最少够用的生物学，以及反复出现的机器学习思想。</p>
+
+<h2 class="chap" id="ch1"><span class="num">Chapter 1 · 第 1 章</span>A biology primer for modelers<span class="zh">写给建模者的生物学入门</span></h2>
+
+<h3>1.1 The central dogma as a data pipeline<span class="zh">1.1 把“中心法则”看成数据流水线</span></h3>
+<p class="en">DNA stores information as a string over four letters (A, C, G, T). Genes are transcribed into RNA (A, C, G, U), and messenger RNA is translated into proteins, which are strings over 20 amino acids. For a modeler, each step is a sequence-to-sequence or sequence-to-property problem. The string determines a 3D shape, and the shape determines function. Most molecular competitions ask you to predict a shape or a function from the string alone.</p>
+<p class="zh">DNA 用四个字母（A、C、G、T）组成的字符串储存信息。基因被转录为 RNA（A、C、G、U），信使 RNA 再被翻译成蛋白质，即由 20 种氨基酸组成的字符串。对建模者而言，每一步都是“序列到序列”或“序列到性质”的问题：序列决定三维形状，形状决定功能。大多数分子类竞赛要求仅凭序列预测形状或功能。</p>
+
+<h3>1.2 RNA structure<span class="zh">1.2 RNA 结构</span></h3>
+<p class="en">RNA is single-stranded, so it folds back on itself. Complementary bases pair (A–U, G–C, and the weaker G–U "wobble"), forming helices. The list of which bases pair is the <b>secondary structure</b>, usually drawn as dot-bracket notation such as <code>((((...))))</code>. Pairs that cross each other are called <b>pseudoknots</b>, and many classic algorithms cannot represent them. The full 3D arrangement is the <b>tertiary structure</b>.</p>
+<p class="zh">RNA 是单链分子，会自身回折。互补碱基配对（A–U、G–C，以及较弱的 G–U“摆动配对”）形成螺旋。“哪些碱基彼此配对”的列表就是<b>二级结构</b>，常写成点括号表示法，如 <code>((((...))))</code>。相互交叉的配对称为<b>假结</b>，许多经典算法无法表示它。完整的三维排布则是<b>三级结构</b>。</p>
+<ul>
+<li class="en"><b>Base-pair probability matrix (BPP).</b> Thermodynamic packages such as EternaFold, ViennaRNA and CONTRAfold output an L×L matrix giving the probability that bases i and j pair. It is a cheap, informative 2D feature, and it became the single most important input in the Ribonanza competition and later in RNA 3D Part 2.</li>
+<li class="zh"><b>碱基配对概率矩阵（BPP）。</b>EternaFold、ViennaRNA、CONTRAfold 等热力学软件会输出 L×L 矩阵，表示碱基 i 与 j 配对的概率。它是廉价且信息量大的二维特征，在 Ribonanza 中是最重要的输入，后来在 RNA 3D 第二部中也再次发挥作用。</li>
+<li class="en"><b>Chemical mapping.</b> Reagents such as DMS and 2A3 (a SHAPE reagent) modify bases that are unpaired or flexible. Sequencing then reads out a per-base "reactivity". High reactivity roughly means "not paired". This gives an experimental shadow of the structure for millions of sequences, far more than solved 3D structures.</li>
+<li class="zh"><b>化学探测。</b>DMS、2A3（一种 SHAPE 试剂）等试剂会修饰未配对或柔性的碱基，再通过测序读出每个碱基的“反应性”。反应性高大致意味着“未配对”。这为数百万条序列提供了结构的实验“投影”，数量远超已解析的三维结构。</li>
+<li class="en"><b>C1′ coordinates.</b> 3D competitions simplify each nucleotide to one atom, the C1′ of the sugar, so a prediction is just an L×3 array.</li>
+<li class="zh"><b>C1′ 坐标。</b>三维结构竞赛把每个核苷酸简化为糖环上的 C1′ 原子，因此预测结果就是一个 L×3 的数组。</li>
+<li class="en"><b>Data scarcity.</b> The Protein Data Bank holds only a few thousand RNA structures, versus about two hundred thousand protein structures. This scarcity is why template search and retrieval stayed competitive in RNA when protein modeling had moved fully to deep learning.</li>
+<li class="zh"><b>数据稀缺。</b>蛋白质结构数据库（PDB）中的 RNA 结构只有几千个，而蛋白质结构约有二十万个。正因如此，当蛋白质建模已全面转向深度学习时，模板搜索与检索在 RNA 领域依然很有竞争力。</li>
+</ul>
+
+<h3>1.3 Proteins and the Gene Ontology<span class="zh">1.3 蛋白质与基因本体（GO）</span></h3>
+<p class="en">A protein's function is described with terms from the <b>Gene Ontology (GO)</b>, which has three sub-ontologies: Molecular Function (MF, what it does chemically), Biological Process (BP, which pathway it takes part in), and Cellular Component (CC, where it sits in the cell). GO is a directed acyclic graph: if a protein has a term, it implicitly has all ancestor terms too ("true path rule"). Predictions must therefore be propagated up the graph, and a model that respects the hierarchy usually scores better.</p>
+<p class="zh">蛋白质的功能用<b>基因本体（GO）</b>中的术语描述，分为三个子本体：分子功能（MF，化学上做什么）、生物过程（BP，参与哪条通路）和细胞组分（CC，位于细胞何处）。GO 是有向无环图：蛋白若拥有某术语，也隐含拥有其所有祖先术语（“真路径规则”）。因此预测结果必须沿图向上传播，尊重层级结构的模型通常得分更高。</p>
+<p class="en"><b>Protein language models</b> (ESM-2, ProtT5, Ankh) are transformers trained on hundreds of millions of sequences. Their per-protein embeddings are the default feature set for any protein task. <b>Homology</b> (BLAST, DIAMOND, MMseqs2) finds similar sequences with known labels, which is still one of the strongest single signals.</p>
+<p class="zh"><b>蛋白质语言模型</b>（ESM-2、ProtT5、Ankh）是在数亿条序列上训练的 Transformer，其蛋白级嵌入是任何蛋白任务的默认特征。<b>同源搜索</b>（BLAST、DIAMOND、MMseqs2）可找到带已知标签的相似序列，至今仍是最强的单一信号之一。</p>
+
+<h3>1.4 Small molecules and DNA-encoded libraries<span class="zh">1.4 小分子与 DNA 编码化合物库</span></h3>
+<p class="en">Drug-like molecules are written as SMILES strings (for example <code>CCO</code> for ethanol) or as graphs of atoms and bonds. Classic features are fingerprints such as ECFP. In a <b>DNA-encoded library (DEL)</b>, each molecule is assembled from building blocks around a common core, and each building block carries a DNA barcode. Billions of molecules are pooled with a protein target, and binders are identified by sequencing the barcodes. The data is huge but noisy, and molecules that share building blocks are strongly correlated. That correlation is the trap of the BELKA competition.</p>
+<p class="zh">类药分子可写成 SMILES 字符串（如乙醇为 <code>CCO</code>），或看作由原子和化学键组成的图，经典特征是 ECFP 等分子指纹。在 <b>DNA 编码化合物库（DEL）</b>中，每个分子由若干“砌块”围绕共同核心拼装而成，每个砌块带有 DNA 条形码。把数十亿分子与靶蛋白混合，再测序条形码即可找出结合者。数据量巨大但噪声大，且共享砌块的分子高度相关——这正是 BELKA 竞赛的陷阱。</p>
+
+<h3>1.5 Single-cell transcriptomics and perturbations<span class="zh">1.5 单细胞转录组与扰动</span></h3>
+<p class="en">Single-cell RNA sequencing (scRNA-seq) counts the RNA molecules of each gene in each cell, giving a sparse cells × ~20,000 genes matrix. A <b>perturbation</b> experiment adds a drug or knocks down a gene (CRISPR knockout, or CRISPRi for knockdown) and measures how expression shifts. Effects are often summarized as differential expression per gene relative to control. "Virtual cell" models aim to predict these shifts for perturbations or cell types that were never measured. The data are high-dimensional, low-sample and noisy, so simple baselines are hard to beat.</p>
+<p class="zh">单细胞 RNA 测序（scRNA-seq）统计每个细胞中每个基因的 RNA 分子数，得到“细胞 × 约 2 万基因”的稀疏矩阵。<b>扰动</b>实验会加入药物或敲除/敲低基因（CRISPR 敲除，或 CRISPRi 敲低），然后测量表达如何变化，效应通常汇总为相对对照组的每个基因差异表达。“虚拟细胞”模型的目标是预测从未测量过的扰动或细胞类型下的变化。这类数据维度高、样本少、噪声大，简单基线很难被超越。</p>
+
+<h3>1.6 Cryo-electron tomography and 3D light microscopy<span class="zh">1.6 冷冻电子断层成像与三维光学显微</span></h3>
+<p class="en">In <b>cryo-ET</b>, a frozen sample is tilted in an electron microscope and the projections are reconstructed into a 3D volume, a <b>tomogram</b>. Because the tilt range is limited (typically about ±60°), there is a "missing wedge" of information that smears objects along one axis, and the signal-to-noise ratio is very low. Finding every copy of a protein complex is called <b>particle picking</b>; the picks are then averaged ("subtomogram averaging") to get high-resolution structures. <b>Light-sheet microscopy</b> images living embryos in 3D over time; with fluorescent nuclei, cells can be tracked through divisions to reconstruct lineages.</p>
+<p class="zh">在<b>冷冻电子断层成像（cryo-ET）</b>中，冷冻样品在电镜中倾转成像，再把投影重建为三维体数据，即<b>断层图（tomogram）</b>。由于倾转角度有限（通常约 ±60°），会出现“缺失楔形”，使物体沿某一轴向被拉伸，而且信噪比极低。找出某种蛋白复合物的每一个拷贝称为<b>颗粒挑选</b>，挑出的颗粒再经“子断层平均”得到高分辨率结构。<b>光片显微镜</b>可对活体胚胎做三维延时成像；借助荧光标记的细胞核，可以追踪细胞分裂，重建细胞谱系。</p>
+
+<h3>1.7 Bioacoustics and ecological imaging<span class="zh">1.7 生物声学与生态影像</span></h3>
+<p class="en">Passive acoustic monitoring places recorders in the field for months. Training data are mostly <b>focal recordings</b> from Xeno-canto or iNaturalist: one clear animal, often with weak clip-level labels. Test data are <b>soundscapes</b>: long, noisy recordings with many overlapping species. This train/test domain shift is the core problem of every BirdCLEF. Audio is usually converted to a mel spectrogram and treated as an image. Ecology also brings taxonomic hierarchies (species → genus → family), which matter for metrics like FathomNet's.</p>
+<p class="zh">被动声学监测会把录音机放在野外数月。训练数据多为来自 Xeno-canto 或 iNaturalist 的<b>焦点录音</b>：一只清晰的动物，标签通常只到片段级别；测试数据则是<b>声景录音</b>：漫长、嘈杂、多物种重叠。训练与测试之间的这种域偏移是历届 BirdCLEF 的核心难题。音频通常转为梅尔频谱图后当作图像处理。生态学还带来分类学层级（种 → 属 → 科），这对 FathomNet 一类的指标至关重要。</p>
+
+<h2 class="chap" id="ch2"><span class="num">Chapter 2 · 第 2 章</span>The recurring ML toolkit<span class="zh">反复出现的机器学习工具箱</span></h2>
+
+<h3>2.1 Foundation models you will meet<span class="zh">2.1 你会遇到的基础模型</span></h3>
+<table class="data">
+<thead><tr><th>Domain · 领域</th><th>Models · 模型</th><th>Typical use · 典型用法</th></tr></thead>
+<tbody>
+<tr><td>RNA</td><td>RibonanzaNet / RibonanzaNet2 (born from a Kaggle competition), DRfold2, RhoFold+</td><td>Sequence features, secondary structure, de novo 3D</td></tr>
+<tr><td>Biomolecular co-folding</td><td>Protenix (open AlphaFold 3 reproduction), Boltz-2, RNAPro</td><td>3D structure of RNA, proteins, complexes; fine-tuning</td></tr>
+<tr><td>Proteins</td><td>ESM-2 (650M / 3B), ProtT5-XL, Ankh, ESM-1b</td><td>Frozen per-protein embeddings → classifier</td></tr>
+<tr><td>Chemistry</td><td>ChemBERTa, ECFP fingerprints, GNNs</td><td>Molecule representations</td></tr>
+<tr><td>Vision</td><td>DINOv2/v3, SigLIP, EfficientNet, ConvNeXt</td><td>Frozen or fine-tuned image backbones</td></tr>
+<tr><td>3D volumes</td><td>MONAI (FlexibleUNet, SegResNet, DynUNet), nnU-Net, 3D ResNets</td><td>Segmentation / heatmap detection</td></tr>
+<tr><td>Bioacoustics</td><td>Google Perch / bird vocalization classifier, BirdNET</td><td>Pseudo-labels, teacher for distillation</td></tr>
+</tbody></table>
+<p class="zh">要点：RNA 领域常用 RibonanzaNet 系列（源自 Kaggle 竞赛）、DRfold2；共折叠模型有 Protenix（AlphaFold 3 的开源复现）、Boltz-2 和 RNAPro；蛋白任务用 ESM-2、ProtT5 冻结嵌入；化学用 ChemBERTa、ECFP、图神经网络；视觉用 DINOv3、SigLIP 等；三维体数据用 MONAI 与 nnU-Net；生物声学用 Google Perch 生成伪标签或充当蒸馏教师。</p>
+
+<h3>2.2 Metrics and what they reward<span class="zh">2.2 评估指标及其“偏好”</span></h3>
+<ul>
+<li class="en"><b>TM-score</b> (0–1): structural similarity after optimal superposition, normalized by length and robust to a few misplaced residues. Above about 0.45 usually means the global fold is correct. "Best of 5" scoring means only the best of your five predictions counts, so <i>diversity across the five slots</i> is as important as accuracy.</li>
+<li class="zh"><b>TM-score</b>（0–1）：最优叠合后的结构相似度，按长度归一化，对少量位置偏差不敏感；约 0.45 以上通常表示整体折叠正确。“五选最优”意味着只计五个预测中最好的一个，因此<i>五个名额之间的多样性</i>和单个预测的精度同样重要。</li>
+<li class="en"><b>F-β</b>: β&gt;1 weights recall over precision. With β=4 (CZII), missing a particle costs far more than a false positive, so you should over-predict and tune thresholds low.</li>
+<li class="zh"><b>F-β</b>：β&gt;1 时召回率权重大于精确率。CZII 的 β=4 意味着漏掉一个颗粒远比误报代价高，应当倾向多报并调低阈值。</li>
+<li class="en"><b>Macro ROC-AUC</b> (BirdCLEF): averaged per class, so rare species count as much as common ones. It is rank-based, so calibration matters less than ordering within each class.</li>
+<li class="zh"><b>宏平均 ROC-AUC</b>（BirdCLEF）：按类别求平均，稀有物种与常见物种同等重要。它基于排序，因此每个类别内的排序比概率校准更关键。</li>
+<li class="en"><b>Weighted F-measure with information accretion</b> (CAFA): rare, specific GO terms are weighted more, which punishes "predict the popular root terms" strategies.</li>
+<li class="zh"><b>按信息增量加权的 F 值</b>（CAFA）：稀有且具体的 GO 术语权重更高，惩罚“只猜热门根节点术语”的策略。</li>
+<li class="en"><b>Mean taxonomic distance</b> (FathomNet): an error is cheaper if the predicted taxon is close in the tree, so the best decision is not always the most probable class.</li>
+<li class="zh"><b>平均分类学距离</b>（FathomNet）：若预测的类群在分类树上离真值近，错误代价就小，因此最优决策不一定是概率最大的类别。</li>
+</ul>
+<div class="box key"><div class="lbl">Principle · 原则</div>
+<p class="en">In almost every chapter, a large part of the winning margin came from <b>aligning the decision rule with the metric</b>: best-of-5 diversification, low thresholds for recall-heavy F-β, expected-cost decoding for taxonomic distance, and per-class ranking for macro AUC.</p>
+<p class="zh">几乎每一章里，致胜优势中都有很大一部分来自<b>让决策规则与评估指标对齐</b>：五选最优时分散预测、召回导向的 F-β 用低阈值、分类学距离用期望代价解码、宏平均 AUC 关注类内排序。</p></div>
+
+<h3>2.3 Validation design is biology<span class="zh">2.3 验证集设计本身就是生物学问题</span></h3>
+<p class="en">Biological samples are rarely independent. Sequences share evolutionary ancestors, molecules share building blocks, recordings share an author and a site, and cells share an embryo. A random split leaks all of this. Winners split by <b>homology cluster</b>, <b>building block</b>, <b>time of release</b>, <b>recordist</b> or <b>embryo</b>, matching how the hidden test set was built. Several competitions in this book had large public-to-private leaderboard shake-ups that rewarded exactly this discipline.</p>
+<p class="zh">生物样本很少是独立的：序列有共同祖先，分子共享砌块，录音来自同一录音者和地点，细胞来自同一胚胎。随机划分会把这些信息全部泄露。冠军们会按<b>同源聚类</b>、<b>砌块</b>、<b>发布时间</b>、<b>录音者</b>或<b>胚胎</b>来划分，与隐藏测试集的构造方式保持一致。本书中多场比赛出现了公榜到私榜的大幅洗牌，奖励的正是这种纪律。</p>
+
+<h3>2.4 Code-competition constraints<span class="zh">2.4 代码竞赛的资源约束</span></h3>
+<p class="en">Most of these were code competitions: your notebook runs on hidden data under a time limit. BirdCLEF allows only CPU for about 90–120 minutes, so OpenVINO/ONNX export, small backbones and distillation decide the ranking. RNA 3D runs large diffusion models on Kaggle GPUs, so chunking long sequences and avoiding out-of-memory errors became part of the winning solutions. Treat the runtime budget as a design input from day one.</p>
+<p class="zh">这些比赛大多是代码竞赛：你的 notebook 要在限定时间内对隐藏数据运行。BirdCLEF 只允许约 90–120 分钟的 CPU 推理，因此 OpenVINO/ONNX 导出、小型骨干网络和蒸馏直接决定名次；RNA 3D 需要在 Kaggle GPU 上运行大型扩散模型，长序列切块与避免显存溢出成了冠军方案的一部分。从第一天起就把运行时预算当作设计输入。</p>
+
+<h2 class="partttl">Part II · 第二部分</h2>
+<p class="partintro en">Molecules: RNA, proteins and small molecules. Five competitions where the input is a string and the output is a structure, a property or a function.</p>
+<p class="partintro zh">分子：RNA、蛋白质与小分子。五场比赛的输入都是字符串，输出则是结构、性质或功能。</p>
+
+<!-- ============ CH3 ============ -->
+<h2 class="chap" id="ch3"><span class="num">Chapter 3 · 第 3 章</span>Stanford Ribonanza RNA Folding<span class="zh">斯坦福 Ribonanza RNA 折叠</span></h2>
+<div class="card"><table>
+<tr><td>Host · 主办</td><td>Stanford Das Lab, Eterna · 斯坦福 Das 实验室、Eterna</td></tr>
+<tr><td>When · 时间</td><td>Launched September 2023, ended December 2023 · 2023 年 9 月至 12 月</td></tr>
+<tr><td>Task · 任务</td><td>For each nucleotide, predict reactivity to two chemical probes (2A3 and DMS) · 预测每个核苷酸对两种化学探针（2A3、DMS）的反应性</td></tr>
+<tr><td>Data · 数据</td><td>Chemical mapping of about two million diverse sequences; test set of about 1.34 million sequences, longer than training (train max length 206, test up to 457) · 约 200 万条序列的化学探测数据；测试集约 134 万条，且比训练集更长（训练最长 206，测试最长 457）</td></tr>
+<tr><td>Metric · 指标</td><td>Mean absolute error · 平均绝对误差（MAE）</td></tr>
+</table></div>
+
+<h3>Why it mattered<span class="zh">为什么重要</span></h3>
+<p class="en">Solved RNA 3D structures are scarce, but chemical mapping is cheap and scales to millions of sequences. Ribonanza tested whether deep learning can learn RNA folding from this indirect signal. The top models were later distilled into <b>RibonanzaNet</b>, a single foundation model that, after fine-tuning, reached state-of-the-art results on secondary structure, degradation and sequencing dropout. RibonanzaNet then became a standard component in the RNA 3D competitions of 2025–2026.</p>
+<p class="zh">已解析的 RNA 三维结构很少，但化学探测成本低，可扩展到数百万条序列。Ribonanza 检验的是：深度学习能否从这种间接信号中学会 RNA 折叠。前排模型后来被蒸馏为单一基础模型 <b>RibonanzaNet</b>，微调后在二级结构、降解和测序丢失预测上达到当时最佳水平，并成为 2025–2026 年 RNA 3D 竞赛的标准组件。</p>
+
+<h3>What made it hard<span class="zh">难点</span></h3>
+<ul>
+<li class="en"><b>Length extrapolation.</b> Test sequences were up to about twice as long as training ones, so positional encodings that do not extrapolate broke down.</li>
+<li class="zh"><b>长度外推。</b>测试序列最长约为训练序列的两倍，无法外推的位置编码会失效。</li>
+<li class="en"><b>Noisy labels.</b> Each profile has a signal-to-noise estimate; training on low-quality profiles hurts.</li>
+<li class="zh"><b>标签噪声。</b>每条反应性曲线都带有信噪比估计，用低质量曲线训练会损害模型。</li>
+<li class="en"><b>Pairing is non-local.</b> Base i's reactivity depends on whether it pairs with a base j far away in the sequence, which pure local models (CNNs, short-window attention) cannot see.</li>
+<li class="zh"><b>配对是非局部的。</b>碱基 i 的反应性取决于它是否与序列上很远的碱基 j 配对，纯局部模型（CNN、短窗口注意力）看不到这一点。</li>
+</ul>
+
+<h3>Top approaches<span class="zh">前排方案</span></h3>
+<div class="podium">
+<div class="place"><div class="who">🥇 1st · team vigg</div>
+<p class="en">A 12-layer transformer encoder whose self-attention was modified so that <b>BPP-matrix features are added to the attention logits before the softmax</b>, letting pairing information steer which positions attend to each other. Some models added squeeze-and-excitation convolution blocks. To generalize to longer sequences they used a <b>dynamic positional bias</b> instead of fixed encodings. Like all top submissions, the final entry was a blend of models.</p>
+<p class="zh">12 层 Transformer 编码器，修改自注意力，<b>在 softmax 之前把 BPP 矩阵特征加到注意力分数上</b>，让配对信息引导位置之间的注意力。部分模型在卷积块中加入 SE 层。为了泛化到更长序列，他们用<b>动态位置偏置</b>替代固定位置编码。与所有前排方案一样，最终提交是多个模型的融合。</p></div>
+<div class="place p2"><div class="who">🥈 2nd · team hoyso</div>
+<p class="en">A Squeezeformer backbone (a conformer variant from speech recognition) combined with 2D convolutions over the BPP matrix that feed into attention.</p>
+<p class="zh">以 Squeezeformer（源自语音识别的 Conformer 变体）为骨干，结合对 BPP 矩阵做二维卷积后输入注意力的结构。</p></div>
+<div class="place p3"><div class="who">🥉 3rd · team ар ен ка</div>
+<p class="en">An AlphaFold-style "twin tower" that keeps a sequence track and a pair track that update each other, plus Squeezeformer layers. One of their two models did <i>not</i> use precomputed EternaFold BPPs, and it generalized better than the 1st place model across many test sub-libraries.</p>
+<p class="zh">AlphaFold 风格的“双塔”结构：序列表示与配对表示相互更新，并加入 Squeezeformer 层。他们两个模型之一<i>没有</i>使用预计算的 EternaFold BPP，却在许多测试子库上比第一名模型泛化得更好。</p></div>
+<div class="place px"><div class="who">4th · notable tricks · 第 4 名的技巧</div>
+<p class="en">An ensemble of a modified RNAdegformer, 1D-conv residual BPP attention and a transformer with BPP attention bias; fine-tuning on profiles with a higher signal-to-noise threshold; and pseudo-labeling guided by a model that predicts the reactivity error.</p>
+<p class="zh">融合改进版 RNAdegformer、一维卷积残差 BPP 注意力、带 BPP 注意力偏置的 Transformer；在更高信噪比阈值的数据上微调；并用一个预测反应性误差的模型来指导伪标签。</p></div>
+</div>
+
+<div class="box key"><div class="lbl">Takeaways · 要点</div>
+<ul>
+<li class="en">Inject the domain's best cheap 2D prior (BPP) directly into attention as a bias, instead of feeding it as an extra input channel.</li>
+<li class="zh">把领域里最好的廉价二维先验（BPP）直接作为注意力偏置注入，而不是当作额外的输入通道。</li>
+<li class="en">Test length extrapolation explicitly: train on short sequences and validate on the longest ones.</li>
+<li class="zh">显式测试长度外推：用短序列训练，用最长的序列验证。</li>
+<li class="en">According to the organizers, most top teams had no prior biology background. Architecture and data-quality discipline mattered more than domain expertise.</li>
+<li class="zh">据主办方介绍，大多数前排队伍此前没有生物学背景。架构与数据质量把控比领域经验更重要。</li>
+</ul></div>
+
+<!-- ============ CH4 ============ -->
+<h2 class="chap" id="ch4"><span class="num">Chapter 4 · 第 4 章</span>Stanford RNA 3D Folding (Part 1)<span class="zh">斯坦福 RNA 三维折叠（第一部）</span></h2>
+<div class="card"><table>
+<tr><td>Host · 主办</td><td>Stanford Das Lab with CASP16 / RNA-Puzzles experts, HHMI, Institute for Protein Design · 斯坦福 Das 实验室，联合 CASP16 / RNA-Puzzles 专家、HHMI、蛋白质设计研究所</td></tr>
+<tr><td>When · 时间</td><td>Launched late Feb 2025, closed Sep 24, 2025. Training phase to May 2025, then a separate evaluation phase on newly released structures · 2025 年 2 月下旬开赛，9 月 24 日结束；训练阶段至 5 月，之后在新发布结构上单独评估</td></tr>
+<tr><td>Scale · 规模</td><td>About 1,700 teams, more than 10,000 entrants; 43 previously unreleased structures in all; prizes $75K · 约 1,700 支队伍、逾万名参赛者；共 43 个此前未公开的结构；奖金 7.5 万美元</td></tr>
+<tr><td>Task · 任务</td><td>RNA sequence → five candidate sets of C1′ coordinates · RNA 序列 → 五组 C1′ 坐标候选</td></tr>
+<tr><td>Metric · 指标</td><td>TM-score (TM-align), best of five, averaged over targets · TM-score（TM-align），五选最优，对所有目标取平均</td></tr>
+</table></div>
+
+<h3>Background<span class="zh">背景</span></h3>
+<p class="en">There are two classical routes to a 3D structure. <b>Template-based modeling (TBM)</b> finds a known structure with a similar sequence and copies its coordinates through an alignment. <b>De novo</b> methods predict geometry directly, today with deep networks (DRfold2, RhoFold+, trRosettaRNA, AlphaFold 3 and its open reproduction Protenix). In proteins, deep learning overtook templates long ago. In RNA, where there are only a few thousand structures, nobody knew which would win under blind conditions.</p>
+<p class="zh">获得三维结构有两条经典路线。<b>基于模板的建模（TBM）</b>先找到序列相似的已知结构，再通过比对把坐标“复制”过来；<b>从头预测</b>则直接预测几何结构，如今主要依靠深度网络（DRfold2、RhoFold+、trRosettaRNA、AlphaFold 3 及其开源复现 Protenix）。在蛋白质领域，深度学习早已超越模板方法；但 RNA 只有几千个已知结构，在盲测条件下谁会胜出并无定论。</p>
+
+<h3>Top approaches<span class="zh">前排方案</span></h3>
+<div class="podium">
+<div class="place"><div class="who">🥇 1st · john — Hybrid TBM + DRfold2</div>
+<p class="en">Working without GPUs, the winner decided on day one, after reading CASP results and the literature, that template-based modeling would dominate, and spent about 90 days refining it. Key steps: parse every structure in the provided data, including modified nucleotides that standard parsers miss; find templates; build a query-to-template map with a global sequence alignment whose gap penalties were tuned for RNA; transfer coordinates; and use DRfold2 for sequences where deep learning does better. They also studied the metric first: TM-score is length-normalized and tolerant of a few misplaced nucleotides, which favors getting the global fold right over local precision.</p>
+<p class="zh">冠军没有 GPU。在研读 CASP 结果和文献后，他第一天就判断模板建模会占优，并花了约 90 天打磨这条路线。关键步骤：解析所提供数据中的全部结构（包括常规解析器会漏掉的修饰核苷酸）；搜索模板；用针对 RNA 调整过空位罚分的全局序列比对建立查询序列与模板之间的映射；迁移坐标；对深度学习更擅长的序列则使用 DRfold2。他还先研究了指标：TM-score 按长度归一化，且对少数位置错误不敏感，因此“整体折叠正确”比局部精度更重要。</p></div>
+<div class="place p2"><div class="who">🥈 2nd · odat — Deep-learning-representation-based TBM</div>
+<p class="en">Also mainly TBM, but templates were found by searching in the embedding space of RNA/DNA foundation models rather than by plain sequence identity. Gaps left by templates were patched by structurally aligning DL-predicted models or other templates (BioPython's SVD superimposer). This embedding-based template search later inspired the template-discovery module of NVIDIA's RNAPro.</p>
+<p class="zh">同样以 TBM 为主，但模板搜索是在 RNA/DNA 基础模型的嵌入空间中进行，而非只看序列相似度。模板留下的空缺区域，用深度模型预测结构或其他模板做结构叠合后填补（BioPython 的 SVD 叠合器）。这种基于嵌入的模板搜索后来启发了 NVIDIA RNAPro 中的模板发现模块。</p></div>
+<div class="place p3"><div class="who">🥉 3rd · Eigen — Retrained Protenix</div>
+<p class="en">Retrained a Protenix (AlphaFold 3-style) model on an updated training set and ran sequences over 400 nucleotides on a high-memory GPU node.</p>
+<p class="zh">在更新后的训练集上重新训练 Protenix（AlphaFold 3 风格）模型，并在大显存 GPU 节点上运行 400 nt 以上的序列。</p></div>
+<div class="place px"><div class="who">Other gold-zone ideas · 其他金牌区思路</div>
+<p class="en">7th place ensembled two fine-tuned Protenix models, one with MSA and one without, after trying RibonanzaNet2-DDPM, DRfold2 and NuFold. 10th place ensembled Protenix, DRfold2 and trRosetta. A solo 25th-place entry did no training at all and focused on choosing the best five structures from several existing models' outputs.</p>
+<p class="zh">第 7 名在尝试 RibonanzaNet2-DDPM、DRfold2、NuFold 之后，集成了两个微调的 Protenix（分别带和不带 MSA）。第 10 名集成了 Protenix、DRfold2 与 trRosetta。一位单人参赛者获得第 25 名，完全没有训练模型，而是专注于从多个现有模型的输出中挑选最好的五个结构。</p></div>
+</div>
+
+<h3>What the organizers concluded<span class="zh">主办方结论</span></h3>
+<ul>
+<li class="en">The top Kaggle algorithms clearly beat AlphaFold 3 and the trRosettaRNA server on the private targets.</li>
+<li class="zh">Kaggle 前排算法在私有测试目标上明显优于 AlphaFold 3 和 trRosettaRNA 服务器。</li>
+<li class="en">On ten targets also given to human experts as RNA-Puzzles, the top three scored just below the Vfold expert group, but the gap was not statistically significant. This was the first time fully automated models roughly matched human experts.</li>
+<li class="zh">在同时作为 RNA-Puzzles 提供给人类专家的 10 个目标上，前三名略低于 Vfold 专家组，但差异不具统计显著性——全自动模型首次大致追平人类专家。</li>
+<li class="en">The top strategy used <b>template discovery without deep learning</b>. A post-competition model, RNAPro, combined MSAs, RibonanzaNet2 features and templates and reached a mean TM-score of 0.640 on the private set; ablations showed templates were its most important input.</li>
+<li class="zh">冠军策略的核心是<b>不依赖深度学习的模板发现</b>。赛后模型 RNAPro 结合 MSA、RibonanzaNet2 特征与模板，在私有集上达到平均 TM-score 0.640；消融实验表明模板是最重要的输入。</li>
+<li class="en">Caveat: 19 of the 20 private targets had potential templates, so template-poor RNAs were barely tested. Part 2 was designed to fix that.</li>
+<li class="zh">注意：20 个私有目标中有 19 个存在潜在模板，缺乏模板的 RNA 几乎没有被考察——第二部正是为弥补这一点而设计的。</li>
+</ul>
+<div class="box idea"><div class="lbl">Lesson · 启示</div>
+<p class="en">When labeled data is scarce and the test distribution overlaps the known universe, <b>retrieval beats learning</b>. Before training anything, ask: "how far is each test item from its nearest known neighbor?" If the answer is "close" for most items, build the best possible nearest-neighbor pipeline first.</p>
+<p class="zh">当标注数据稀缺、而测试分布与已知数据有重叠时，<b>检索胜过学习</b>。训练任何模型之前先问：“每个测试样本离最近的已知样本有多远？”如果大多数都很近，就先把最近邻流水线做到极致。</p></div>
+
+<!-- ============ CH5 ============ -->
+<h2 class="chap" id="ch5"><span class="num">Chapter 5 · 第 5 章</span>Stanford RNA 3D Folding Part 2<span class="zh">斯坦福 RNA 三维折叠（第二部）</span></h2>
+<div class="card"><table>
+<tr><td>Host · 主办</td><td>Stanford Medicine and HHMI Janelia, with NVIDIA · 斯坦福医学院、HHMI Janelia，NVIDIA 参与</td></tr>
+<tr><td>When · 时间</td><td>Launched Jan 7, 2026; entry deadline Mar 18, 2026; final results around Mar 30, 2026 · 2026 年 1 月 7 日开赛，3 月 18 日报名截止，约 3 月 30 日公布最终结果</td></tr>
+<tr><td>Scale · 规模</td><td>About 1,870 teams; prizes $75K ($50K for 1st) · 约 1,870 支队伍；奖金 7.5 万美元（冠军 5 万）</td></tr>
+<tr><td>What's new · 新变化</td><td>Harder targets, including ones with no templates; complexes with proteins, DNA and ligands; multiple chains; very long sequences; a stricter evaluation · 更难的目标：无模板目标；含蛋白、DNA、配体的复合物；多链；超长序列；更严格的评估</td></tr>
+<tr><td>Metric · 指标</td><td>Best-of-5 TM-score computed with US-align · 用 US-align 计算的五选最优 TM-score</td></tr>
+</table></div>
+
+<p class="en">Part 2 became a contest about <b>combining</b> a shared set of public building blocks (template-based modeling, Protenix, Boltz-2, RNAPro, DRfold2) under GPU memory and time limits. The top three each pulled a different lever.</p>
+<p class="zh">第二部变成了一场“<b>组合</b>”比赛：在显存和时间限制下，如何组合一套公开的基础组件（模板建模、Protenix、Boltz-2、RNAPro、DRfold2）。前三名各自拉动了不同的杠杆。</p>
+<div class="podium">
+<div class="place"><div class="who">🥇 1st · team_cp — Five-model ensemble with length-adaptive allocation (private 0.49669)</div>
+<p class="en">Five models: TBM, Boltz-2, RNAPro, DRfold2 and Protenix. The five submission slots were allocated by sequence length. Short sequences get template-free models so the set generalizes to unseen folds. Long sequences, where Boltz-2 and RNAPro run out of memory, give TBM up to three slots or more. Their TBM searched the top 30 templates, filled gaps by linear interpolation, and post-processed with bond length and angle correction plus Laplacian smoothing, with smoothing strength inversely proportional to template similarity. Protenix handled sequences over 1,000 nt with 512-nt windows overlapping by 128 nt, freeing GPU memory after each chunk.</p>
+<p class="zh">五个模型：TBM、Boltz-2、RNAPro、DRfold2 和 Protenix，按序列长度分配五个提交名额。短序列交给无模板模型，以便泛化到未见过的折叠；长序列上 Boltz-2 和 RNAPro 会显存溢出，于是 TBM 占三个甚至更多名额。他们的 TBM 搜索前 30 个模板，用线性插值填补空缺，并做键长/键角校正与拉普拉斯平滑，平滑强度与模板相似度成反比。Protenix 处理 1,000 nt 以上的序列时，使用 512 nt 窗口、128 nt 重叠，每块之后释放显存。</p></div>
+<div class="place p2"><div class="who">🥈 2nd · AyPy — BPP-Protenix (private 0.49211, public 1st)</div>
+<p class="en">The key idea came straight from Ribonanza: inject <b>base-pair probabilities into Protenix's pair representation</b>. A linear layer maps the EternaFold BPP matrix into the initial pair features; the simplest injection variant worked best. EternaFold beat ViennaRNA as the BPP source: at BPP ≥ 0.7, 96.2% of pairs were true contacts versus 81.4%. On pseudoknot targets, BPP-Protenix beat plain Protenix by about 0.06 mean TM-score. Slots: 1 TBM, 2 RNAPro, 2 BPP-Protenix.</p>
+<p class="zh">核心思路直接来自 Ribonanza：把<b>碱基配对概率注入 Protenix 的配对表示</b>。用一个线性层把 EternaFold 的 BPP 矩阵映射到初始配对特征上，最简单的注入方式效果最好。作为 BPP 来源，EternaFold 优于 ViennaRNA：BPP ≥ 0.7 时真实接触比例为 96.2%，对比 81.4%。在假结目标上，BPP-Protenix 比原版 Protenix 平均 TM-score 高约 0.06。名额分配：TBM×1、RNAPro×2、BPP-Protenix×2。</p></div>
+<div class="place p3"><div class="who">🥉 3rd · LightGBM template selection (private 0.48488)</div>
+<p class="en">A LightGBM model predicts the TM-score of each query–template pair (about 198K training pairs), using RNA alignment similarity, text similarity of PDB descriptions (PubMedBERT embeddings), protein similarity (BLOSUM62), DNA/ligand similarity (Morgan-fingerprint Tanimoto) and composition counts. Fixed slots: 2 TBM, 2 Protenix, 1 RNAPro. RNAPro and Protenix ran in parallel on two T4 GPUs with 100 diffusion steps and MSA depth capped at 2,048; sequences over 448 nt were split with 96-nt overlap and stitched by Kabsch alignment.</p>
+<p class="zh">用 LightGBM 预测每个“查询–模板”对的 TM-score（约 19.8 万个训练对），特征包括 RNA 比对相似度、PDB 描述文本相似度（PubMedBERT 嵌入）、蛋白相似度（BLOSUM62）、DNA/配体相似度（Morgan 指纹 Tanimoto）以及组成计数。名额固定为 TBM×2、Protenix×2、RNAPro×1。RNAPro 与 Protenix 在两块 T4 上并行运行，扩散步数 100，MSA 深度上限 2,048；448 nt 以上序列以 96 nt 重叠切块，再用 Kabsch 叠合拼接。</p></div>
+</div>
+<table class="data">
+<thead><tr><th>Place · 名次</th><th>Distinctive idea · 特色思路</th></tr></thead>
+<tbody>
+<tr><td>4th</td><td>Ported US-align to CUDA to label many template pairs; a cross-attention model reranks templates; slots diversified with MMseqs2 clusters · 把 US-align 移植到 CUDA 以批量标注模板对；交叉注意力模型重排模板；按 MMseqs2 聚类分散名额</td></tr>
+<tr><td>5th</td><td>Three inference modes chosen by MSA depth (cutoff 700); smooth blending at chunk boundaries · 按 MSA 深度（阈值 700）选择三种推理模式；切块边界平滑融合</td></tr>
+<tr><td>6th</td><td>Template-free Protenix outputs converted into templates and fed to RNAPro · 把无模板 Protenix 的输出转为模板再输入 RNAPro</td></tr>
+<tr><td>8th</td><td>Secondary structure (ViennaRNA) inside the alignment; Hungarian matching for multi-chain templates · 比对中加入 ViennaRNA 二级结构；多链模板用匈牙利匹配</td></tr>
+<tr><td>9th</td><td>Ignored the public LB and trusted local validation; generalized well to targets with few strong templates · 忽略公榜、信任本地验证；在强模板稀少的目标上泛化良好</td></tr>
+</tbody></table>
+<div class="box warn"><div class="lbl">What did not work · 无效的尝试</div>
+<p class="en">Reported failures across top teams: reranking Protenix samples by their own confidence, fine-tuning Protenix in general, averaging multiple templates in coordinate space (often hurt multi-template cases), and explicit secondary-structure constraints.</p>
+<p class="zh">前排队伍报告的失败尝试：按 Protenix 自身置信度重排样本、一般性的 Protenix 微调、在坐标空间平均多个模板（多模板情况常常变差）、显式二级结构约束。</p></div>
+<div class="box key"><div class="lbl">Takeaways · 要点</div>
+<ul>
+<li class="en"><b>Best-of-5 is a portfolio problem.</b> Allocating diverse methods across slots, conditioned on sequence length or MSA depth, beat trying to make one method perfect.</li>
+<li class="zh"><b>五选最优是一个“投资组合”问题。</b>根据序列长度或 MSA 深度，把不同方法分配到各名额，比把单一方法做到完美更有效。</li>
+<li class="en"><b>Old ideas transfer.</b> The 2nd place gain came from a 2023 Ribonanza insight (BPP as a pair prior) applied to a 2025 architecture.</li>
+<li class="zh"><b>旧思路可以迁移。</b>第二名的提升来自 2023 年 Ribonanza 的洞见（BPP 作为配对先验），被用到 2025 年的新架构上。</li>
+<li class="en"><b>Engineering is part of the model.</b> Chunking, Kabsch stitching and memory management decided whether long targets got any score at all.</li>
+<li class="zh"><b>工程也是模型的一部分。</b>切块、Kabsch 拼接和显存管理，决定了长序列目标能否得分。</li>
+</ul></div>
+
+<!-- ============ CH6 ============ -->
+<h2 class="chap" id="ch6"><span class="num">Chapter 6 · 第 6 章</span>CAFA 6 Protein Function Prediction<span class="zh">CAFA 6 蛋白质功能预测</span></h2>
+<div class="card"><table>
+<tr><td>Host · 主办</td><td>CAFA organizers (Iowa State University, Northeastern), with UniProt and ISCB · CAFA 组织方（爱荷华州立大学、东北大学），UniProt 与 ISCB 协办</td></tr>
+<tr><td>When · 时间</td><td>Oct 15, 2025 – final submissions Feb 2, 2026; scored on annotations that accumulated afterwards; closed Jun 1, 2026 · 2025 年 10 月 15 日至 2026 年 2 月 2 日最终提交；用此后新增的注释评分；2026 年 6 月 1 日结束</td></tr>
+<tr><td>Task · 任务</td><td>Protein sequence → probabilities for GO terms in MF, BP and CC · 蛋白序列 → MF、BP、CC 三个子本体中 GO 术语的概率</td></tr>
+<tr><td>Metric · 指标</td><td>CAFA-style F-measure weighted by information accretion, on proteins that gain experimental annotations after the deadline · 按信息增量加权的 CAFA 式 F 值，在截止后获得实验注释的蛋白上评估</td></tr>
+<tr><td>Prize · 奖金</td><td>$50K · 5 万美元</td></tr>
+</table></div>
+
+<h3>A time-delayed benchmark<span class="zh">时间延迟式基准</span></h3>
+<p class="en">CAFA cannot have a hidden test set at submission time, because the test labels do not exist yet. Participants predict functions for many proteins; months later, organizers score the predictions on the proteins that biologists annotated in the meantime. This makes leaks almost impossible, but it also means the public leaderboard is a weak guide. CAFA 5 (2023) was the first edition on Kaggle and brought a 22-fold increase in participating teams over CAFA 4.</p>
+<p class="zh">CAFA 在提交时无法拥有隐藏测试集，因为测试标签此时还不存在。参赛者为大量蛋白预测功能，几个月后，组织方再用这段时间内被生物学家新注释的蛋白来评分。这几乎杜绝了泄露，但也意味着公榜参考价值有限。CAFA 5（2023）是首次在 Kaggle 举办，参赛队伍数是 CAFA 4 的 22 倍。</p>
+
+<h3>The proven recipe (from CAFA 5)<span class="zh">经过验证的配方（来自 CAFA 5）</span></h3>
+<p class="en">CAFA 6 ran on the playbook established by the CAFA 5 winners, so that playbook is the best starting point.</p>
+<p class="zh">CAFA 6 沿用了 CAFA 5 前排确立的打法，因此这套打法是最好的起点。</p>
+<ul>
+<li class="en"><b>CAFA 5, 1st (NetGO team):</b> combined protein descriptions, scientific literature and sequence; logistic regression on ESM-family and ProtT5 embeddings; a retrieval model (GORetrieval) that first retrieves candidate terms from proteins with similar descriptions and then ranks them.</li>
+<li class="zh"><b>CAFA 5 冠军（NetGO 团队）：</b>融合蛋白描述、科学文献与序列；在 ESM 系列与 ProtT5 嵌入上做逻辑回归；检索模型 GORetrieval 先从描述相似的蛋白中召回候选术语，再进行排序。</li>
+<li class="en"><b>CAFA 5, 2nd (ProtBoost):</b> a clean ablation ladder: ridge on ProtT5 (0.47) → multi-output Py-Boost + conditional-probability modeling over the GO graph (0.51) → taxonomy features (0.53) → conditional modeling for more models (0.55) → external electronic GO annotations, GOA (0.57) → neural net in the ensemble (0.59) → stacking with a graph convolutional network over GO.</li>
+<li class="zh"><b>CAFA 5 亚军（ProtBoost）：</b>一条清晰的消融阶梯：ProtT5 上的岭回归（0.47）→ 多输出 Py-Boost + 基于 GO 图的条件概率建模（0.51）→ 物种分类特征（0.53）→ 更多模型使用条件建模（0.55）→ 外部电子注释 GOA（0.57）→ 集成中加入神经网络（0.59）→ 用 GO 图上的图卷积网络做堆叠。</li>
+<li class="en"><b>CAFA 5, 4th (PROTGOAT):</b> five PLMs (ProtT5-XL, ESM-2 650M and 3B, ProtBERT, Ankh) plus taxonomy and TF-IDF over PubMed abstracts restricted to GO term vocabulary, each through its own tower.</li>
+<li class="zh"><b>CAFA 5 第 4 名（PROTGOAT）：</b>五个蛋白语言模型（ProtT5-XL、ESM-2 650M 与 3B、ProtBERT、Ankh），加上物种分类信息和限定在 GO 术语词表内的 PubMed 摘要 TF-IDF，每种模态各走一个塔。</li>
+</ul>
+
+<h3>Verified CAFA 6 solutions<span class="zh">可核实的 CAFA 6 方案</span></h3>
+<p class="en">Write-ups for the top three of CAFA 6 could not be located at the time of writing, so this section reports the strongest documented solutions.</p>
+<p class="zh">撰写本书时未能找到 CAFA 6 前三名的解法说明，因此本节介绍有据可查的最强方案。</p>
+<div class="podium">
+<div class="place px"><div class="who">11th · Learning-to-rank over six components (private 0.42114)</div>
+<p class="en">Kept the CAFA 5 core (PLM embeddings, multilabel prediction, GO propagation) and added a GOLabeler-style learning-to-rank layer. Components: a <b>hierarchy-aware MLP on ESM-2 3B</b> that scores parent terms both directly and from their children's predictions; Py-Boost on ProtT5; an MLP on concatenated ProtT5 + ESM-1b; BLAST homology; explicit use of non-experimental (electronic) evidence; and a GO-frequency prior. Each component contributes its top terms to a candidate set, and separate XGBoost rankers for BP, CC and MF score them, followed by ontology-aware post-processing.</p>
+<p class="zh">保留 CAFA 5 的核心（蛋白语言模型嵌入、多标签预测、GO 传播），再加上 GOLabeler 风格的排序学习层。组件包括：<b>基于 ESM-2 3B 的层级感知 MLP</b>（父术语既直接打分，也由子术语预测汇总）；ProtT5 上的 Py-Boost；ProtT5 + ESM-1b 拼接嵌入上的 MLP；BLAST 同源；显式利用非实验（电子）证据；以及 GO 频率先验。各组件贡献各自得分最高的术语组成候选集，再由 BP、CC、MF 三个独立的 XGBoost 排序模型打分，最后做本体感知的后处理。</p></div>
+<div class="place px"><div class="who">54th · "Split down the middle"</div>
+<p class="en">Split the test proteins into those already in the CAFA 5 test set and those new to CAFA 6, and treated the two groups differently, since predictions that were timely in 2023 may have a short shelf life. DIAMOND homology at different sensitivity settings drove the main predictions.</p>
+<p class="zh">把测试蛋白分成“已出现在 CAFA 5 测试集中”和“CAFA 6 新增”两组，并区别对待，因为 2023 年时效性强的预测可能很快过时。主要预测由不同灵敏度设置下的 DIAMOND 同源搜索驱动。</p></div>
+</div>
+<div class="box key"><div class="lbl">Takeaways · 要点</div>
+<ul>
+<li class="en">Frozen PLM embeddings + multi-output boosting or MLPs are the baseline; homology and existing electronic annotations add most of the remaining signal.</li>
+<li class="zh">冻结的蛋白语言模型嵌入 + 多输出提升树或 MLP 是基线；同源搜索与已有电子注释贡献了其余大部分信号。</li>
+<li class="en">Respect the DAG: conditional modeling (predict child given parent), hierarchy-aware heads and propagation all helped.</li>
+<li class="zh">尊重有向无环图：条件建模（在父节点条件下预测子节点）、层级感知输出头和标签传播都有帮助。</li>
+<li class="en">Think about <i>which annotations will appear</i> in the scoring window, not just which are true. This is forecasting curation behavior as much as biology.</li>
+<li class="zh">要思考评分窗口内<i>哪些注释会出现</i>，而不仅是哪些是真的——这既是生物学问题，也是在预测数据库的注释行为。</li>
+</ul></div>
+
+<!-- ============ CH7 ============ -->
+<h2 class="chap" id="ch7"><span class="num">Chapter 7 · 第 7 章</span>Leash Bio: BELKA<span class="zh">Leash Bio：BELKA 竞赛</span></h2>
+<div class="card"><table>
+<tr><td>Host · 主办</td><td>Leash Biosciences, in the NeurIPS 2024 competition track · Leash Biosciences，NeurIPS 2024 竞赛单元</td></tr>
+<tr><td>When · 时间</td><td>April – July 2024 · 2024 年 4 月至 7 月</td></tr>
+<tr><td>Scale · 规模</td><td>About 2,000 teams over three months; about 1,950 teams on the final leaderboard · 三个月内约 2,000 支队伍；最终榜单约 1,950 支</td></tr>
+<tr><td>Task · 任务</td><td>Given a molecule and one of three protein targets, predict whether the pair was recorded as binding in a DNA-encoded library screen · 给定一个分子和三个蛋白靶点之一，预测该组合在 DNA 编码库筛选中是否被记录为结合</td></tr>
+<tr><td>Metric · 指标</td><td>Average precision, computed per (test split, protein) group and then averaged — changed mid-competition · 平均精度，按（测试划分, 蛋白）分组计算后再平均——指标在比赛中途做了调整</td></tr>
+</table></div>
+
+<h3>The experiment behind the data<span class="zh">数据背后的实验</span></h3>
+<p class="en">A DNA-encoded library builds millions of molecules combinatorially from a small set of building blocks attached to a shared chemical core, each tagged with a DNA barcode. The whole pool is washed over a protein target, and whatever sticks is identified by sequencing the barcodes. Leash released roughly 300 million such measurements across three protein targets, far more data than every public binding dataset combined. The question was whether that scale is enough for a model to learn chemistry rather than bookkeeping.</p>
+<p class="zh">DNA 编码库用一小组“砌块”围绕共同化学核心组合出数百万个分子，每个分子带一个 DNA 条形码。整个分子池与靶蛋白接触后，通过测序条形码识别出结合者。Leash 公开了针对三个靶蛋白的约 3 亿条此类测量数据，比此前所有公开结合数据集加起来还多。真正的问题是：这样的数据规模是否足以让模型学会化学规律，而不只是“记账”。</p>
+
+<h3>The split is the whole competition<span class="zh">划分方式决定了整场比赛</span></h3>
+<p class="en">The organizers deliberately built a test set in three tiers of increasing difficulty: molecules that <b>share building blocks</b> with the training set, molecules from the same core chemistry but with <b>no shared building blocks</b>, and molecules from an entirely unrelated library. A random split would have collapsed these into one easy problem, because molecules assembled from the same parts are near-duplicates of each other. This tiering is why BELKA is worth studying even if you never touch chemistry: it is the clearest public demonstration of how a split choice can turn a "solved" benchmark into an open problem.</p>
+<p class="zh">主办方刻意把测试集设计成难度递增的三层：与训练集<b>共享砌块</b>的分子；同一核心化学但<b>不共享任何砌块</b>的分子；以及来自完全无关化合物库的分子。随机划分会把三者压成同一个简单问题，因为由相同零件拼出的分子彼此近乎重复。正因如此，即使你从不接触化学，BELKA 也值得研究：它是关于“划分方式如何把一个看似已解决的基准变回开放问题”的最清晰的公开案例。</p>
+
+<h3>The winning model<span class="zh">冠军模型</span></h3>
+<p class="en">The first-place solution (Victor Shlepov, 1st of about 1,950 teams) was a compact transformer rather than a large graph network:</p>
+<p class="zh">冠军方案（Victor Shlepov，约 1,950 支队伍中的第 1 名）用的是紧凑的 Transformer，而非大型图网络：</p>
+<div class="pipe">
+<div class="st"><b>Tokenize</b>chemistry-aware atomInSmiles tokenizer, 43 tokens</div><div class="ar">→</div>
+<div class="st"><b>Encode</b>embeddings + positional encoding, 4 encoder blocks, width 32</div><div class="ar">→</div>
+<div class="st"><b>Neck</b>GRU feature extractor on top of self-attention</div><div class="ar">→</div>
+<div class="st"><b>Head</b>dense + sigmoid</div>
+</div>
+<ul>
+<li class="en"><b>Pretraining:</b> masked language modeling, BERT-style, on molecule strings.</li>
+<li class="zh"><b>预训练：</b>在分子字符串上做 BERT 式的掩码语言建模。</li>
+<li class="en"><b>Multi-task:</b> the main classification task plus auxiliary objectives (reconstructing ECFP fingerprints, and an affinity task), each trained on roughly 100M samples, with extra public building-block data.</li>
+<li class="zh"><b>多任务：</b>主分类任务之外，还有辅助目标（重建 ECFP 指纹、亲和力任务），每个约在 1 亿样本上训练，并引入公开的砌块数据。</li>
+<li class="en"><b>Losses:</b> a mini-batch-adaptive categorical focal cross-entropy for the main task, binary focal cross-entropy for the auxiliaries.</li>
+<li class="zh"><b>损失函数：</b>主任务用小批次自适应的类别 focal 交叉熵，辅助任务用二元 focal 交叉熵。</li>
+<li class="en"><b>Tokenization mattered more than size.</b> N-gram, WordPiece and BERT-style tokenization all failed; the embedding width was only 32.</li>
+<li class="zh"><b>分词方式比模型规模更重要。</b>N-gram、WordPiece 和 BERT 式分词均告失败；嵌入维度只有 32。</li>
+</ul>
+<p class="en">The author's reported dead ends are as useful as the recipe: ZINC and multi-task-regression pretraining, fixed fingerprints such as MACCS and PubChem as inputs, multi-input and high-dimensional models, gated fusion and cross-attention, reaction-outcome pretraining, GAN augmentation, and 3D-fingerprint pretraining all failed to help.</p>
+<p class="zh">作者列出的失败尝试与成功配方同样有价值：ZINC 预训练、多任务回归预训练、把 MACCS 和 PubChem 等固定指纹作为输入、多输入与高维模型、门控融合与交叉注意力、反应产物预训练、GAN 数据增强、三维指纹预训练，全都没有带来提升。</p>
+
+<h3>What the organizers found afterwards<span class="zh">主办方的赛后发现</span></h3>
+<div class="box warn"><div class="lbl">The headline result · 核心结论</div>
+<p class="en">Leash's own write-up reports that performance tracked the tiers exactly: strong on molecules sharing building blocks with training data, substantially weaker on the same chemistry with no shared building blocks, and essentially absent on the unrelated library. Their summary of the third tier is blunt — in their words, they do not think anyone can generalize to new chemical space yet. They also noted that three of the top five entries were built on the same simple public tutorial notebook with minor changes, which they attributed to randomness near the top of the leaderboard rather than to method quality.</p>
+<p class="zh">Leash 自己的总结显示，模型表现与测试分层完全对应：在与训练集共享砌块的分子上很强；在同类化学但不共享砌块的分子上明显变弱；在无关化合物库上基本没有效果。他们对第三层的判断很直白——用他们的话说，目前还没有人能泛化到全新的化学空间。他们还指出，前五名中有三个方案基于同一个简单的公开教程 notebook 稍加修改，并认为这反映的是榜单顶部的随机性，而非方法优劣。</p></div>
+<div class="box key"><div class="lbl">Takeaways · 要点</div>
+<ul>
+<li class="en"><b>Design your validation split around the thing you actually want to predict.</b> If the deployment case is "molecules unlike anything we have measured", a random split will tell you nothing useful.</li>
+<li class="zh"><b>按你真正想预测的情形设计验证划分。</b>如果实际用途是“与已测数据完全不同的分子”，随机划分给不出任何有用信息。</li>
+<li class="en"><b>A leaderboard gap can hide a capability gap.</b> High scores came overwhelmingly from the easy tier; the hard tier was where the science was, and it stayed unsolved.</li>
+<li class="zh"><b>榜单差距可能掩盖能力差距。</b>高分几乎全部来自简单层；真正有科学价值的困难层依然没有被解决。</li>
+<li class="en"><b>Small, well-tokenized models beat big ones here.</b> Representation choice dominated capacity.</li>
+<li class="zh"><b>在这里，分词良好的小模型胜过大模型。</b>表示方式的选择比模型容量更关键。</li>
+<li class="en"><b>Near the top, differences can be noise.</b> Check whether the gap between ranks exceeds the spread you would get by reseeding.</li>
+<li class="zh"><b>榜单顶部的差异可能只是噪声。</b>要检查名次之间的差距是否超过换随机种子所带来的波动范围。</li>
+</ul></div>
+
+<h2 class="partttl">Part III · 第三部分</h2>
+<p class="partintro en">Cells: predicting how they respond to intervention, and following them through time.</p>
+<p class="partintro zh">细胞：预测它们对干预的响应，以及在时间中追踪它们。</p>
+
+<!-- ============ CH8 ============ -->
+<h2 class="chap" id="ch8"><span class="num">Chapter 8 · 第 8 章</span>Open Problems: Single-Cell Perturbations<span class="zh">Open Problems：单细胞扰动预测</span></h2>
+<div class="card"><table>
+<tr><td>Host · 主办</td><td>Open Problems in Single-Cell Analysis with Cellarity, NeurIPS 2023 competition track · Open Problems 联合 Cellarity，NeurIPS 2023 竞赛单元</td></tr>
+<tr><td>When · 时间</td><td>Autumn 2023 · 2023 年秋</td></tr>
+<tr><td>Task · 任务</td><td>Predict the differential expression of every gene for a (compound, cell type) pair that was not measured · 预测未测量的（化合物, 细胞类型）组合下每个基因的差异表达</td></tr>
+<tr><td>Data · 数据</td><td>New single-cell dataset in human peripheral blood mononuclear cells (PBMCs), 144 compounds from the LINCS Connectivity Map, measured 24 hours after treatment; roughly 614 cell/drug combinations against about 18,000 genes · 人外周血单个核细胞（PBMC）的新数据集，144 种来自 LINCS Connectivity Map 的化合物，给药 24 小时后测量；约 614 个细胞/药物组合，对应约 1.8 万个基因</td></tr>
+<tr><td>Metric · 指标</td><td>Mean rowwise root mean squared error (MRRMSE) · 按行均方根误差的平均值（MRRMSE）</td></tr>
+</table></div>
+
+<h3>The shape of the problem<span class="zh">问题的形状</span></h3>
+<p class="en">This is the hardest kind of tabular problem: about 600 training rows, 18,000 output dimensions, and a low signal-to-noise ratio. Most genes do not respond to most drugs, so a model that predicts all zeros is a serious baseline, and the organizers used exactly that as the reference. The generalization asked for is "unseen context": the model sees a drug in some cell types and must predict its effect in another.</p>
+<p class="zh">这是最难的一类表格问题：训练样本约 600 行，输出维度 1.8 万，信噪比很低。大多数基因对大多数药物没有反应，因此“全预测为零”的模型就是一个强基线，主办方正是用它作参考。要求的泛化是“未见情境”：模型在某些细胞类型上见过某药物，需要预测它在另一种细胞类型中的效应。</p>
+
+<h3>Top approaches<span class="zh">前排方案</span></h3>
+<div class="podium">
+<div class="place"><div class="who">🥇 1st · N. Jean Kouagou</div>
+<p class="en">Strikingly simple. Inputs were one-hot encodings of cell type and compound name, plus <b>summary statistics of the target itself</b> grouped by cell type and by compound: mean, standard deviation, and the 25th, 50th and 75th percentiles. This is a form of target encoding and carries most of the signal. Three architectures (LSTM, GRU and 1D-CNN) were trained with 5-fold cross-validation, Adam, 250 epochs, batch size 16, learning rate 1e-3 (3e-4 for the GRU) and gradient clipping at 1.0; several losses were available including MSE, MAE, BCE and LogCosh. The submission was a weighted blend across folds and across the three architectures.</p>
+<p class="zh">极其简洁。输入是细胞类型和化合物名称的 one-hot 编码，加上按细胞类型和按化合物分组的<b>目标变量自身的统计量</b>：均值、标准差，以及 25%、50%、75% 分位数。这本质上是目标编码，承载了大部分信号。三种结构（LSTM、GRU、1D-CNN）以 5 折交叉验证训练，Adam 优化器，250 轮，批大小 16，学习率 1e-3（GRU 为 3e-4），梯度裁剪 1.0；可选损失包括 MSE、MAE、BCE 和 LogCosh。最终提交是跨折、跨三种结构的加权融合。</p></div>
+<div class="place p2"><div class="who">🥈 2nd · Elior Kalfon · 🏅 Judges' Award · ScAPE</div>
+<p class="en">The judges' award went to a team whose package, ScAPE, is a small neural network built around the same observation: with ~614 observations and ~18,000 features at low signal-to-noise, the win comes from careful feature construction and validation rather than model capacity.</p>
+<p class="zh">评委奖授予了开发 ScAPE 的团队。这是一个小型神经网络，其出发点与上述相同：在约 614 个观测、约 1.8 万个特征、信噪比很低的条件下，制胜之道在于精心构造特征与验证，而非堆叠模型容量。</p></div>
+</div>
+
+<h3>Afterlife: from competition to benchmark<span class="zh">赛后：从竞赛到基准</span></h3>
+<p class="en">The organizers turned the competition into the Open Problems Perturbation Prediction (OP3) benchmark, implementing the top Kaggle models as benchmark methods and refining the dataset based on competitor feedback. The dataset is also reused in later perturbation work. The broader lesson is that a Kaggle leaderboard is a one-shot metric; a benchmark with several metrics is what tells you whether a model is actually good.</p>
+<p class="zh">主办方把这场竞赛转化为 Open Problems Perturbation Prediction（OP3）基准，把前排 Kaggle 模型实现为基准方法，并根据参赛者反馈改进数据集；该数据集也被后续扰动研究复用。更一般的教训是：Kaggle 榜单只是单一指标的一次性评估，而多指标的基准才能说明模型是否真的好。</p>
+
+<h3>Where the field went next<span class="zh">这个方向的后续</span></h3>
+<p class="en">Perturbation prediction became the flagship "virtual cell" task, and several successor competitions appeared on and around Kaggle:</p>
+<p class="zh">扰动预测成为“虚拟细胞”的旗舰任务，Kaggle 及其周边出现了多场后续竞赛：</p>
+<ul>
+<li class="en"><b>Arc Institute Virtual Cell Challenge (2025, 2026).</b> Perturb-seq with CRISPR interference. Their 2025 wrap-up is unusually candid about metric design: one of their scores, the Perturbation Discrimination Score, measures whether predicted perturbation effects stay distinguishable from one another, and they found that mean absolute error stopped influencing the leaderboard because submissions were not penalized for scoring worse than the mean. Rather than change the rules mid-flight, they added a "Generalist Prize" judged on seven metrics. The 2026 edition moved the goalposts to cell contexts a model has never seen.</li>
+<li class="zh"><b>Arc Institute 虚拟细胞挑战赛（2025、2026）。</b>使用 CRISPR 干扰的 Perturb-seq 数据。他们 2025 年的总结对指标设计坦率得少见：其中的“扰动区分度分数”（PDS）衡量预测的扰动效应彼此是否仍可区分；他们发现平均绝对误差已不再影响榜单，因为提交结果即使不如均值也不会受罚。为避免中途改规则，他们增设了按七个指标评判的“通才奖”。2026 年版则把目标改为模型从未见过的细胞情境。</li>
+<li class="en"><b>Myllia, "Echoes of Silenced Genes" (2026).</b> A community competition on Kaggle: predict how a human cancer cell line responds to CRISPRi perturbations, combining public single-cell atlases with a limited set of the host's own perturbed cells. The organizers designed a new scoring function for sparse scRNA-seq data.</li>
+<li class="zh"><b>Myllia “Echoes of Silenced Genes”（2026）。</b>Kaggle 上的社区竞赛：结合公开单细胞图谱与主办方提供的少量扰动细胞数据，预测人类癌细胞系对 CRISPRi 扰动的响应。主办方为稀疏 scRNA-seq 数据设计了新的评分函数。</li>
+<li class="en"><b>BioReasoning Challenge 2026 (MLGenX workshop at ICLR).</b> Three Kaggle tracks testing whether LLMs and agentic systems can predict perturbation outcomes in macrophages stimulated with bacterial lipopolysaccharide, under strict budgets: a fixed base LLM with a cap on tools and tool calls in the agent track, and sub-10B open models with no tools in the fine-tuning track.</li>
+<li class="zh"><b>BioReasoning Challenge 2026（ICLR 的 MLGenX 研讨会）。</b>三条 Kaggle 赛道，检验大语言模型与智能体系统能否预测细菌脂多糖刺激下巨噬细胞的扰动结果，并设有严格预算：智能体赛道固定基础模型并限制工具数量与调用次数，微调赛道则要求使用 10B 以下开源模型且推理时不得使用工具。</li>
+</ul>
+<div class="box key"><div class="lbl">Takeaways · 要点</div>
+<ul>
+<li class="en">When rows are few and outputs are many, <b>group statistics of the target are the feature</b>. Fancy biology-aware encoders lost to one-hots plus percentiles.</li>
+<li class="zh">当样本少、输出多时，<b>目标变量的分组统计量就是最好的特征</b>。复杂的生物学感知编码器输给了 one-hot 加分位数。</li>
+<li class="en">Check what the metric actually rewards before optimizing. In the Arc follow-up, a metric stopped discriminating at all once submissions clustered.</li>
+<li class="zh">优化之前先确认指标到底奖励什么。在 Arc 的后续比赛中，当提交结果聚集之后，某个指标完全失去了区分能力。</li>
+<li class="en">Always score the trivial baselines (predict zero, predict the per-gene mean). In this field they are often close to the top.</li>
+<li class="zh">一定要跑一遍平凡基线（全预测零、按基因取均值）。在这个领域，它们往往已经很接近榜首。</li>
+</ul></div>
+
+<!-- ============ CH9 ============ -->
+<h2 class="chap" id="ch9"><span class="num">Chapter 9 · 第 9 章</span>Biohub: Cell Tracking During Development<span class="zh">Biohub：发育过程中的细胞追踪</span></h2>
+<div class="card"><table>
+<tr><td>Host · 主办</td><td>CZ Biohub San Francisco, Royer Lab · CZ Biohub 旧金山分部，Royer 实验室</td></tr>
+<tr><td>When · 时间</td><td>Launched June 29, 2026; ran to about September 2026; solutions published October 2026 · 2026 年 6 月 29 日开赛，约 9 月结束，解法于 10 月公开</td></tr>
+<tr><td>Scale · 规模</td><td>About 3,950–4,020 teams (reports vary slightly as the leaderboard was finalized) · 约 3,950–4,020 支队伍（榜单最终确认过程中数字略有差异）</td></tr>
+<tr><td>Task · 任务</td><td>From 3D + time light-sheet movies of zebrafish embryos, detect every cell nucleus, link it across frames, and identify divisions, producing a lineage graph · 从斑马鱼胚胎的三维延时光片显微影像中检测每个细胞核、跨帧关联，并识别分裂，输出谱系图</td></tr>
+<tr><td>Data · 数据</td><td>Movies as .zarr volumes with a paired track graph; anisotropic voxels (z = 1.625 µm, x = y = 0.40625 µm); 199 training movies; ground truth covers only about 2.8% of cells · 影像为 .zarr 体数据并配有轨迹图；体素各向异性（z = 1.625 µm，x = y = 0.40625 µm）；199 部训练影片；真值仅覆盖约 2.8% 的细胞</td></tr>
+<tr><td>Metric · 指标</td><td>Adjusted edge Jaccard + 0.1 × division Jaccard; the adjustment penalizes predicting more cells than the organizers' estimate · 调整后的边 Jaccard + 0.1 × 分裂 Jaccard；调整项会惩罚预测细胞数超过主办方估计值</td></tr>
+</table></div>
+
+<h3>Why this is hard<span class="zh">难点</span></h3>
+<ul>
+<li class="en"><b>Sparse ground truth.</b> Only a small fraction of cells are annotated, so a correct detection of an unannotated cell looks like a false positive during training. Handling this properly is the central modeling problem.</li>
+<li class="zh"><b>真值稀疏。</b>只有一小部分细胞有标注，因此训练时正确检测到未标注细胞会被当作假阳性。妥善处理这一点是建模的核心问题。</li>
+<li class="en"><b>Cells look alike and they divide.</b> Appearance gives little identity information, and divisions turn one track into two, which both the metric and the graph structure care about.</li>
+<li class="zh"><b>细胞长得几乎一样，而且会分裂。</b>外观几乎不提供身份信息，而分裂会把一条轨迹变成两条，这既影响指标也影响图结构。</li>
+<li class="en"><b>Different embryos in train and test.</b> Generalization across embryos, not just across frames.</li>
+<li class="zh"><b>训练与测试来自不同胚胎。</b>需要跨胚胎泛化，而不只是跨帧泛化。</li>
+<li class="en"><b>A brutal public/private gap.</b> Many teams moved hundreds of places between leaderboards; one public-#2 entry finished #36 private. Several published post-mortems conclude that their best private submission was a careful reproduction of a public notebook plus one honest improvement.</li>
+<li class="zh"><b>公榜与私榜差距巨大。</b>许多队伍在两个榜单之间移动数百名；一个公榜第 2 名最终私榜第 36。多篇公开复盘的结论是：他们最好的私榜提交，其实是对公开 notebook 的严谨复现加上一处扎实的改进。</li>
+</ul>
+
+<h3>Top approaches<span class="zh">前排方案</span></h3>
+<div class="podium">
+<div class="place"><div class="who">🥇 1st · Tracking-by-detection with a per-cell visual tracker</div>
+<p class="en">Three stages plus decoding. Instances are recovered in a Cellpose-like way: every voxel with probability above 0.5 follows a predicted flow field until it stops at a cell center, and voxels converging to the same point (within 3 µm) are merged into one instance. The distinctive part is a learned notion of cell <i>state</i>: the model was trained to flag cells that are about to divide ("soon to divide"), and an added FPN head extended it from reporting state to acting as a per-cell visual tracker, so the solution attacks division and identity together rather than patching divisions with a distance rule afterwards.</p>
+<p class="zh">三个阶段加解码。实例分割采用类似 Cellpose 的方式：概率高于 0.5 的每个体素沿预测的流场移动，直到停在某个细胞中心；收敛到同一点（3 µm 以内）的体素合并为一个实例。最具特色的是对细胞<i>状态</i>的学习：模型被训练去标记“即将分裂”的细胞，并通过增加 FPN 头，从只报告状态扩展为逐细胞的视觉追踪器，从而把分裂与身份问题一并解决，而不是事后用距离规则修补分裂。</p></div>
+<div class="place p3"><div class="who">🥉 3rd · Yusuke Uchida — learning from sparse annotations</div>
+<p class="en">Published as a paper (<i>Learning to Track Cells from Sparse Annotations in 3D Time-Lapse Microscopy</i>). It combines a 2.5D U-Net and a 3D SegResNet for detection, with <b>loss masking around likely unannotated cells</b> so that correct-but-unlabeled detections are not punished. Candidate links are scored with dense self-supervised flow, a learned cell-matching model and dedicated division classifiers, and then links, divisions and node inclusion are <b>jointly optimized</b> against a surrogate aligned with the competition metric via graph optimization. Reported 0.9762 in 5-fold cross-validation over the 199 movies; joint selection beat sequential selection by 0.0105.</p>
+<p class="zh">已整理成论文《Learning to Track Cells from Sparse Annotations in 3D Time-Lapse Microscopy》。检测端结合 2.5D U-Net 与 3D SegResNet，并在<b>可能未标注的细胞周围做损失屏蔽</b>，使“正确但无标签”的检测不被惩罚。候选连边由稠密自监督光流、学习式细胞匹配模型和专门的分裂分类器打分，随后通过图优化，对连边、分裂与节点取舍做<b>联合优化</b>，目标函数与竞赛指标对齐。在 199 部影片上的 5 折交叉验证报告为 0.9762，联合选择比顺序选择高 0.0105。</p></div>
+<div class="place px"><div class="who">Baseline and the field · 基线与大盘</div>
+<p class="en">The organizers' own baseline is an end-to-end detection-plus-linking model: a 3D U-Net with temporal attention produces per-voxel features and a detection map, and cell centers come from local-max suppression. The competition builds on Ultrack, the Royer lab's multi-hypothesis segmentation and integer-linear-programming tracker published in Nature Methods in 2025. Mid-field solutions converged on a common pattern: detection, sub-voxel coordinate refinement (a small learned head correcting each detection's position was worth a medal on its own), linking by integer linear programming, and graph repair.</p>
+<p class="zh">主办方的基线是端到端的“检测 + 关联”模型：带时间注意力的 3D U-Net 输出逐体素特征和检测图，细胞中心由局部极大值抑制得到。整场比赛建立在 Ultrack 之上——Royer 实验室 2025 年发表于 Nature Methods 的多假设分割与整数线性规划追踪器。中段方案收敛到一个共同套路：检测、亚体素坐标精修（仅靠一个修正每个检测位置的小型学习头就足以拿到奖牌）、整数线性规划关联、图修复。</p></div>
+</div>
+<div class="box key"><div class="lbl">Takeaways · 要点</div>
+<ul>
+<li class="en"><b>Sparse labels need loss masking, not more data.</b> Penalizing unlabeled-but-real detections teaches the model to under-detect, which the metric then punishes.</li>
+<li class="zh"><b>稀疏标签需要损失屏蔽，而不是更多数据。</b>惩罚“未标注但真实”的检测，会让模型学会少检测，而指标恰恰会因此扣分。</li>
+<li class="en"><b>Optimize the graph jointly.</b> Choosing nodes, links and divisions in one objective aligned with the metric beat deciding them in sequence.</li>
+<li class="zh"><b>对图做联合优化。</b>在与指标对齐的单一目标下同时决定节点、连边与分裂，优于按顺序逐步决定。</li>
+<li class="en"><b>Sub-voxel accuracy is free score.</b> A tiny coordinate-refinement head on top of a public pipeline earned medals repeatedly.</li>
+<li class="zh"><b>亚体素精度是“白送”的分数。</b>在公开流水线上加一个微小的坐标精修头，多次为参赛者赢得奖牌。</li>
+<li class="en"><b>Trust local validation.</b> This competition's shake-up punished public-leaderboard tuning harder than almost any other in this book.</li>
+<li class="zh"><b>信任本地验证。</b>这场比赛的洗牌对“照着公榜调参”的惩罚，几乎是本书中最严厉的。</li>
+</ul></div>
+
+<h2 class="partttl">Part IV · 第四部分</h2>
+<p class="partintro en">Bio-imaging in 3D: finding things inside noisy volumes. Three competitions, one family of architectures.</p>
+<p class="partintro zh">三维生物成像：在高噪声的体数据中寻找目标。三场比赛，同一族架构。</p>
+
+<!-- ============ CH10 ============ -->
+<h2 class="chap" id="ch10"><span class="num">Chapter 10 · 第 10 章</span>CZII: CryoET Object Identification<span class="zh">CZII：冷冻电镜断层成像的目标识别</span></h2>
+<div class="card"><table>
+<tr><td>Host · 主办</td><td>Chan Zuckerberg Imaging Institute (CZII) · 陈-扎克伯格影像研究所</td></tr>
+<tr><td>When · 时间</td><td>Launched November 6, 2024; ran three months to February 2025 · 2024 年 11 月 6 日开赛，历时三个月至 2025 年 2 月</td></tr>
+<tr><td>Scale · 规模</td><td>1,131 contestants from 76 countries, nearly 28,000 submissions · 来自 76 个国家的 1,131 名参赛者，提交近 2.8 万次</td></tr>
+<tr><td>Task · 任务</td><td>Locate every copy of five particle types in 3D tomograms · 在三维断层图中定位五类颗粒的每一个拷贝</td></tr>
+<tr><td>Data · 数据</td><td>492 tomograms: 7 training, 121 public test, 364 private test. Six species were annotated (apo-ferritin, beta-amylase, beta-galactosidase, thyroglobulin, virus-like particles, ribosomes); beta-amylase was excluded from scoring because annotation confidence was low · 492 个断层图：7 个训练、121 个公开测试、364 个私有测试。共标注六类（脱铁铁蛋白、β-淀粉酶、β-半乳糖苷酶、甲状腺球蛋白、类病毒颗粒、核糖体），其中 β-淀粉酶因标注置信度低未计入评分</td></tr>
+<tr><td>Metric · 指标</td><td>F-β with β = 4, weighting recall far above precision; per-class scores weighted 2 for thyroglobulin and beta-galactosidase, 1 for the rest · F-β（β = 4），召回权重远高于精确率；甲状腺球蛋白和 β-半乳糖苷酶的类别权重为 2，其余为 1</td></tr>
+</table></div>
+
+<h3>Why particle picking is a bottleneck<span class="zh">为什么颗粒挑选是瓶颈</span></h3>
+<p class="en">To get a high-resolution structure from cryo-ET you need thousands of copies of the same complex, which are then averaged. Finding those copies by hand is the step that does not scale. The existing automated tools, template matching and specialized networks like DeepFinder and DeepETPicker, work but leave a lot on the table. CZII's goal was to find out how far generic ML practice could push the problem.</p>
+<p class="zh">要从冷冻电镜断层数据得到高分辨率结构，需要成千上万份同一复合物的拷贝再做平均。手工寻找这些拷贝正是无法规模化的环节。现有自动化工具——模板匹配，以及 DeepFinder、DeepETPicker 等专用网络——能用，但远未用尽潜力。CZII 想弄清楚的是：通用机器学习实践能把这个问题推进多远。</p>
+<p class="en">Three properties of the data shape every solution: the signal-to-noise ratio is very low; the limited tilt range leaves a "missing wedge" that smears particles along one axis; and the five targets differ wildly in size and shape, from small ferritin to large ribosomes and virus-like particles.</p>
+<p class="zh">数据的三个特性塑造了所有方案：信噪比极低；倾转角度受限导致“缺失楔形”，使颗粒沿某一轴被拉伸；五类目标在尺寸与形状上差异极大，从小的铁蛋白到大的核糖体和类病毒颗粒。</p>
+
+<h3>Top approaches<span class="zh">前排方案</span></h3>
+<div class="podium">
+<div class="place"><div class="who">🥇 1st · an ensemble of two different paradigms</div>
+<p class="en">The winning team combined a <b>segmentation</b> branch and an <b>object detection</b> branch, written up separately by its two members. Segmentation used 3D U-Nets built from MONAI's FlexibleUNet with ResNet and EfficientNet-B3 encoders, with the decoder cut down to three layers for speed; detection used MONAI's SegResNet and DynUNet backbones in a YOLO-like detector, trained with a modified PP-YOLO loss. Coordinates were converted into heatmaps or segmentation masks for training. The segmentation side used a heavily weighted cross-entropy (positives weighted about 256 to 1) to respect the recall-hungry metric. Two engineering details mattered: predicting at half resolution for speed, and <b>histogram matching</b> before ensembling — given models A and B with different output distributions, sort both models' predictions and replace each of A's values with B's value at the same rank, so that differently-calibrated models can be averaged meaningfully. The segmentation model was later released publicly as TopCUP (Top CryoET U-Net Picker).</p>
+<p class="zh">冠军队伍把<b>分割</b>与<b>目标检测</b>两条路线组合起来，两位成员各自撰写了解法。分割端基于 MONAI 的 FlexibleUNet 构建 3D U-Net，编码器用 ResNet 和 EfficientNet-B3，为提速把解码器减到三层；检测端用 MONAI 的 SegResNet 和 DynUNet 作骨干，构成类 YOLO 检测器，训练时使用改造过的 PP-YOLO 损失。训练时把坐标转为热图或分割掩码。分割端采用高度加权的交叉熵（正样本权重约 256:1），以契合偏向召回的指标。两个工程细节很关键：以半分辨率输出以提速；以及集成前做<b>直方图匹配</b>——给定输出分布不同的模型 A 和 B，把两者预测分别排序，用 B 中同名次的值替换 A 的值，使标定不同的模型能够有意义地平均。分割模型后来以 TopCUP（Top CryoET U-Net Picker）之名公开发布。</p></div>
+<div class="place p2"><div class="who">🥈 2nd · lightweight segmentation ensemble</div>
+<p class="en">An ensemble of lightweight segmentation models. A reported stabilizer was using InstanceNorm3d for normalization and PReLU activations, which made training more stable.</p>
+<p class="zh">轻量分割模型的集成。被提到的稳定手段是用 InstanceNorm3d 做归一化并采用 PReLU 激活，使训练更稳定。</p></div>
+<div class="place px"><div class="who">The general recipe · 通用套路</div>
+<p class="en">Most of the top ten used lightweight 3D U-Nets, often with 2D CNN encoders reshaped into 3D (reshape and average-pool along z after each stage of a ResNet, then feed a 3D U-Net decoder). Common ingredients: convert coordinates to heatmaps; weighted BCE with a heavy positive weight; EMA of weights; model soups; flip TTA; smoothing before peak detection; max-pooling as non-maximum suppression; <b>inference patches larger than training patches</b>; sliding windows with roughly 0.4 overlap in xy and 0.5 in z, weighting predictions nearer the patch center; and DBSCAN or compactness filters to reject clusters whose coordinate spread exceeds a fraction of the particle radius.</p>
+<p class="zh">前十名大多使用轻量 3D U-Net，常把 2D CNN 编码器改造为 3D（在 ResNet 每个阶段后沿 z 方向 reshape 并平均池化，再接 3D U-Net 解码器）。常见配料：把坐标转为热图；正样本权重很高的加权 BCE；权重 EMA；模型汤；翻转 TTA；峰值检测前先平滑；用最大池化做非极大值抑制；<b>推理 patch 大于训练 patch</b>；滑窗在 xy 方向约 0.4 重叠、z 方向 0.5，并给靠近 patch 中心的预测更高权重；以及用 DBSCAN 或紧致度过滤，剔除坐标标准差超过颗粒半径一定比例的簇。</p></div>
+</div>
+
+<h3>What the organizers measured<span class="zh">主办方的量化结论</span></h3>
+<table class="data">
+<thead><tr><th>Finding · 发现</th><th>Evidence · 证据</th></tr></thead>
+<tbody>
+<tr><td>Augmentation was the single biggest lever · 数据增强是最大的杠杆</td><td>A minimal baseline scored 0.44; adding stronger augmentation raised it to 0.70 · 最简基线 0.44，加强增强后升至 0.70</td></tr>
+<tr><td>Contestants beat established tools · 参赛方案优于现有工具</td><td>Top models beat DeepFinder (private ≈ 0.54) and DeepETPicker (≈ 0.68); the authors note those tools were run out of the box without tuning, which favors contestants · 前排模型优于 DeepFinder（私榜约 0.54）与 DeepETPicker（约 0.68）；作者指出这两个工具是开箱即用、未调参，对参赛者有利</td></tr>
+<tr><td>Nearly three quarters of submissions beat the organizers' benchmark · 近四分之三的提交超过主办方基准</td><td>On the public score · 以公开分数计</td></tr>
+<tr><td>Over-picking is the real downstream risk · 过度挑选是真正的下游风险</td><td>It was the main failure mode for subtomogram averaging, though averaging tolerated moderate false positives · 它是子断层平均的主要失败模式，不过平均过程对中等程度的假阳性尚可容忍</td></tr>
+<tr><td>Borrowing the unscored class helped · 借用未计分类别有帮助</td><td>First place used beta-amylase labels in training, which improved beta-galactosidase predictions · 冠军在训练中使用了 β-淀粉酶标签，从而改善了 β-半乳糖苷酶的预测</td></tr>
+</tbody></table>
+<p class="en">The winners' annotations were released on the CryoET Data Portal as a benchmark resource, and first-place picks for several species were deposited in the EMDB as subtomogram averages (for example apo-ferritin at about 6.0 Å and virus-like particles at about 5.2 Å), which is a real scientific output from a Kaggle leaderboard.</p>
+<p class="zh">获奖者的标注作为基准资源发布在 CryoET Data Portal 上，冠军方案对若干物种的挑选结果以子断层平均的形式存入 EMDB（例如脱铁铁蛋白约 6.0 Å、类病毒颗粒约 5.2 Å）——这是 Kaggle 榜单带来的真实科学产出。</p>
+<div class="box key"><div class="lbl">Takeaways · 要点</div>
+<ul>
+<li class="en">With β = 4, <b>tune thresholds for recall</b> and accept false positives. Many teams lost points by using balanced thresholds out of habit.</li>
+<li class="zh">在 β = 4 下，<b>阈值应为召回而调</b>，可以容忍假阳性。许多队伍出于习惯用了平衡阈值，因此失分。</li>
+<li class="en">Ensemble <i>paradigms</i>, not just seeds. Segmentation and detection fail differently, and histogram matching lets you combine them.</li>
+<li class="zh">集成的是<i>范式</i>，不只是随机种子。分割和检测的失败模式不同，直方图匹配让两者得以组合。</li>
+<li class="en">Use unscored or auxiliary classes as extra supervision when they share visual structure with scored ones.</li>
+<li class="zh">当未计分或辅助类别与计分类别具有相似的视觉结构时，可将其用作额外监督。</li>
+</ul></div>
+
+<!-- ============ CH11 ============ -->
+<h2 class="chap" id="ch11"><span class="num">Chapter 11 · 第 11 章</span>BYU: Locating Bacterial Flagellar Motors<span class="zh">BYU：定位细菌鞭毛马达</span></h2>
+<div class="card"><table>
+<tr><td>Host · 主办</td><td>Brigham Young University, supported by the Chan Zuckerberg Institute · 杨百翰大学，陈-扎克伯格研究所支持</td></tr>
+<tr><td>When · 时间</td><td>March 6 – June 5, 2025 · 2025 年 3 月 6 日至 6 月 5 日</td></tr>
+<tr><td>Scale · 规模</td><td>1,371 competitors in 1,136 teams; prizes $65K · 1,371 名参赛者、1,136 支队伍；奖金 6.5 万美元</td></tr>
+<tr><td>Task · 任务</td><td>Decide whether a bacterial tomogram contains a flagellar motor and, if so, where · 判断细菌断层图中是否存在鞭毛马达，若有则定位</td></tr>
+<tr><td>Data · 数据</td><td>Roughly 750 3D bacterium images; uncompressed tomograms are typically 1–2 GB each; labels are noisy · 约 750 个三维细菌图像；未压缩断层图通常每个 1–2 GB；标注含噪</td></tr>
+<tr><td>Metric · 指标</td><td>F-β with β = 2 — recall again outweighs precision · F-β（β = 2）——同样是召回优先</td></tr>
+</table></div>
+
+<h3>The biology in one paragraph<span class="zh">一段话讲清生物学背景</span></h3>
+<p class="en">The flagellar motor is a rotary molecular machine made of dozens of proteins spanning the inner and outer bacterial membranes. It spins a helical propeller and drives motility, which matters for chemotaxis and for pathogenesis. Its architecture is broadly conserved but varies considerably between species, so a detector must generalize across bacteria it has never seen. Finding motors by hand in low-signal tomograms is the bottleneck this competition targeted.</p>
+<p class="zh">鞭毛马达是一台旋转式分子机器，由数十种蛋白组成，横跨细菌内外膜。它驱动螺旋状鞭毛旋转，实现运动，这与趋化性和致病性密切相关。其总体架构保守，但在不同物种间差异相当大，因此检测器必须泛化到未见过的细菌。在低信噪比断层图中手工寻找马达正是这场比赛针对的瓶颈。</p>
+
+<h3>Top approaches<span class="zh">前排方案</span></h3>
+<div class="podium">
+<div class="place"><div class="who">🥇 1st · Bartley — 3D U-Net + quantile thresholding (public 0.88 / private ~0.877)</div>
+<p class="en">Each tomogram was resized to 128 × 704 × 704 with <code>scipy.ndimage.zoom</code>, and tomograms without motors were discarded. Because the provided labels are noisy, the author <b>opened the data in Napari and manually added missing motors</b>, and also hand-annotated extra tomograms from the CZI CryoET Data Portal, publishing them. The model is a 3D U-Net with a ResNet-style encoder compressing the volume into a latent space, trained as Gaussian-heatmap blob regression with a smooth binary cross-entropy loss over 400 epochs and heavy augmentation plus auxiliary losses. At inference: an 8-seed ensemble, overlapping sliding windows, and <b>quantile thresholding</b> — instead of a fixed probability cutoff, take the top q fraction of responses, which adapts to each volume's intensity distribution. The quantile was tuned on the public leaderboard, which the author describes with appropriate nervousness.</p>
+<p class="zh">每个断层图用 <code>scipy.ndimage.zoom</code> 缩放到 128 × 704 × 704，并丢弃不含马达的断层图。由于官方标注含噪，作者<b>在 Napari 中打开数据手工补标漏掉的马达</b>，还从 CZI CryoET Data Portal 额外手工标注了更多断层图并公开。模型是带 ResNet 式编码器的 3D U-Net，把体数据压缩到潜空间，以高斯热图回归方式训练，使用平滑二元交叉熵损失、400 轮训练、强数据增强和辅助损失。推理阶段：8 个随机种子集成、重叠滑窗，以及<b>分位数阈值</b>——不用固定概率阈值，而取响应值最高的 q 比例，从而自适应每个体数据的强度分布。该分位数是在公榜上调的，作者本人对此也心有余悸。</p></div>
+<div class="place p2"><div class="who">🥈 2nd · MIC_DKFZ — nnU-Net + blob regression (0.86734 public / 0.87656 private)</div>
+<p class="en">They tied with first place on score and lost on submission timestamp. The task was reformulated as <b>blob regression</b> optimized with a top-k (20%) BCE loss, built on nnU-Net — the standard self-configuring framework for 3D medical segmentation — with a residual encoder, trained from scratch. The trick for making nnU-Net do regression was to store ground truth as instance segmentation maps. They used Euclidean-distance blobs rather than Gaussians, 300 epochs, overlapping patches, sigmoid normalization and fixed thresholds.</p>
+<p class="zh">他们与冠军分数持平，因提交时间较晚而屈居第二。任务被重构为<b>斑点回归</b>，用 top-k（20%）BCE 损失优化，基于 nnU-Net——三维医学分割的标准自配置框架——采用残差编码器从零训练。让 nnU-Net 做回归的窍门是把真值存成实例分割图。他们用欧氏距离斑点而非高斯斑点，训练 300 轮，使用重叠 patch、sigmoid 归一化和固定阈值。</p></div>
+<div class="place px"><div class="who">4th and 6th · different paradigms · 不同范式</div>
+<p class="en">4th place (team Daddies, the CryoET winners) started from U-Net segmentation and ended at a classification/regression formulation: a ResNet18 predicts which of 75 patch regions contains a motor, plus a "no motor" class, combined with a MONAI-based 2.5D detector. Volumes were resampled to a fixed voxel size of 15.6 and stored as int8; a customized MixUp was described as highly effective for training longer without overfitting. 6th place split tomograms into 2D slices and fine-tuned off-the-shelf Ultralytics YOLO models.</p>
+<p class="zh">第 4 名（Daddies 队，即 CryoET 冠军）从 U-Net 分割起步，最终转向分类/回归表述：用 ResNet18 预测 75 个 patch 区域中哪个含有马达，外加一个“无马达”类别，并与基于 MONAI 的 2.5D 检测器结合。体数据重采样到固定体素尺寸 15.6 并以 int8 存储；他们提到定制的 MixUp 对延长训练而不过拟合非常有效。第 6 名把断层图拆成二维切片，微调现成的 Ultralytics YOLO 模型。</p></div>
+</div>
+<div class="box warn"><div class="lbl">A result worth remembering · 值得记住的结果</div>
+<p class="en">A BYU follow-up study evaluated the top solutions on 122 tomograms and tried to combine them. Bartley's model scored 0.958 and MIC_DKFZ 0.933, but 4th and 6th place scored 0.680 and 0.584 — and a voting ensemble of all four scored <b>0.745</b>, worse than either strong model alone. The weak models missed the same motors, so their errors were correlated rather than complementary; Bartley's model tended to over-predict while the weaker two under-predicted. <b>Ensembling helps only when errors are independent.</b> Common false positives came from noisy regions near fiducial markers and carbon rings.</p>
+<p class="zh">BYU 的后续研究在 122 个断层图上评估了前排方案并尝试融合。Bartley 的模型得 0.958，MIC_DKFZ 得 0.933，而第 4 名和第 6 名分别为 0.680 和 0.584——四者的投票集成只得 <b>0.745</b>，比任何一个强模型单独使用都差。弱模型漏掉的是同一批马达，误差相关而非互补；Bartley 的模型倾向多报，而另外两个倾向少报。<b>只有当误差相互独立时，集成才有帮助。</b>常见的假阳性来自基准标记点和碳膜孔附近的噪声区域。</p></div>
+<div class="box key"><div class="lbl">Takeaways · 要点</div>
+<ul>
+<li class="en"><b>Fix the labels yourself.</b> The winner's largest single advantage was manual re-annotation plus extra hand-labeled external data.</li>
+<li class="zh"><b>亲手修标注。</b>冠军最大的单项优势来自手工重标注，以及额外手工标注的外部数据。</li>
+<li class="en"><b>Adaptive thresholds beat fixed ones</b> when the input intensity distribution varies between samples.</li>
+<li class="zh">当样本之间的输入强度分布差异较大时，<b>自适应阈值优于固定阈值</b>。</li>
+<li class="en">Heatmap/blob regression is the default formulation for "find the object in a 3D volume". Both top teams converged on it from different frameworks.</li>
+<li class="zh">“在三维体数据中找目标”的默认表述就是热图/斑点回归。两支顶尖队伍从不同框架出发，殊途同归。</li>
+</ul></div>
+
+<!-- ============ CH12 ============ -->
+<h2 class="chap" id="ch12"><span class="num">Chapter 12 · 第 12 章</span>SenNet + HOA: Hacking the Human Vasculature in 3D<span class="zh">SenNet + HOA：三维人体血管网络</span></h2>
+<div class="card"><table>
+<tr><td>Host · 主办</td><td>NIH Common Fund's Cellular Senescence Network (SenNet), the Human Organ Atlas, and Indiana University · NIH 共同基金“细胞衰老网络”（SenNet）、人体器官图谱（HOA）与印第安纳大学</td></tr>
+<tr><td>When · 时间</td><td>Late 2023 to February 7, 2024 · 2023 年底至 2024 年 2 月 7 日</td></tr>
+<tr><td>Scale · 规模</td><td>1,401 competitors in 1,149 teams; prizes $80K · 1,401 名参赛者、1,149 支队伍；奖金 8 万美元</td></tr>
+<tr><td>Task · 任务</td><td>Segment blood vessels in large 3D scans of human kidney (HiP-CT imaging) · 在人体肾脏的大型三维扫描（HiP-CT 成像）中分割血管</td></tr>
+<tr><td>Metric · 指标</td><td>Surface Dice: predictions are made as 2D masks per slice, but scored on the stacked 3D surface, so shape consistency across slices is what counts · Surface Dice：预测以逐切片的二维掩码提交，但在堆叠成三维后按表面评分，因此跨切片的形状一致性才是关键</td></tr>
+</table></div>
+<p class="en">This is the one tissue-atlas competition kept in the book, because its methods are the bridge between medical segmentation practice and the cryo-ET chapters, and because its central difficulty — <b>sparse, partial annotation</b> — recurs in the cell-tracking chapter.</p>
+<p class="zh">本书保留这场组织图谱竞赛，是因为它的方法是医学分割实践与冷冻电镜章节之间的桥梁，也因为它的核心困难——<b>稀疏、不完整的标注</b>——在细胞追踪一章中再次出现。</p>
+
+<h3>The sparse-label problem and how teams solved it<span class="zh">稀疏标签问题及各队解法</span></h3>
+<ul>
+<li class="en">Part of the data was <b>densely</b> annotated and part only <b>sparsely</b>. Some top teams (including 1st and 2nd) simply used the sparse data as-is. A more common strategy among 3rd and 5th was to train on the dense data first, then <b>pseudo-label the sparse volumes</b> to densify them. One team used the annotation sparsity rate directly as the sampling rate for that dataset — an unusually direct way to down-weight unreliable supervision.</li>
+<li class="zh">数据一部分<b>密集</b>标注，一部分仅<b>稀疏</b>标注。包括第 1、2 名在内的一些前排队伍直接按原样使用稀疏数据；第 3、5 名更常见的策略是先用密集数据训练，再对稀疏体数据做<b>伪标注</b>以将其稠密化。有一支队伍直接把标注稀疏率用作该数据集的采样率——这是一种相当直接的、对不可靠监督降权的做法。</li>
+<li class="en"><b>2.5D over 3D.</b> Slightly more teams used 2.5D or 3D models to capture depth, but plain 2D models also placed well; depth modeling was not the main differentiator. The usual 2.5D form is a 2D architecture whose input channels are consecutive slices, with teams using between 3 and 7 channels.</li>
+<li class="zh"><b>2.5D 多于 3D。</b>使用 2.5D 或 3D 模型以捕捉深度的队伍略多，但纯 2D 模型同样取得好成绩，深度建模并非主要分水岭。常见的 2.5D 形式是把连续切片作为二维架构的输入通道，各队使用 3 到 7 个通道不等。</li>
+<li class="en"><b>Resolving thin structures.</b> Some teams added an extra convolution stage to the U-Net so it could operate on larger feature maps, improving detection of small vessels. The idea was shared publicly in the competition discussions and then adopted by the first place.</li>
+<li class="zh"><b>解析细小结构。</b>一些队伍在 U-Net 中增加一个卷积层级，使其能处理更大的特征图，从而提升细小血管的检出率。这个想法最初在竞赛讨论区公开分享，随后被冠军采用。</li>
+<li class="en"><b>3D rotation augmentation</b> was used in training, which matters because the metric is computed on the reconstructed 3D surface rather than per slice.</li>
+<li class="zh">训练中使用了<b>三维旋转增强</b>；由于指标是在重建的三维表面而非逐切片上计算，这一点尤为重要。</li>
+</ul>
+<div class="box key"><div class="lbl">Takeaways · 要点</div>
+<ul>
+<li class="en">When the metric is 3D but the prediction is 2D, <b>the post-processing across slices is part of the model</b>.</li>
+<li class="zh">当指标在三维而预测在二维时，<b>跨切片的后处理就是模型的一部分</b>。</li>
+<li class="en">Sparse annotation has two viable answers: densify by pseudo-labeling, or down-weight the sparse regions. Both appear in top solutions here and recur in Chapter 9.</li>
+<li class="zh">稀疏标注有两条可行路径：用伪标签稠密化，或对稀疏区域降权。两者都出现在本章的前排方案中，并在第 9 章再次出现。</li>
+</ul></div>
+
+<h2 class="partttl">Part V · 第五部分</h2>
+<p class="partintro en">Organisms and ecosystems: sound, underwater imagery and pasture. Where domain shift, not model capacity, decides the leaderboard.</p>
+<p class="partintro zh">生物个体与生态系统：声音、水下影像与牧草。在这里决定榜单的是域偏移，而非模型容量。</p>
+
+<!-- ============ CH13 ============ -->
+<h2 class="chap" id="ch13"><span class="num">Chapter 13 · 第 13 章</span>BirdCLEF, three editions<span class="zh">BirdCLEF：三届演进</span></h2>
+<div class="card"><table>
+<tr><td>Host · 主办</td><td>Cornell Lab of Ornithology and partners, as part of LifeCLEF · 康奈尔鸟类学实验室及合作方，LifeCLEF 的一部分</td></tr>
+<tr><td>Editions here · 本章涵盖</td><td>2024 (Western Ghats, India, 182 bird species); 2025 (Middle Magdalena, Colombia, 206 classes across birds, amphibians, mammals, insects); 2026 (Pantanal, Brazil, 234 taxa) · 2024（印度西高止山脉，182 种鸟）；2025（哥伦比亚中马格达莱纳，206 类，含鸟、两栖、哺乳、昆虫）；2026（巴西潘塔纳尔，234 个类群）</td></tr>
+<tr><td>Metric · 指标</td><td>Macro-averaged ROC-AUC on 5-second clips · 5 秒片段上的宏平均 ROC-AUC</td></tr>
+<tr><td>The constraint · 关键约束</td><td>CPU-only inference inside the Kaggle notebook: about 120 minutes in 2024, 90 minutes in 2025–26 · 在 Kaggle notebook 中仅用 CPU 推理：2024 年约 120 分钟，2025–26 年为 90 分钟</td></tr>
+<tr><td>Growth · 规模增长</td><td>About 975 competitors (2024) → 2,025 teams (2025) → 4,094 teams, 5,026 participants, 152,756 submissions (2026) · 约 975 名参赛者（2024）→ 2,025 支队伍（2025）→ 4,094 支队伍、5,026 名参赛者、152,756 次提交（2026）</td></tr>
+</table></div>
+
+<h3>13.1 The one problem behind every edition<span class="zh">13.1 贯穿每一届的同一个问题</span></h3>
+<p class="en">Training clips are <b>focal recordings</b> — someone pointed a microphone at one animal — while the test set is <b>soundscapes</b>: continuous field recordings where several species overlap under heavy background noise. Everything else follows from this domain shift. As one review put it, BirdCLEF is a domain-adaptation competition disguised as an audio classification competition, and it rewards careful systems engineering under uncertainty rather than discovering a new model class.</p>
+<p class="zh">训练片段是<b>焦点录音</b>——有人把麦克风对准一只动物；而测试集是<b>声景录音</b>：连续的野外录音，多个物种在强背景噪声中重叠。其余一切都源于这种域偏移。正如一篇综述所言：BirdCLEF 是一场伪装成音频分类比赛的域适应比赛，它奖励的是不确定条件下严谨的系统工程，而不是发现新的模型类别。</p>
+<p class="en">Because the metric is macro-averaged, rare species count as much as common ones, so the long tail cannot be ignored. And because inference is CPU-bound, the ensemble you can afford is small, which pushes everyone toward distillation.</p>
+<p class="zh">由于指标是宏平均，稀有物种与常见物种同等重要，长尾不能忽视；又由于推理受 CPU 限制，可用的集成规模很小，于是所有人都被推向蒸馏。</p>
+
+<h3>13.2 BirdCLEF 2024: engineering wins<span class="zh">13.2 BirdCLEF 2024：工程取胜</span></h3>
+<p class="en">The 2024 winner used <b>EfficientNet-B0 and RegNetY-008</b>, both ImageNet-pretrained. Larger models were never tried, for lack of compute; SEResNeXt, EfficientViT, ViTs and SED-style heads were slower or worse.</p>
+<p class="zh">2024 年冠军使用 <b>EfficientNet-B0 与 RegNetY-008</b>，均为 ImageNet 预训练。由于算力有限，他们没有尝试更大的模型；SEResNeXt、EfficientViT、ViT 和 SED 式输出头要么更慢，要么更差。</p>
+<h4>Data decisions<span class="zh">数据层面的决策</span></h4>
+<ul>
+<li class="en">Pseudo-labeled the unlabeled soundscapes with an ensemble of Google's bird vocalization classifier, and added those labels with a small weight (0.05).</li>
+<li class="zh">用 Google 鸟鸣分类器的集成对未标注声景做伪标注，并以较小权重（0.05）加入训练。</li>
+<li class="en">Dropped training chunks where the Google classifier's top prediction disagreed with the primary label; swapped in the secondary label when that matched instead. Split label mass between primary (0.5) and secondary labels.</li>
+<li class="zh">丢弃 Google 分类器的最高预测与主标签不符的训练片段；若与次标签相符则替换为次标签。标签质量在主标签（0.5）与次标签之间分配。</li>
+<li class="en">Filtered a fold by a signal-strength statistic <code>T = std + var + rms + pwr</code>, keeping the 0.8 quantile: quieter, cleaner data generalized better.</li>
+<li class="zh">按信号强度统计量 <code>T = std + var + rms + pwr</code> 过滤某一折数据，保留 0.8 分位：更安静、更干净的数据泛化更好。</li>
+<li class="en">Trained on 10-second inputs formed from two adjacent 5-second chunks with averaged labels. Mel spectrogram: n_fft 1024, hop 500, 128 mels, fmin 40, fmax 15000, power 2. Long audio was cut into fixed 60-second segments, which worked better than 20 or 30.</li>
+<li class="zh">用相邻两个 5 秒片段拼成 10 秒输入、标签取平均进行训练。梅尔频谱参数：n_fft 1024、hop 500、128 个梅尔频带、fmin 40、fmax 15000、power 2。长音频切成固定 60 秒段，效果优于 20 或 30 秒。</li>
+</ul>
+<h4>Training and inference<span class="zh">训练与推理</span></h4>
+<ul>
+<li class="en"><b>Cross-entropy, not BCE</b>, because most clips carry a single label; AdamW, cosine annealing, LR 1e-3 to 3e-3, 7–12 epochs, batch 96. Augmentation: random segments, XY masking, horizontal cutmix.</li>
+<li class="zh">使用<b>交叉熵而非 BCE</b>，因为大多数片段只有单一标签；AdamW、余弦退火、学习率 1e-3 至 3e-3、7–12 轮、批大小 96。数据增强：随机片段、XY 掩码、水平 cutmix。</li>
+<li class="en">A counter-intuitive winner: apply <b>sigmoid at inference on a model trained with cross-entropy</b>. Ensembling with <code>min()</code> rather than mean, which suppresses predictions any member is unsure about. To predict chunk n, feed 5 seconds of chunk n plus 2.5 seconds from each neighbor.</li>
+<li class="zh">一个反直觉的招数：对用交叉熵训练的模型，<b>在推理时改用 sigmoid</b>。集成时用 <code>min()</code> 而非均值，从而压低任一成员不确定的预测。预测第 n 个片段时，输入该片段的 5 秒加上左右各 2.5 秒。</li>
+<li class="en">Speed: OpenVINO compilation with fixed input shapes, mel spectrograms computed in parallel with joblib, everything kept in RAM.</li>
+<li class="zh">提速：用 OpenVINO 以固定输入形状编译，用 joblib 并行计算梅尔频谱，所有结果保留在内存中。</li>
+<li class="en">Reported progression: baseline 0.544 private / 0.600 public; final ensembles about 0.689 / 0.739 (six EfficientNet-B0 with min-ensemble) and 0.690 / 0.729 (three EfficientNet + three RegNetY, mean). What did not work: BCE, focal loss, mixup, noise and blur augmentation, STFT instead of mel, SWA/EMA, pretraining on earlier years, and extra Xeno-canto data.</li>
+<li class="zh">报告的提升路径：基线私榜 0.544 / 公榜 0.600；最终集成约 0.689 / 0.739（六个 EfficientNet-B0 的 min 集成）与 0.690 / 0.729（三个 EfficientNet + 三个 RegNetY 的均值集成）。无效尝试：BCE、focal loss、mixup、噪声与模糊增强、用 STFT 替代梅尔、SWA/EMA、在往年数据上预训练、额外的 Xeno-canto 数据。</li>
+</ul>
+<div class="box warn"><div class="lbl">Note · 注意</div>
+<p class="en">"Extra data did not help" is specific to 2024's setup, and the 2025 second place reached the opposite conclusion with a carefully curated corpus. Treat every such finding as conditional on the edition.</p>
+<p class="zh">“额外数据无效”只适用于 2024 年的设定；2025 年亚军用精心筛选的语料得出了相反结论。此类结论都应视为依赖于具体届次的条件性结论。</p></div>
+
+<h3>13.3 BirdCLEF+ 2025: pseudo-labeling as the main event<span class="zh">13.3 BirdCLEF+ 2025：伪标签成为主角</span></h3>
+<p class="en">2025 expanded to four taxonomic groups and about 28,564 training clips with weak labels and severe class imbalance, tested on 5-second chunks inside 700 one-minute soundscapes.</p>
+<p class="zh">2025 年扩展到四个分类类群，训练数据约 28,564 个片段，标签弱、类别严重不平衡，测试对象是 700 段一分钟声景中的 5 秒片段。</p>
+<div class="podium">
+<div class="place"><div class="who">🥇 1st · multi-iterative noisy student (about 0.933 public / 0.930 private)</div>
+<p class="en">An iterative teacher–student loop: the teacher labels unlabeled soundscapes, the student retrains with added noise, repeat. Focal data and pseudo-labeled data were mixed with MixUp, using SED models on 20-second input chunks. At inference, framewise predictions from neighboring chunks were averaged, smoothed, and combined with delta-shift inference. This was the most inference-engineered of the three top solutions.</p>
+<p class="zh">迭代式的教师–学生循环：教师给未标注声景打标，学生在加噪条件下重训，如此反复。焦点数据与伪标注数据用 MixUp 混合，模型为 SED 结构、输入 20 秒片段。推理时对相邻片段的逐帧预测做平均、平滑，并结合位移推理。这是三个前排方案中推理工程最深的一个。</p></div>
+<div class="place p2"><div class="who">🥈 2nd · the documented one (published as a CLEF working note)</div>
+<p class="en">The only top solution with a full public paper, and the most reproducible. Pretraining corpus: a taxonomy of 16,607 species from past BirdCLEF editions and Xeno-canto, pruned to 819,032 recordings across 7,489 species, with rare-class audio manually reviewed. Using the first or last ~7 seconds of focal recordings often helped. Adding <i>all</i> extra data slightly hurt.</p>
+<p class="en">Backbones: EfficientNetV2-S and NFNet-L0 — transfer learning changed which ranked best. Training: secondary labels weighted equally, BCE plus focal loss, MixUp, background mixing, SpecAugment, RandomFiltering, and class-imbalance-aware sampling. Validation: 5-fold, stratified by primary species and <b>grouped by author</b>.</p>
+<p class="en">Their pseudo-label rules are the most precisely documented in this book: keep a chunk when its top class probability is at least 0.5; zero out probabilities below 0.1 but keep targets soft; draw pseudo samples for a class with 40% probability; two iterations helped, a third plateaued. Post-processing: TopN with N = 1 beat mean and convolution-like smoothing, worth roughly 1–1.5%. The final ensemble of 15 models from three experiments was about 0.5% better than the best single model.</p>
+<p class="en">Reported progression (public / private): baseline 0.847 / 0.868 → transfer learning 0.881 / 0.889 → pseudo-labels 0.917 / 0.910 → TopN post-processing 0.918 / 0.924.</p>
+<p class="zh">这是唯一有完整公开论文的前排方案，也是最可复现的。预训练语料：从往届 BirdCLEF 与 Xeno-canto 整理出 16,607 个物种的分类体系，筛选为 7,489 个物种的 819,032 段录音，稀有类别的音频经人工复核。使用焦点录音的前约 7 秒或后约 7 秒常有帮助；把<i>全部</i>额外数据加进来反而略有损害。</p>
+<p class="zh">骨干网络：EfficientNetV2-S 与 NFNet-L0——迁移学习会改变两者孰优孰劣。训练：次标签同等加权、BCE + focal loss、MixUp、背景混合、SpecAugment、RandomFiltering，以及类别不平衡感知的采样。验证：5 折，按主物种分层并<b>按录音者分组</b>。</p>
+<p class="zh">他们的伪标签规则是本书中记录最精确的：片段最高类别概率不低于 0.5 时保留；低于 0.1 的概率置零，但目标保持软标签；某类别的伪样本以 40% 概率抽取；两轮迭代有效，第三轮趋于饱和。后处理：TopN 取 N = 1 优于均值与卷积式平滑，约带来 1–1.5% 提升。最终由三组实验的 15 个模型集成，比最佳单模型高约 0.5%。</p>
+<p class="zh">报告的提升路径（公榜 / 私榜）：基线 0.847 / 0.868 → 迁移学习 0.881 / 0.889 → 伪标签 0.917 / 0.910 → TopN 后处理 0.918 / 0.924。</p></div>
+<div class="place p3"><div class="who">🥉 3rd · diversity first</div>
+<p class="en">Data from BirdCLEF 2025 and 2023, Xeno-canto and iNaturalist; a CNN branch and an SED branch; multiple mel configurations (n_mels 96 and 128); CutMix, Sumix and human-voice noise augmentation with focal BCE. The lesson is that multiple spectrogram views plus heavy augmentation is itself a strategy.</p>
+<p class="zh">数据来自 BirdCLEF 2025 与 2023、Xeno-canto 和 iNaturalist；设有 CNN 分支与 SED 分支；使用多种梅尔配置（n_mels 96 与 128）；CutMix、Sumix、人声噪声增强，配合 focal BCE。其启示是：多种频谱视图加上强增强，本身就是一种策略。</p></div>
+</div>
+
+<h3>13.4 BirdCLEF+ 2026: distillation and ecological priors<span class="zh">13.4 BirdCLEF+ 2026：蒸馏与生态先验</span></h3>
+<p class="en">The Pantanal edition covered 234 species across birds, amphibians, insects, mammals and reptiles, recorded by 35 passive acoustic monitoring stations at 18 locations. Crucially, <b>28 of the 234 target species had no focal training recordings at all</b> (25 insect "sonotypes" and 3 amphibians).</p>
+<p class="zh">潘塔纳尔这一届覆盖 234 个物种，涵盖鸟类、两栖类、昆虫、哺乳类和爬行类，由 18 个地点的 35 个被动声学监测站录制。关键之处在于：<b>234 个目标物种中有 28 个完全没有焦点训练录音</b>（25 个昆虫“声型”和 3 种两栖动物）。</p>
+<ul>
+<li class="en"><b>1st place (ROC-AUC 0.965)</b> used teacher–student knowledge distillation to align lightweight student backbones with the <b>embedding space of Perch 2.0</b>, Google's bioacoustic foundation model. The overview also suggests this team had a specialized insect model that gave it an edge in the Insecta class.</li>
+<li class="zh"><b>冠军（ROC-AUC 0.965）</b>用教师–学生知识蒸馏，使轻量学生骨干对齐 Google 生物声学基础模型 <b>Perch 2.0 的嵌入空间</b>。综述还提到该队可能拥有专门的昆虫模型，使其在昆虫类上占优。</li>
+<li class="en"><b>Ecological priors paid off.</b> For the top 20 submissions, applying diurnal and seasonal post-processing — species sing at certain times of day and year — raised macro ROC-AUC from 0.938 to 0.962. That is a larger gain than most modeling changes in this chapter, obtained from metadata alone.</li>
+<li class="zh"><b>生态先验非常有效。</b>对前 20 名提交应用昼夜与季节后处理——物种只在一天和一年的特定时段鸣叫——使宏平均 ROC-AUC 从 0.938 升到 0.962。这个提升幅度大于本章大多数建模改动，而它仅来自元数据。</li>
+<li class="en"><b>Insects were the weak spot</b> (mean ROC-AUC 0.785); generalist birdsong models struggle with them. For the 28 species with no focal data, focal-only models averaged 0.521 — barely better than chance — while semi-supervised pseudo-labeling with soundscape data raised this to 0.842.</li>
+<li class="zh"><b>昆虫是短板</b>（平均 ROC-AUC 0.785），通用鸟鸣模型对其表现不佳。对于 28 个无焦点数据的物种，仅用焦点数据的模型平均只有 0.521，几乎与随机相当；而结合声景数据的半监督伪标注把它提升到 0.842。</li>
+<li class="en">The CPU limit made raw foundation-model ensembles infeasible, so distillation and optimized runtimes (ONNX, quantization) were central. Mid-field write-ups report that strong public pseudo-labels lifted a single model from 0.881 to 0.934, while a weak self-teacher lowered it — pseudo-label <i>quality</i>, not the technique, is the lever.</li>
+<li class="zh">CPU 限制使得直接集成基础模型不可行，因此蒸馏和运行时优化（ONNX、量化）成为核心。中段队伍的复盘显示：高质量的公开伪标签能把单模型从 0.881 提升到 0.934，而弱自教师反而降低分数——关键在于伪标签的<i>质量</i>，而非技术本身。</li>
+<li class="en"><b>The top 20 private scores fell within about 0.010 of each other</b>, so rank differences near the top may be within evaluation noise. The organizers also noted that participants used AI coding agents mainly to speed up mechanical coding, while humans drove the novel modeling insights.</li>
+<li class="zh"><b>前 20 名的私榜分数相差仅约 0.010</b>，因此榜首附近的名次差异可能落在评估噪声范围内。主办方还指出，参赛者主要用 AI 编码助手加速机械性编码工作，而新颖的建模洞见仍由人提出。</li>
+</ul>
+<div class="box key"><div class="lbl">The BirdCLEF playbook · BirdCLEF 通用打法</div>
+<ol>
+<li class="en">Build a strong focal-data baseline with a small CNN.</li><li class="zh">先用小型 CNN 建立扎实的焦点数据基线。</li>
+<li class="en">Pretrain or transfer from a large cross-year, cross-species corpus.</li><li class="zh">在跨年度、跨物种的大语料上预训练或迁移。</li>
+<li class="en">Pseudo-label the unlabeled soundscapes with the best available teacher, under strict selection rules; iterate twice.</li><li class="zh">用能拿到的最强教师、按严格筛选规则对未标注声景做伪标注，迭代两轮。</li>
+<li class="en">Keep branch diversity (different backbones, different mel settings), not just more seeds.</li><li class="zh">保持分支多样性（不同骨干、不同梅尔设置），而非只是增加随机种子。</li>
+<li class="en">Apply metadata post-processing: time of day, season, site.</li><li class="zh">应用元数据后处理：一天中的时间、季节、站点。</li>
+<li class="en">Budget the CPU runtime from day one; export to ONNX/OpenVINO.</li><li class="zh">从第一天起规划 CPU 运行时预算，导出为 ONNX/OpenVINO。</li>
+<li class="en">Validate grouped by recordist and site, and expect public-LB movement.</li><li class="zh">验证时按录音者和站点分组，并预期公榜会有波动。</li>
+</ol></div>
+
+<!-- ============ CH14 ============ -->
+<h2 class="chap" id="ch14"><span class="num">Chapter 14 · 第 14 章</span>FathomNet and CSIRO Image2Biomass<span class="zh">FathomNet 与 CSIRO Image2Biomass</span></h2>
+<p class="en">Two visual ecology competitions that illustrate a single idea from opposite directions: the metric, and the way you frame the target, can matter more than the backbone.</p>
+<p class="zh">两场视觉生态学竞赛，从相反方向说明同一个道理：指标，以及你如何定义预测目标，可能比骨干网络更重要。</p>
+
+<h3>14.1 FathomNet 2025: hierarchical marine classification<span class="zh">14.1 FathomNet 2025：海洋生物的层级分类</span></h3>
+<div class="card"><table>
+<tr><td>Context · 背景</td><td>FGVC workshop at CVPR, using the FathomNet database of expert-curated underwater imagery · CVPR 的 FGVC 研讨会，使用 FathomNet 专家标注的水下影像数据库</td></tr>
+<tr><td>Data · 数据</td><td>9,305 full images and 24,487 regions of interest; 79 marine classes across seven taxonomic ranks; a deliberately curated out-of-distribution test set · 9,305 张整图与 24,487 个感兴趣区域；79 个海洋类别，跨七个分类学等级；刻意构造的分布外测试集</td></tr>
+<tr><td>Metric · 指标</td><td>Mean taxonomic distance — how far the predicted taxon is from the true one in the tree · 平均分类学距离——预测类群与真值在分类树上的距离</td></tr>
+</table></div>
+<p class="en">The defining difficulty is <b>uneven annotation granularity</b>: many specimens can only be identified to genus or coarser, plus severe domain shift across collection platforms and fine-grained similarity between related species.</p>
+<p class="zh">核心难点是<b>标注粒度不一致</b>：许多标本只能鉴定到属或更粗的等级；此外还有不同采集平台间的强域偏移，以及近缘物种之间的细微相似性。</p>
+<div class="box idea"><div class="lbl">The key move · 关键一招</div>
+<p class="en">Because the metric is a distance in the taxonomy, the optimal prediction is <b>not</b> the most probable class — it is the class that <b>minimizes expected taxonomic distance</b> under your predicted distribution. The 5th-place solution implemented exactly this as a matrix multiplication between the predicted probabilities and the class-distance matrix, and named it as the thing that worked best. A later published system reached a mean taxonomic distance of 1.581 against the 1st place's 1.535 using taxonomy-weighted loss, minimum-risk Bayesian inference and independent per-rank heads, reporting that its largest gains came from metric-aligned inference and from keeping components simple and decoupled, which generalized better under distribution shift.</p>
+<p class="zh">因为指标是分类树上的距离，最优预测<b>不是</b>概率最大的类别，而是在你预测的分布下<b>期望分类学距离最小</b>的类别。第 5 名的方案正是这样做的：把预测概率与类别距离矩阵做矩阵乘法，并称之为最有效的一招。后来发表的一个系统使用分类学加权损失、最小风险贝叶斯推断和各等级独立的输出头，平均分类学距离达到 1.581（冠军为 1.535），并指出最大的提升来自与指标对齐的推理，以及保持组件简单解耦——这在分布偏移下泛化更好。</p></div>
+<p class="en">Other reported ingredients: a small graph neural network layer so that an easily classified specimen in an image can help classify blurrier specimens of the same species in the same image, and EfficientNet as a fast base network to keep experimentation cheap.</p>
+<p class="zh">其他被提到的做法：加入一个小型图神经网络层，使同一张图中容易识别的标本帮助判别同种但更模糊的标本；以及用 EfficientNet 作为快速基础网络，以降低实验成本。</p>
+<p class="en">The 2026 edition merged detection and classification into a <b>positive-unlabeled</b> setting: training labels are sparse because annotators label only species within their expertise, while the 1,425 test images are fully annotated. That turns "unlabeled" into "possibly positive" and makes naive negative sampling wrong. Reported approaches combined DINOv3 with LoRA, YOLO detectors, student–teacher pseudo-labeling, tiled inference, proposal reranking and score fusion.</p>
+<p class="zh">2026 年版把检测与分类合并为<b>正例-未标注（PU）</b>设定：训练标注稀疏，因为标注者只标注自己擅长的物种，而 1,425 张测试图像是完整标注的。这使得“未标注”等同于“可能为正”，天真的负样本采样因此失效。公开方案结合了 DINOv3 + LoRA、YOLO 检测器、师生伪标注、分块推理、候选框重排与分数融合。</p>
+
+<h3>14.2 CSIRO Image2Biomass: counting, not estimating<span class="zh">14.2 CSIRO Image2Biomass：计数而非估计</span></h3>
+<div class="card"><table>
+<tr><td>Host · 主办</td><td>CSIRO Data61 and Agriculture &amp; Food, with Google Australia and Meat &amp; Livestock Australia · CSIRO Data61 与农业食品部门，联合 Google 澳大利亚与澳大利亚肉类与畜牧业协会</td></tr>
+<tr><td>When · 时间</td><td>October 2025 – January 2026; winners announced April 2026 · 2025 年 10 月至 2026 年 1 月；2026 年 4 月公布获奖者</td></tr>
+<tr><td>Scale · 规模</td><td>About 14,000 registrations from 109 countries, nearly 100,000 submissions; prize pool US$75,000 · 来自 109 个国家的约 1.4 万次注册，近 10 万次提交；奖金池 7.5 万美元</td></tr>
+<tr><td>Data · 数据</td><td>1,162 top-view pasture images that passed quality control (from 3,187 collected), 19 sites across four Australian states over 2014–2017, consumer-grade cameras in natural light; targets are laboratory-measured dry weights, not visual estimates · 通过质控的 1,162 张牧草俯视图（采集 3,187 张），覆盖澳大利亚四个州的 19 个地点、2014–2017 年，使用消费级相机在自然光下拍摄；标签是实验室实测干重，而非目视估计</td></tr>
+<tr><td>Targets · 目标</td><td>Dry_Green_g (green vegetation other than clover), Dry_Dead_g (senescent material), Dry_Clover_g, GDM_g (= green + clover), Dry_Total_g · 绿色植被干重（不含三叶草）、枯死物干重、三叶草干重、GDM（绿色 + 三叶草）、总干重</td></tr>
+<tr><td>Metric · 指标</td><td>Weighted sum of R² computed on log(1+y), with weights Dry_Total 0.5, GDM 0.2, and 0.1 each for Green, Dead and Clover · 在 log(1+y) 上计算 R² 的加权和，权重为总干重 0.5、GDM 0.2，绿色/枯死/三叶草各 0.1</td></tr>
+</table></div>
+<p class="en">With only 1,162 images and five correlated targets, this is a small-data regression problem where overfitting to the majority pasture species is the main risk. The public-notebook consensus converged on two streams: fine-tuned DINOv3 regression, and frozen SigLIP embeddings fed to gradient-boosted trees. A representative independent entry combined a DINOv3 ViT backbone with a FiLM fusion module to merge left and right halves of the panoramic image, plus a frozen SigLIP + CatBoost/LightGBM stream, then enforced the <b>mass-balance constraints</b> that the targets must satisfy by construction (GDM = green + clover; total = GDM + dead).</p>
+<p class="zh">只有 1,162 张图像和五个相互关联的目标，这是一个典型的小数据回归问题，主要风险是对优势牧草种过拟合。公开 notebook 的共识收敛为两条路线：微调 DINOv3 做回归，以及用冻结的 SigLIP 嵌入喂给梯度提升树。一个有代表性的独立方案结合了 DINOv3 ViT 骨干与 FiLM 融合模块（用于合并全景图的左右半边），再加上冻结 SigLIP + CatBoost/LightGBM 这一路，最后强制施加目标本身必须满足的<b>质量平衡约束</b>（GDM = 绿色 + 三叶草；总量 = GDM + 枯死）。</p>
+<div class="box idea"><div class="lbl">What actually won · 真正的致胜点</div>
+<p class="en">According to CSIRO's announcement, the first-place team (卷不动了, China) <b>treated available feed as a counting problem rather than a direct estimate</b>, and this reframing is what let their models adapt to new conditions and improve accuracy on unseen data. The other named winners took complementary angles: one team (dino series, Vietnam) estimated where feed appears within the image — its spatial distribution — and used simulated environmental variation; another (embee, United States) prioritized robustness by combining multiple models to reduce overfitting on a highly variable dataset.</p>
+<p class="en">CSIRO's own summary of what set the top teams apart: they built systems that work reliably across environments rather than tailoring to specific sites or seasons, and they captured fine botanical detail such as dying grass and small clover leaves. One organizer noted that reliable results were achievable with relatively small amounts of data.</p>
+<p class="zh">据 CSIRO 公告，冠军队伍（中国“卷不动了”）<b>把可用饲草量当作计数问题而非直接估计问题</b>，正是这种问题重构使其模型能适应新条件，并在未见数据上提升精度。另外两支获奖队伍走了互补路线：越南 dino series 估计饲草在图像中的空间分布，并使用模拟的环境变化；美国 embee 以稳健性为先，通过多模型组合降低在高变异数据集上的过拟合。</p>
+<p class="zh">CSIRO 对前排队伍共同点的总结：他们构建的是跨环境稳定可靠的系统，而不是针对特定地点或季节定制；并且能捕捉细微的植物学细节，例如正在枯死的草和细小的三叶草叶片。一位组织者指出，用相对少量的数据也能得到可靠结果。</p></div>
+<div class="box key"><div class="lbl">Takeaways · 要点</div>
+<ul>
+<li class="en"><b>Reframing the target is a modeling decision.</b> "How much biomass is here" and "how many units of vegetation are here" use the same pixels but have very different inductive biases.</li>
+<li class="zh"><b>重构预测目标本身就是一个建模决策。</b>“这里有多少生物量”和“这里有多少单位植被”用的是同样的像素，但归纳偏置截然不同。</li>
+<li class="en"><b>Enforce known constraints between targets.</b> If GDM = green + clover by definition, make your predictions satisfy it.</li>
+<li class="zh"><b>强制施加目标之间已知的约束。</b>如果按定义 GDM = 绿色 + 三叶草，就让预测结果满足它。</li>
+<li class="en"><b>Frozen foundation features + GBDT is a strong small-data baseline</b>, and it is cheap enough to iterate on while you develop the fine-tuned stream.</li>
+<li class="zh"><b>冻结的基础模型特征 + 梯度提升树是小数据的强基线</b>，而且成本足够低，可以在开发微调方案的同时反复迭代。</li>
+</ul></div>
+
+<h2 class="partttl">Part VI · 第六部分</h2>
+<p class="partintro en">Synthesis: what fifteen competitions agree on, and how to use it.</p>
+<p class="partintro zh">综合：十五场比赛的共识，以及如何运用它们。</p>
+
+<!-- ============ CH15 ============ -->
+<h2 class="chap" id="ch15"><span class="num">Chapter 15 · 第 15 章</span>Cross-cutting lessons<span class="zh">共性规律</span></h2>
+
+<h3>15.1 The metric is half the problem<span class="zh">15.1 指标就是问题的一半</span></h3>
+<p class="en">In almost every chapter, a substantial share of the winning margin came from the decision rule rather than the model.</p>
+<p class="zh">几乎每一章中，致胜优势的相当一部分来自决策规则，而非模型本身。</p>
+<table class="data">
+<thead><tr><th>Metric · 指标</th><th>Implied strategy · 隐含策略</th><th>Seen in · 出现于</th></tr></thead>
+<tbody>
+<tr><td>Best-of-5 TM-score</td><td>Diversify the five slots by method and by sequence length; a portfolio, not one best guess · 按方法与序列长度分散五个名额；这是投资组合，而非一个最佳猜测</td><td>RNA 3D Part 1 &amp; 2</td></tr>
+<tr><td>F-β, β = 4 or 2</td><td>Over-predict; tune thresholds toward recall; adaptive (quantile) thresholds · 倾向多报；阈值偏向召回；使用自适应（分位数）阈值</td><td>CZII, BYU</td></tr>
+<tr><td>Mean taxonomic distance</td><td>Minimum-expected-cost decoding instead of argmax · 用最小期望代价解码替代 argmax</td><td>FathomNet</td></tr>
+<tr><td>Macro ROC-AUC</td><td>Rare classes count fully; within-class ranking beats calibration; post-process with metadata priors · 稀有类别权重完整；类内排序比概率校准更重要；用元数据先验做后处理</td><td>BirdCLEF</td></tr>
+<tr><td>Information-accretion F-measure</td><td>Predict specific terms, not safe generic ones; propagate up the ontology · 预测具体术语而非保险的泛化术语；沿本体向上传播</td><td>CAFA 6</td></tr>
+<tr><td>Adjusted edge Jaccard</td><td>Jointly optimize the output graph against a surrogate of the metric · 针对指标的代理目标，对输出图做联合优化</td><td>Biohub cell tracking</td></tr>
+<tr><td>Surface Dice</td><td>3D consistency across 2D predictions is what is scored · 评分的是二维预测在三维上的一致性</td><td>SenNet + HOA</td></tr>
+</tbody></table>
+<p class="en">A practical habit: before writing any model code, write the scoring function yourself, then ask what the cheapest way to score well on it would be if you had no model at all. That answer is your real baseline, and sometimes — as with "predict all zeros" in single-cell perturbations — it is uncomfortably strong.</p>
+<p class="zh">一个实用习惯：动手写模型代码之前，先自己实现评分函数，然后问：如果完全没有模型，拿高分最省力的办法是什么？这个答案就是你真正的基线——有时它强得令人不安，比如单细胞扰动任务中的“全预测为零”。</p>
+
+<h3>15.2 Retrieval and templates refuse to die<span class="zh">15.2 检索与模板依然有生命力</span></h3>
+<p class="en">RNA 3D Part 1's top strategy was template discovery with <b>no deep learning at all</b>, and the organizers' conclusion was that template-based modeling is growing in importance for RNA. In Part 2, every top-three team still gave template-based modeling at least one of their five slots. CAFA's homology components (BLAST, DIAMOND) remain among the strongest single signals after fifteen years of neural methods.</p>
+<p class="zh">RNA 3D 第一部的冠军策略是<b>完全不用深度学习</b>的模板发现，主办方的结论是模板建模在 RNA 领域的重要性正在上升。到了第二部，前三名仍然都给模板建模至少留了五个名额中的一个。在 CAFA 中，经历了十五年的神经网络方法之后，同源搜索组件（BLAST、DIAMOND）依然是最强的单一信号之一。</p>
+<p class="en">The condition under which retrieval wins is specific: <b>few labels, and a test distribution that overlaps the known universe</b>. Both held for RNA structure in 2025. The organizers also flagged the limit: 19 of 20 private targets had potential templates, so template-poor RNA was barely tested. Know which regime you are in before committing.</p>
+<p class="zh">检索取胜的条件很具体：<b>标签稀少，且测试分布与已知数据有重叠</b>。2025 年的 RNA 结构任务两条都满足。主办方也指出了局限：20 个私有目标中有 19 个存在潜在模板，缺乏模板的 RNA 几乎未被考察。在押注之前，先弄清自己处于哪种情形。</p>
+
+<h3>15.3 Labels are a dataset you can improve<span class="zh">15.3 标注是你可以改进的数据集</span></h3>
+<ul>
+<li class="en">BYU's winner opened the tomograms in a viewer and <b>manually added missing motors</b>, then hand-annotated additional external tomograms and published them. That was the largest single edge in the competition.</li>
+<li class="zh">BYU 的冠军在可视化工具中打开断层图，<b>手工补标漏掉的马达</b>，还额外手工标注了外部断层图并公开。这是整场比赛中最大的单项优势。</li>
+<li class="en">BirdCLEF 2024's winner <b>deleted</b> training chunks whose labels disagreed with a strong external classifier, and filtered by a signal-strength statistic. BirdCLEF 2025's second place manually reviewed rare-class audio in a corpus of 819,032 recordings.</li>
+<li class="zh">BirdCLEF 2024 冠军<b>删除</b>了标签与强外部分类器不一致的训练片段，并按信号强度统计量过滤。2025 年亚军在 819,032 段录音的语料中人工复核了稀有类别的音频。</li>
+<li class="en">Where labels are sparse rather than wrong, two answers recur: <b>pseudo-label to densify</b> (SenNet, BirdCLEF) or <b>mask the loss</b> around probably-unlabeled positives (Biohub cell tracking).</li>
+<li class="zh">当标注是稀疏而非错误时，反复出现两种解法：<b>用伪标签稠密化</b>（SenNet、BirdCLEF），或在很可能未标注的正样本周围<b>屏蔽损失</b>（Biohub 细胞追踪）。</li>
+</ul>
+
+<h3>15.4 Validation splits must mirror the biology<span class="zh">15.4 验证划分必须反映生物学结构</span></h3>
+<p class="en">Random splits leak through shared ancestry, shared building blocks, shared recordists and shared embryos. The competitions that built adversarial splits — BELKA's building-block tiers, FathomNet's curated out-of-distribution test set, CAFA's time-delayed evaluation, BirdCLEF's focal-to-soundscape shift, Biohub's unseen embryos — produced the largest public-to-private movements and the most honest results.</p>
+<p class="zh">随机划分会通过共同祖先、共享砌块、同一录音者、同一胚胎发生泄露。那些构造了对抗性划分的比赛——BELKA 的砌块分层、FathomNet 精心构造的分布外测试集、CAFA 的时间延迟评估、BirdCLEF 的焦点录音到声景的偏移、Biohub 的未见胚胎——产生了最大的公私榜变动，也给出了最诚实的结果。</p>
+<div class="box warn"><div class="lbl">Shake-up evidence · 洗牌证据</div>
+<p class="en">Biohub cell tracking: a public-#2 entry finished #36 private; another team moved up 1,021 places from public rank 1,435. RNA 3D Part 2: the 9th place explicitly ignored the public leaderboard and trusted local validation, and generalized better to targets with few strong templates. BirdCLEF 2026: the top 20 private scores lay within about 0.010 of each other.</p>
+<p class="zh">Biohub 细胞追踪：一个公榜第 2 名最终私榜第 36；另一支队伍从公榜第 1,435 名上升了 1,021 位。RNA 3D 第二部：第 9 名明确忽略公榜、信任本地验证，在强模板稀少的目标上泛化更好。BirdCLEF 2026：前 20 名的私榜分数相差仅约 0.010。</p></div>
+
+<h3>15.5 Ensemble paradigms, not seeds<span class="zh">15.5 集成的是范式，不是种子</span></h3>
+<p class="en">CZII's winner combined segmentation with detection and used histogram matching to merge differently-calibrated outputs. RNA 3D Part 2's winner allocated five different methods across five slots. BirdCLEF's third place in 2025 deliberately kept a CNN branch and an SED branch with different mel configurations.</p>
+<p class="zh">CZII 冠军把分割与检测结合，并用直方图匹配融合标定不同的输出。RNA 3D 第二部冠军把五种不同方法分配到五个名额。BirdCLEF 2025 第三名刻意保留 CNN 分支与 SED 分支，并使用不同的梅尔配置。</p>
+<p class="en">And the counter-example that makes the rule precise: the BYU follow-up found that a voting ensemble of four top solutions scored <b>worse</b> than the best two individually, because the weak models' errors were correlated with each other. Ensembling averages errors; it only helps when those errors point in different directions.</p>
+<p class="zh">还有一个反例让这条规律更精确：BYU 的后续研究发现，四个前排方案的投票集成<b>低于</b>其中两个强模型单独的成绩，原因是弱模型的误差彼此相关。集成做的是误差平均，只有当这些误差方向不同，它才有帮助。</p>
+
+<h3>15.6 Constraints are part of the architecture<span class="zh">15.6 资源约束是架构的一部分</span></h3>
+<p class="en">BirdCLEF's CPU limit made distillation the winning strategy in 2026. RNA 3D Part 2's GPU memory limits forced chunking and shaped slot allocation, because Boltz-2 and RNAPro simply could not run on long sequences. CZII's winner predicted at half resolution to afford a two-paradigm ensemble. In a code competition, the runtime budget is a design input, not an afterthought.</p>
+<p class="zh">BirdCLEF 的 CPU 限制使蒸馏成为 2026 年的制胜策略。RNA 3D 第二部的显存限制迫使切块处理，并直接影响了名额分配，因为 Boltz-2 和 RNAPro 在长序列上根本跑不动。CZII 冠军以半分辨率输出，才负担得起双范式集成。在代码竞赛中，运行时预算是设计输入，而不是事后补救的问题。</p>
+
+<h3>15.7 Competitions now feed back into science<span class="zh">15.7 竞赛正在反哺科学</span></h3>
+<ul>
+<li class="en">Ribonanza's top models were distilled into <b>RibonanzaNet</b>, which became a component of later RNA competitions and tools.</li>
+<li class="zh">Ribonanza 的前排模型被蒸馏为 <b>RibonanzaNet</b>，并成为后续 RNA 竞赛与工具的组件。</li>
+<li class="en">RNA 3D Part 1's strategies were integrated into <b>RNAPro</b>, which outperformed the individual Kaggle models on the same test set; the second place's embedding-based template search inspired its template-discovery module.</li>
+<li class="zh">RNA 3D 第一部的策略被整合进 <b>RNAPro</b>，在同一测试集上优于各个单独的 Kaggle 模型；亚军基于嵌入的模板搜索启发了其模板发现模块。</li>
+<li class="en">CZII's winning annotations were released on the CryoET Data Portal, and first-place picks were deposited in the EMDB as subtomogram averages.</li>
+<li class="zh">CZII 的获奖标注发布在 CryoET Data Portal，冠军方案的挑选结果以子断层平均形式存入 EMDB。</li>
+<li class="en">The single-cell perturbation competition became the <b>OP3 benchmark</b>; BYU's data became <b>MotorBench</b>; both now appear in further benchmark suites.</li>
+<li class="zh">单细胞扰动竞赛演化为 <b>OP3 基准</b>；BYU 的数据成为 <b>MotorBench</b>；两者如今都被纳入更多的基准套件。</li>
+<li class="en">Several competitions produced peer-reviewed or preprint papers written by the organizers and by competitors, including a third-place cell-tracking method published as an arXiv paper.</li>
+<li class="zh">多场比赛催生了由主办方与参赛者撰写的论文或预印本，其中包括一个以 arXiv 论文形式发表的细胞追踪第三名方法。</li>
+</ul>
+
+<!-- ============ CH16 ============ -->
+<h2 class="chap" id="ch16"><span class="num">Chapter 16 · 第 16 章</span>Thinking like a winner<span class="zh">像冠军一样思考</span></h2>
+<p class="en">A practical sequence, assembled from what the top teams in this book actually did. It is written as a checklist because that is how it gets used.</p>
+<p class="zh">下面是一套实用流程，取自本书中前排队伍的真实做法。写成清单，是因为清单才用得起来。</p>
+
+<h3>Week 0 — before any modeling<span class="zh">第 0 周 —— 动手建模之前</span></h3>
+<ol>
+<li class="en"><b>Reimplement the metric.</b> Then find the strongest no-model baseline: constant prediction, nearest neighbor, an off-the-shelf tool. Record its score.</li>
+<li class="zh"><b>自己实现一遍指标。</b>然后找出最强的“无模型”基线：常数预测、最近邻、现成工具，并记录其分数。</li>
+<li class="en"><b>Measure distance from test to train.</b> How close is each test item to its nearest training neighbor, in whatever similarity is natural (sequence identity, building blocks, site, embryo)? This single diagnostic tells you whether to invest in retrieval or in generalization.</li>
+<li class="zh"><b>测量测试集与训练集的距离。</b>按自然的相似度（序列一致性、砌块、站点、胚胎）衡量，每个测试样本离最近的训练样本有多近？这一个诊断就能告诉你该投资检索还是泛化。</li>
+<li class="en"><b>Design the validation split to mirror the hidden split</b>, then check that your local score moves with the leaderboard before you trust either.</li>
+<li class="zh"><b>把验证划分设计成隐藏划分的镜像</b>，并在信任任何一方之前，确认本地分数与榜单分数同向变动。</li>
+<li class="en"><b>Budget the runtime.</b> Decide now how many models you can afford at inference, and whether you need ONNX/OpenVINO, half-resolution output, or chunking.</li>
+<li class="zh"><b>规划运行时预算。</b>现在就决定推理阶段能负担多少模型，以及是否需要 ONNX/OpenVINO、半分辨率输出或切块处理。</li>
+<li class="en"><b>Read the host's own papers.</b> Several winners said their plan came from the organizers' prior publications and CASP-style assessments, not from Kaggle discussions.</li>
+<li class="zh"><b>读主办方自己的论文。</b>多位冠军表示，他们的方案来自主办方过往的发表与 CASP 式评估，而不是 Kaggle 讨论区。</li>
+</ol>
+
+<h3>Weeks 1–3 — the baseline that you will actually keep<span class="zh">第 1–3 周 —— 真正会保留下来的基线</span></h3>
+<ol>
+<li class="en"><b>Use the frozen foundation model first.</b> Embeddings plus a small head or gradient boosting is the fastest honest baseline in every domain here: PLMs for proteins, DINOv3/SigLIP for images, Perch for audio, RibonanzaNet for RNA.</li>
+<li class="zh"><b>先用冻结的基础模型。</b>嵌入加一个小型输出头或梯度提升树，是这里每个领域最快的诚实基线：蛋白用蛋白语言模型，图像用 DINOv3/SigLIP，音频用 Perch，RNA 用 RibonanzaNet。</li>
+<li class="en"><b>Audit the labels.</b> Open the data in a viewer. Listen to clips. Find the mislabeled, the duplicated, the impossibly noisy. Fix or drop them.</li>
+<li class="zh"><b>审查标注。</b>在可视化工具里打开数据，听一听音频片段，找出错标、重复和噪声过大的样本，修正或剔除。</li>
+<li class="en"><b>Write down the inductive bias you are missing.</b> BPP matrices for RNA, the GO graph for proteins, mass balance for biomass, taxonomy for species, time-of-day for bioacoustics. Each of these was worth more than a backbone change somewhere in this book.</li>
+<li class="zh"><b>写下你还没用上的归纳偏置。</b>RNA 的 BPP 矩阵、蛋白的 GO 图、生物量的质量平衡、物种的分类学、生物声学的昼夜节律。本书中，这些东西每一个都在某处比换骨干网络更有价值。</li>
+</ol>
+
+<h3>Weeks 4–8 — where the score comes from<span class="zh">第 4–8 周 —— 分数的真正来源</span></h3>
+<ol>
+<li class="en"><b>Augment hard.</b> CZII measured a baseline going from 0.44 to 0.70 on augmentation alone.</li>
+<li class="zh"><b>大力做数据增强。</b>CZII 的实测显示，仅靠增强就能把基线从 0.44 提到 0.70。</li>
+<li class="en"><b>Pseudo-label, with rules.</b> Set an acceptance threshold, zero out low probabilities but keep targets soft, sample the pseudo set at a controlled rate, and stop after two iterations. Quality of the teacher decides everything.</li>
+<li class="zh"><b>做伪标注，但要有规则。</b>设定接受阈值；把低概率置零但保持软目标；以受控比例采样伪样本；两轮迭代后停止。教师模型的质量决定一切。</li>
+<li class="en"><b>Build two different paradigms</b>, not two seeds of one. Check that their errors are uncorrelated before ensembling.</li>
+<li class="zh"><b>构建两种不同范式</b>，而不是同一模型的两个随机种子。集成前先检查它们的误差是否不相关。</li>
+<li class="en"><b>Align the decision rule with the metric.</b> This is usually the cheapest remaining point on the board.</li>
+<li class="zh"><b>让决策规则与指标对齐。</b>这通常是剩下最便宜的得分点。</li>
+</ol>
+
+<h3>Final week<span class="zh">最后一周</span></h3>
+<ol>
+<li class="en"><b>Pick submissions by local validation</b>, and make your two selections fail independently: different pipelines, not the same pipeline at two thresholds.</li>
+<li class="zh"><b>按本地验证选择提交</b>，并让两个最终选择独立失效：用不同的流水线，而不是同一流水线的两个阈值。</li>
+<li class="en"><b>Assume the top of the leaderboard is noisy.</b> If the spread between ranks is smaller than your seed-to-seed variance, optimize for robustness instead of for the last decimal.</li>
+<li class="zh"><b>假定榜单顶部存在噪声。</b>如果名次间的差距小于你换种子带来的方差，就该优化稳健性，而不是最后一位小数。</li>
+<li class="en"><b>Write the solution up.</b> Several methods in this book became tools, benchmarks and papers because someone documented them clearly.</li>
+<li class="zh"><b>把方案写出来。</b>本书中多个方法之所以能变成工具、基准和论文，正是因为有人把它们清楚地记录了下来。</li>
+</ol>
+<div class="box idea"><div class="lbl">A closing thought · 结语</div>
+<p class="en">Reading top solutions can feel like discovering that everyone else saw something obvious that you missed. Look again at where the winning ideas in this book actually came from: a 2023 competition's attention trick reused in 2026; the organizers' own CASP assessment read before writing code; a viewer opened to fix labels by hand; a scoring function implemented early enough to change the decision rule. None of these require an idea nobody has had. They require doing the unglamorous thing before the interesting one.</p>
+<p class="zh">读前排解法时，常会觉得别人看到了某个你错过的显而易见的东西。不妨再看看本书中那些致胜思路的真正来源：2023 年一场比赛的注意力技巧，在 2026 年被重新使用；在写代码之前先读完主办方自己的 CASP 评估；打开可视化工具手工修正标注；足够早地实现评分函数，从而改变决策规则。这些都不需要无人想到过的点子，它们需要的是：在做有趣的事之前，先把不起眼的事做掉。</p></div>
+
+<hr class="soft">
+
+<h2 class="chap" id="gloss"><span class="num">Appendix A · 附录 A</span>Glossary<span class="zh">术语表</span></h2>
+<table class="data">
+<thead><tr><th>Term · 术语</th><th>Meaning · 含义</th></tr></thead>
+<tbody>
+<tr><td>BPP matrix · 碱基配对概率矩阵</td><td>L×L matrix of probabilities that bases i and j pair, from EternaFold, ViennaRNA or CONTRAfold · 由 EternaFold、ViennaRNA 或 CONTRAfold 给出的 L×L 配对概率矩阵</td></tr>
+<tr><td>TM-score</td><td>Length-normalized structural similarity, 0–1; above ~0.45 usually means a correct global fold · 按长度归一化的结构相似度（0–1），约 0.45 以上通常表示整体折叠正确</td></tr>
+<tr><td>TBM · 模板建模</td><td>Template-based modeling: copy coordinates from a known similar structure through an alignment · 通过比对，从已知的相似结构复制坐标</td></tr>
+<tr><td>MSA · 多序列比对</td><td>Multiple sequence alignment of evolutionarily related sequences; depth is a proxy for how much evolutionary signal is available · 进化相关序列的多重比对；深度可作为可用进化信号多寡的代理指标</td></tr>
+<tr><td>Pseudoknot · 假结</td><td>RNA base pairs that cross each other; not representable by many classical secondary-structure algorithms · 相互交叉的 RNA 碱基配对，许多经典二级结构算法无法表示</td></tr>
+<tr><td>GO · 基因本体</td><td>Gene Ontology: a DAG of function terms in three aspects (MF, BP, CC) · 功能术语组成的有向无环图，分三个方面（分子功能、生物过程、细胞组分）</td></tr>
+<tr><td>PLM · 蛋白语言模型</td><td>Protein language model such as ESM-2, ProtT5, Ankh · 如 ESM-2、ProtT5、Ankh</td></tr>
+<tr><td>DEL · DNA 编码化合物库</td><td>DNA-encoded library: combinatorial molecules with DNA barcodes, screened in a pool · 带 DNA 条形码的组合化学分子，在混合池中筛选</td></tr>
+<tr><td>Perturb-seq / CRISPRi</td><td>Single-cell readout of gene knockdown; CRISPR interference represses transcription without cutting DNA · 基因敲低的单细胞读出；CRISPR 干扰在不切割 DNA 的情况下抑制转录</td></tr>
+<tr><td>Tomogram · 断层图</td><td>A 3D volume reconstructed from tilted 2D projections in electron microscopy · 由电镜的倾转二维投影重建出的三维体数据</td></tr>
+<tr><td>Missing wedge · 缺失楔形</td><td>Information lost because the sample cannot be tilted a full 180°, smearing objects along one axis · 因样品无法倾转满 180° 而丢失的信息，使物体沿某一轴被拉伸</td></tr>
+<tr><td>Particle picking · 颗粒挑选</td><td>Locating every copy of a molecular complex in a tomogram · 在断层图中定位某种分子复合物的每一个拷贝</td></tr>
+<tr><td>Subtomogram averaging · 子断层平均</td><td>Averaging many picked copies to recover a high-resolution structure · 平均大量挑选出的拷贝以恢复高分辨率结构</td></tr>
+<tr><td>Focal vs soundscape · 焦点录音与声景录音</td><td>One targeted animal versus continuous multi-species field audio; the source of BirdCLEF's domain shift · 针对单只动物的录音 vs 连续的多物种野外录音；BirdCLEF 域偏移的根源</td></tr>
+<tr><td>SED</td><td>Sound event detection: framewise outputs rather than one label per clip · 声音事件检测：输出逐帧结果而非整段一个标签</td></tr>
+<tr><td>Noisy student · 噪声学生</td><td>Iterative self-training where a student retrains on teacher pseudo-labels with added noise · 迭代自训练：学生在加噪条件下用教师伪标签重训</td></tr>
+<tr><td>Positive-unlabeled (PU) · 正例-未标注</td><td>Setting where unlabeled instances may still be positive, so naive negatives are wrong · 未标注样本仍可能为正，因此天真的负样本设定是错的</td></tr>
+<tr><td>Kabsch alignment · Kabsch 叠合</td><td>Optimal rigid superposition of two point sets; used to stitch chunked structure predictions · 两组点的最优刚体叠合；用于拼接分块的结构预测</td></tr>
+<tr><td>Histogram matching · 直方图匹配</td><td>Rank-based remapping of one model's outputs onto another's distribution so they can be ensembled · 基于排序把一个模型的输出重映射到另一个的分布，以便集成</td></tr>
+</tbody></table>
+
+<h2 class="chap" id="sources"><span class="num">Appendix B · 附录 B</span>Sources<span class="zh">参考资料</span></h2>
+<p class="en">Primary sources used in compiling this book. Competition pages are at <code>kaggle.com/competitions/&lt;slug&gt;</code>; solution write-ups are under <code>/writeups/</code> or <code>/discussion/</code> on the same pages.</p>
+<p class="zh">编写本书所用的主要资料。竞赛页面位于 <code>kaggle.com/competitions/&lt;slug&gt;</code>，解法说明在同一页面的 <code>/writeups/</code> 或 <code>/discussion/</code> 下。</p>
+<h4>Organizer papers and reports · 主办方论文与报告</h4>
+<ul class="src">
+<li>Miao Z., Moult J., Munley C., Reade W., Viel T., Westhof E., Zhang S., Das R. et al. "Template-based RNA structure prediction advanced through a blind code competition." bioRxiv, 2025-12-30. DOI 10.64898/2025.12.30.696949 (PMC12776560).</li>
+<li>Peck A., Hutchings J., Schwartz J., Paraan M. et al. "Lessons learned from a Kaggle challenge for particle picking in cryo-electron tomography." bioRxiv 2025.11.03.686153; summarized in Nature Methods.</li>
+<li>He S., Huang R., Townley J., Kretsch R. C. et al. "Ribonanza: deep learning of RNA structure through dual crowdsourcing." bioRxiv 2024.02.24.581671.</li>
+<li>Piovesan D., Reade W. et al. "Advances in Protein Function Prediction from the Fifth CAFA Challenge." bioRxiv, 2026.</li>
+<li>Szałata A., Benz A., Cannoodt R. et al. "A benchmark for prediction of transcriptomic responses to chemical perturbations across cell types." NeurIPS 2024 Datasets and Benchmarks Track (the OP3 benchmark).</li>
+<li>Cañas J. S., Kahl S., Denton T. et al. "Overview of BirdCLEF+ 2025." CEUR-WS Vol-4038; and the BirdCLEF+ 2026 overview, CEUR-WS Vol-4283 paper 317.</li>
+<li>Liao Q., Wang D., Haling R. et al. "Estimating Pasture Biomass from Top-View Images: A Dataset for Precision Agriculture." arXiv 2510.22916.</li>
+<li>CSIRO news release, "New AI tools find smarter ways to measure pasture," 27 April 2026.</li>
+<li>Leash Biosciences, "BELKA results suggest computers can memorize, but not create, drugs" and "Introducing BELKA," leashbio.substack.com.</li>
+<li>Uchida Y. "Learning to Track Cells from Sparse Annotations in 3D Time-Lapse Microscopy." arXiv 2611.06624 (3rd place, Biohub).</li>
+<li>Chervov A., Vakhrushev A., Fironov S., Martignetti L. "ProtBoost: protein function prediction with Py-Boost and Graph Neural Networks — CAFA5 top2 solution." arXiv 2412.04529.</li>
+<li>Uchida Y., Fukui T. "2.5D U-Net with Depth Reduction for 3D CryoET Object Identification." arXiv 2502.13484 (4th place, CZII).</li>
+<li>Lonsdale E. J. "Automated Detection of Bacterial Flagellar Motors." BYU Undergraduate Honors Thesis 530, 2026 (post-competition evaluation of BYU top solutions).</li>
+<li>"POPSICLE: Benchmark Datasets for Segmentation and Localization in CryoET." arXiv 2606.10255 (includes MotorBench and CZII benchmark tables).</li>
+<li>Arc Institute, "Virtual Cell Challenge 2025 Wrap-Up: Winners and Reflections" and "The 2026 Virtual Cell Challenge."</li>
+</ul>
+<h4>Solution write-ups · 解法说明</h4>
+<ul class="src">
+<li>Stanford RNA 3D Folding: 1st "Hybrid TBM + DRfold2"; 2nd "Deep Learning Representation Based TBM"; 7th "Ensemble of Two Protenix Models"; 10th and 25th place write-ups.</li>
+<li>Stanford RNA 3D Folding Part 2: 1st "Five-Model Ensemble with Length-Adaptive Allocation" (team_cp); 2nd place (AyPy, public 1st); 3rd place. Japanese summaries of places 1–10 by sasaki_kanji and yuki16 on zenn.dev.</li>
+<li>Stanford Ribonanza: 1st (team vigg, discussion 460121); 2nd (hoyso48); 3rd (ар ен ка, discussion 460403); 4th (discussion 460203).</li>
+<li>CZII CryoET: 1st place segmentation and object-detection write-ups; BloodAxe/Kaggle-2024-CryoET repository; the TopCUP model card on CZI Virtual Cell Models; 13th place repository.</li>
+<li>BYU Flagellar Motors: 1st "3D U-Net + Quantile Thresholding" (Bartley); 2nd "3D nnU-Net + blob regression" (MIC_DKFZ); 4th "Simple ResNet18 classification."</li>
+<li>BirdCLEF: 2024 1st place (summarized by yuto_mo on zenn.dev) and the 3rd place repositories of Theo Viel and J.-F. Puget; BirdCLEF+ 2025 2nd place working note (Sydorskyi &amp; Gonçalves, CEUR-WS Vol-4038 paper 256) and the top-3 review deck by Eric Benhamou; BirdCLEF+ 2026 working notes, CEUR-WS Vol-4283.</li>
+<li>Open Problems Single-Cell Perturbations: 1st place repository (Jean-KOUAGOU); the ScAPE package (scapeML).</li>
+<li>CAFA 6: 11th place write-up and repository (T0chka); 54th place "Split Down the Middle." CAFA 5: 1st place (discussion 466917), 4th place PROTGOAT.</li>
+<li>BELKA: 1st place slides, NeurIPS 2024 competition track (Victor Shlepov).</li>
+<li>FathomNet 2025: 5th place model card and repository; "Taxonomy-aware deep learning for hierarchical marine species classification."</li>
+<li>Biohub Cell Tracking: 1st place "Tracking-by-detection with a per-cell visual tracker"; royerlab/kaggle-cell-tracking-competition baseline; several public post-mortems on GitHub.</li>
+<li>SenNet + HOA: Japanese summary of top solutions by yume_neko on zenn.dev.</li>
+</ul>
+<p class="en"><em>Caveats:</em> rankings, scores and dates are as reported in these sources at the time of compilation. Where a figure is contested between sources, this book notes the discrepancy. The top three CAFA 6 write-ups were not located; Chapter 6 reports verified lower-ranked solutions instead.</p>
+<p class="zh"><em>说明：</em>名次、分数与日期均以上述资料在整理时所载为准。若不同资料存在出入，书中已予以标注。CAFA 6 前三名的解法未能找到，第 6 章改为介绍可核实的其他名次方案。</p>
+
+<footer>Biology on Kaggle, 2023–2026 · Kaggle 生物建模竞赛之书 · compiled November 2026</footer>
+</div>
+</main>
+</div>
+<script>
+document.querySelectorAll('.toolbar button').forEach(function(b){
+  b.addEventListener('click',function(){
+    document.querySelectorAll('.toolbar button').forEach(function(x){x.classList.remove('on')});
+    b.classList.add('on');
+    document.body.className='lang-'+b.dataset.l;
+  });
+});
+</script>
+</body>
+</html>

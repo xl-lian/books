@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quantum Computing &amp; Quantum Circuits · 量子计算与量子线路</title>
+<style>
+:root{
+  --bg:#fbfaf7; --paper:#ffffff; --ink:#1d2330; --muted:#5d6676; --line:#e4e1d9;
+  --accent:#3b4fd8; --accent2:#0f8f7e; --warn:#b5541c; --gate:#eef1ff; --gateStroke:#3b4fd8;
+  --code:#f3f2ee; --zh:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Source Han Sans SC",sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root{--bg:#14161c; --paper:#1b1e26; --ink:#e7e9ee; --muted:#a0a7b4; --line:#2e323d;
+  --accent:#8c9bff; --accent2:#4fd1bd; --warn:#f0a070; --gate:#242a45; --gateStroke:#8c9bff; --code:#22252e;}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 Georgia,"Iowan Old Style","Times New Roman",var(--zh),serif}
+.zh{font-family:var(--zh);font-size:.96em;line-height:1.85}
+header.cover{padding:72px 24px 56px;text-align:center;border-bottom:1px solid var(--line);background:
+  radial-gradient(circle at 30% 20%,rgba(59,79,216,.10),transparent 45%),radial-gradient(circle at 75% 80%,rgba(15,143,126,.10),transparent 45%)}
+.cover h1{font-size:clamp(30px,5vw,50px);margin:0 0 6px;letter-spacing:-.5px;line-height:1.2}
+.cover .sub{font-family:var(--zh);font-size:clamp(22px,3.4vw,34px);color:var(--accent);margin:0 0 18px}
+.cover p{color:var(--muted);margin:4px 0}
+.toolbar{position:sticky;top:0;z-index:20;display:flex;gap:8px;justify-content:center;align-items:center;padding:10px;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);font-family:system-ui,sans-serif;font-size:14px}
+.toolbar button{border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:6px 14px;border-radius:999px;cursor:pointer;font:inherit}
+.toolbar button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.layout{display:grid;grid-template-columns:250px minmax(0,1fr);max-width:1320px;margin:0 auto;gap:32px;padding:0 20px}
+nav.toc{position:sticky;top:60px;align-self:start;max-height:calc(100vh - 70px);overflow:auto;padding:24px 0;font-family:system-ui,sans-serif;font-size:14px}
+nav.toc a{display:block;color:var(--muted);text-decoration:none;padding:5px 8px;border-radius:6px;line-height:1.35}
+nav.toc a:hover{background:var(--paper);color:var(--accent)}
+nav.toc b{display:block;margin:6px 8px 10px;color:var(--ink)}
+main{padding:24px 0 80px;min-width:0}
+section.chapter{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:36px clamp(18px,4vw,48px);margin:0 0 32px}
+.chapnum{font-family:system-ui,sans-serif;font-size:13px;letter-spacing:2px;text-transform:uppercase;color:var(--accent2);margin-bottom:4px}
+h2{font-size:30px;margin:0 0 18px;line-height:1.3}
+h3{font-size:21px;margin:30px 0 10px;color:var(--accent)}
+h2 .zh,h3 .zh{font-size:.9em;font-weight:600}
+body.both h2 .zh::before,body.both h3 .zh::before{content:" · ";color:var(--muted)}
+.bi{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin:0 0 6px}
+.bi>div>p:first-child{margin-top:0}
+body.en .zh,body.zh .en{display:none!important}
+body.en .bi,body.zh .bi{grid-template-columns:1fr}
+@media (max-width:980px){.layout{grid-template-columns:1fr}nav.toc{display:none}.bi{grid-template-columns:1fr;gap:4px}}
+.figure{margin:22px 0;padding:18px;border:1px solid var(--line);border-radius:12px;background:var(--bg);overflow-x:auto;text-align:center}
+.figure .cap{font-family:system-ui,var(--zh),sans-serif;font-size:13.5px;color:var(--muted);margin-top:8px}
+.formula{font-family:"Cambria Math","STIX Two Math",Cambria,Georgia,serif;font-size:1.15em;text-align:center;margin:16px 0;padding:10px;overflow-x:auto}
+.box{border-left:4px solid var(--accent2);background:color-mix(in srgb,var(--accent2) 8%,transparent);padding:12px 18px;border-radius:0 10px 10px 0;margin:18px 0}
+.box.warn{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 9%,transparent)}
+.box .t{font-family:system-ui,sans-serif;font-weight:700;font-size:13px;letter-spacing:1px;text-transform:uppercase;color:var(--accent2)}
+.box.warn .t{color:var(--warn)}
+table.m{display:inline-table;border-collapse:collapse;vertical-align:middle;margin:0 4px;position:relative}
+table.m td{padding:1px 9px;text-align:center;font-family:"Cambria Math",Cambria,Georgia,serif}
+table.m{border-left:2px solid currentColor;border-right:2px solid currentColor;border-radius:6px}
+table.data{width:100%;border-collapse:collapse;font-size:15px;margin:16px 0}
+table.data th,table.data td{border-bottom:1px solid var(--line);padding:9px 8px;text-align:left;vertical-align:middle}
+table.data th{font-family:system-ui,sans-serif;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+pre{background:var(--code);border:1px solid var(--line);border-radius:10px;padding:16px;overflow-x:auto;font:14px/1.55 "JetBrains Mono",Menlo,Consolas,monospace}
+code{font-family:"JetBrains Mono",Menlo,Consolas,monospace;font-size:.9em;background:var(--code);padding:1px 5px;border-radius:4px}
+pre code{background:none;padding:0}
+.ket{font-family:"Cambria Math",Cambria,Georgia,serif;white-space:nowrap}
+svg text{font-family:"Cambria Math",Cambria,Georgia,serif}
+.circ .wire{stroke:var(--ink);stroke-width:1.4}
+.circ .g{fill:var(--gate);stroke:var(--gateStroke);stroke-width:1.6}
+.circ .gt{fill:var(--ink);font-size:17px;text-anchor:middle;dominant-baseline:central}
+.circ .lbl{fill:var(--ink);font-size:16px;text-anchor:end;dominant-baseline:central}
+.circ .ctl{fill:var(--ink)}
+.circ .tgt{fill:var(--paper);stroke:var(--ink);stroke-width:1.6}
+.circ .vl{stroke:var(--ink);stroke-width:1.6}
+.circ .cl{stroke:var(--muted);stroke-width:1.2;stroke-dasharray:4 3}
+.circ .mk{stroke:var(--accent2);stroke-width:1.2;stroke-dasharray:3 4}
+.circ .mkt{fill:var(--accent2);font-size:14px;text-anchor:middle}
+/* playground */
+.pg{border:1px solid var(--line);border-radius:12px;padding:18px;background:var(--bg);font-family:system-ui,var(--zh),sans-serif}
+.pg .btns{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.pg button{border:1px solid var(--gateStroke);background:var(--gate);color:var(--ink);border-radius:8px;padding:6px 11px;cursor:pointer;font:600 14px system-ui,sans-serif}
+.pg button.rst{border-color:var(--warn);background:transparent;color:var(--warn)}
+.pg .grp{display:flex;gap:6px;align-items:center;margin-right:10px}
+.pg .grp span{font-size:12px;color:var(--muted)}
+.amps{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+.amp{border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--paper);text-align:center}
+.amp .k{font:18px "Cambria Math",Cambria,serif}
+.amp .a{font:13px Menlo,Consolas,monospace;color:var(--muted);margin:4px 0}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);transition:width .25s}
+.amp .p{font-size:13px;margin-top:4px}
+.pgcirc{overflow-x:auto;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:6px}
+.tag{display:inline-block;font:600 12px system-ui,sans-serif;padding:2px 8px;border-radius:999px;background:var(--gate);color:var(--accent);margin-left:6px}
+footer{text-align:center;color:var(--muted);font-size:14px;padding:30px}
+a{color:var(--accent)}
+@media print{.toolbar,nav.toc,.pg{display:none}.layout{display:block}section.chapter{break-inside:auto;border:none}}
+</style>
+</head>
+<body class="both">
+
+<header class="cover">
+  <h1>Quantum Computing &amp; Quantum Circuits</h1>
+  <div class="sub">量子计算与量子线路</div>
+  <p><span class="en">A gentle, bilingual introduction — from a single qubit to real algorithms</span></p>
+  <p><span class="zh">一本中英双语的入门小书 —— 从一个量子比特到真正的量子算法</span></p>
+</header>
+
+<div class="toolbar">
+  <span style="color:var(--muted)">Language / 语言:</span>
+  <button data-mode="both" class="on">EN + 中文</button>
+  <button data-mode="en">English</button>
+  <button data-mode="zh">中文</button>
+</div>
+
+<div class="layout">
+<nav class="toc">
+  <b><span class="en">Contents</span><span class="zh"> 目录</span></b>
+  <a href="#preface">0 · Preface 序言</a>
+  <a href="#ch1">1 · Why Quantum? 为什么需要量子计算</a>
+  <a href="#ch2">2 · The Qubit 量子比特</a>
+  <a href="#ch3">3 · Measurement 测量</a>
+  <a href="#ch4">4 · Single-Qubit Gates 单比特门</a>
+  <a href="#ch5">5 · Many Qubits &amp; Entanglement 多比特与纠缠</a>
+  <a href="#ch6">6 · Quantum Circuits 量子线路</a>
+  <a href="#ch7">7 · Circuit Playground 线路实验室</a>
+  <a href="#ch8">8 · Algorithms 量子算法</a>
+  <a href="#ch9">9 · Real Hardware &amp; Noise 真实硬件与噪声</a>
+  <a href="#ch10">10 · Write Your First Circuit 动手编程</a>
+  <a href="#glossary">Glossary 术语表</a>
+  <a href="#reading">Further Reading 延伸阅读</a>
+</nav>
+
+<main>
+
+<!-- PREFACE -->
+<section class="chapter" id="preface">
+  <div class="chapnum">Preface · 序言</div>
+  <h2><span class="en">How to Read This Book</span><span class="zh">如何阅读本书</span></h2>
+  <div class="bi">
+    <div class="en">
+      <p>This book is for curious readers who know a little algebra and some programming, but no quantum physics. We will build up the ideas one step at a time: what a qubit is, how we change it with gates, how gates are wired into <em>circuits</em>, and how circuits become algorithms.</p>
+      <p>Each section is written in English and Chinese side by side. Use the buttons at the top to show one language or both. Chapter 7 contains an interactive simulator — click gates and watch the quantum state change.</p>
+    </div>
+    <div class="zh">
+      <p>本书写给有好奇心、懂一点代数和编程、但没有学过量子物理的读者。我们会一步一步地搭建概念：什么是量子比特，如何用量子门改变它，如何把量子门连接成<strong>量子线路</strong>，以及线路如何成为算法。</p>
+      <p>每一节都以中英文并排呈现。可以用顶部的按钮只显示一种语言，或同时显示两种。第 7 章有一个交互式模拟器——点击量子门，观察量子态的变化。</p>
+    </div>
+  </div>
+</section>
+
+<!-- CH1 -->
+<section class="chapter" id="ch1">
+  <div class="chapnum">Chapter 1 · 第一章</div>
+  <h2><span class="en">Why Quantum Computing?</span><span class="zh">为什么需要量子计算？</span></h2>
+  <div class="bi">
+    <div class="en">
+      <p>Every classical computer — your phone, a laptop, a supercomputer — stores information in <strong>bits</strong>. A bit is always either 0 or 1. Billions of tiny switches flip between these two values, and everything else is built on top.</p>
+      <p>In 1982 the physicist Richard Feynman pointed out a problem: nature itself is quantum mechanical, and simulating quantum systems on classical computers becomes exponentially hard as the system grows. Describing just 300 interacting quantum particles exactly needs more numbers than there are atoms in the observable universe. His suggestion: <em>build computers out of quantum parts</em>.</p>
+      <p>A quantum computer uses <strong>qubits</strong>, which obey the rules of quantum mechanics: <em>superposition</em>, <em>entanglement</em> and <em>interference</em>. Used cleverly, these rules let some problems be solved dramatically faster than any known classical method.</p>
+    </div>
+    <div class="zh">
+      <p>所有经典计算机——手机、笔记本电脑、超级计算机——都用<strong>比特</strong>存储信息。一个比特永远是 0 或 1。数十亿个微小的开关在这两个值之间切换，其他一切都建立在这之上。</p>
+      <p>1982 年，物理学家理查德·费曼指出了一个问题：自然界本身遵循量子力学，而在经典计算机上模拟量子系统，难度会随着系统规模呈指数增长。仅仅精确描述 300 个相互作用的量子粒子，所需的数字就比可观测宇宙中的原子还多。他的建议是：<strong>用量子的部件来制造计算机</strong>。</p>
+      <p>量子计算机使用<strong>量子比特</strong>，它们遵循量子力学的规则：<strong>叠加</strong>、<strong>纠缠</strong>和<strong>干涉</strong>。巧妙地利用这些规则，某些问题可以比任何已知的经典方法快得多地被解决。</p>
+    </div>
+  </div>
+  <h3><span class="en">What is it good for?</span><span class="zh">它擅长什么？</span></h3>
+  <table class="data">
+    <tr><th><span class="en">Area</span><span class="zh"> 领域</span></th><th><span class="en">Example</span><span class="zh"> 例子</span></th><th><span class="en">Speed-up</span><span class="zh"> 加速</span></th></tr>
+    <tr><td><span class="en">Simulating chemistry &amp; materials</span><br><span class="zh">化学与材料模拟</span></td><td><span class="en">Catalysts, batteries, drug molecules</span><br><span class="zh">催化剂、电池、药物分子</span></td><td><span class="en">Often exponential</span><br><span class="zh">常为指数级</span></td></tr>
+    <tr><td><span class="en">Factoring (Shor)</span><br><span class="zh">大数分解（Shor 算法）</span></td><td><span class="en">Breaking RSA encryption</span><br><span class="zh">破解 RSA 加密</span></td><td><span class="en">Exponential vs best known classical</span><br><span class="zh">相对已知最佳经典算法为指数级</span></td></tr>
+    <tr><td><span class="en">Unstructured search (Grover)</span><br><span class="zh">无结构搜索（Grover 算法）</span></td><td><span class="en">Finding a marked item</span><br><span class="zh">寻找被标记的元素</span></td><td><span class="en">Quadratic: √N instead of N</span><br><span class="zh">平方级：√N 次而非 N 次</span></td></tr>
+  </table>
+  <div class="box warn">
+    <div class="t"><span class="en">Common misconception</span><span class="zh"> 常见误解</span></div>
+    <div class="bi">
+      <div class="en"><p>A quantum computer does <em>not</em> "try every answer at once and pick the right one." Measurement gives only one random result. The art of quantum algorithms is arranging interference so that wrong answers cancel out and right answers are amplified. For most everyday tasks — email, games, spreadsheets — quantum computers offer no advantage.</p></div>
+      <div class="zh"><p>量子计算机<strong>并不是</strong>“同时尝试所有答案，然后挑出正确的那个”。测量只会给出一个随机结果。量子算法的精妙之处在于安排干涉，让错误答案相互抵消、正确答案被放大。对于大多数日常任务——邮件、游戏、表格——量子计算机并没有优势。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- CH2 -->
+<section class="chapter" id="ch2">
+  <div class="chapnum">Chapter 2 · 第二章</div>
+  <h2><span class="en">The Qubit</span><span class="zh">量子比特</span></h2>
+  <div class="bi">
+    <div class="en">
+      <p>A qubit has two basic states, written <span class="ket">|0⟩</span> and <span class="ket">|1⟩</span> (read "ket zero" and "ket one"). This angle-bracket notation is called <strong>Dirac notation</strong>. Unlike a bit, a qubit can be in a <strong>superposition</strong> of both:</p>
+    </div>
+    <div class="zh">
+      <p>一个量子比特有两个基本状态，记作 <span class="ket">|0⟩</span> 和 <span class="ket">|1⟩</span>（读作 “ket 0” 和 “ket 1”）。这种尖括号写法叫做<strong>狄拉克符号</strong>。与比特不同，量子比特可以处于两者的<strong>叠加态</strong>：</p>
+    </div>
+  </div>
+  <div class="formula">|ψ⟩ = α|0⟩ + β|1⟩, &nbsp;&nbsp; |α|² + |β|² = 1</div>
+  <div class="bi">
+    <div class="en">
+      <p>The numbers α and β are <strong>amplitudes</strong>. They are complex numbers, and they can be negative or imaginary — this is what makes interference possible. As a column vector:</p>
+    </div>
+    <div class="zh">
+      <p>数字 α 和 β 称为<strong>振幅</strong>。它们是复数，可以为负，也可以是虚数——正是这一点使干涉成为可能。写成列向量就是：</p>
+    </div>
+  </div>
+  <div class="formula">
+    |0⟩ = <table class="m"><tr><td>1</td></tr><tr><td>0</td></tr></table>,&nbsp;
+    |1⟩ = <table class="m"><tr><td>0</td></tr><tr><td>1</td></tr></table>,&nbsp;
+    |ψ⟩ = <table class="m"><tr><td>α</td></tr><tr><td>β</td></tr></table>
+  </div>
+  <div class="bi">
+    <div class="en">
+      <p>Two superpositions appear so often that they have their own names:</p>
+      <p style="text-align:center"><span class="ket">|+⟩ = (|0⟩ + |1⟩)/√2</span> &nbsp; and &nbsp; <span class="ket">|−⟩ = (|0⟩ − |1⟩)/√2</span></p>
+      <p>Both give 0 or 1 with 50% probability each when measured, yet they are <em>different</em> states — they differ by the sign of an amplitude. That hidden sign matters as soon as we apply more gates.</p>
+    </div>
+    <div class="zh">
+      <p>有两个叠加态出现得非常频繁，因此有专门的名字：</p>
+      <p style="text-align:center"><span class="ket">|+⟩ = (|0⟩ + |1⟩)/√2</span> &nbsp; 与 &nbsp; <span class="ket">|−⟩ = (|0⟩ − |1⟩)/√2</span></p>
+      <p>测量时，两者都以各 50% 的概率得到 0 或 1，但它们是<strong>不同</strong>的状态——区别在于一个振幅的正负号。一旦再施加量子门，这个“隐藏”的符号就会起作用。</p>
+    </div>
+  </div>
+
+  <h3><span class="en">The Bloch sphere</span><span class="zh">布洛赫球</span></h3>
+  <div class="bi">
+    <div class="en">
+      <p>Any single-qubit state can be written (ignoring an unobservable global phase) as</p>
+      <p style="text-align:center" class="ket">|ψ⟩ = cos(θ/2)|0⟩ + e<sup>iφ</sup> sin(θ/2)|1⟩</p>
+      <p>so it is a point on a sphere: θ is the latitude angle from the north pole, φ the longitude. <span class="ket">|0⟩</span> sits at the north pole, <span class="ket">|1⟩</span> at the south pole, and the equator holds equal superpositions like <span class="ket">|+⟩</span> and <span class="ket">|−⟩</span>. Single-qubit gates are rotations of this sphere.</p>
+    </div>
+    <div class="zh">
+      <p>任何单量子比特态（忽略不可观测的全局相位）都可以写成</p>
+      <p style="text-align:center" class="ket">|ψ⟩ = cos(θ/2)|0⟩ + e<sup>iφ</sup> sin(θ/2)|1⟩</p>
+      <p>因此它对应球面上的一个点：θ 是离北极的角度，φ 是经度。<span class="ket">|0⟩</span> 位于北极，<span class="ket">|1⟩</span> 位于南极，赤道上则是像 <span class="ket">|+⟩</span>、<span class="ket">|−⟩</span> 这样的等权叠加态。单比特量子门就是对这个球的旋转。</p>
+    </div>
+  </div>
+  <div class="figure">
+    <svg viewBox="0 0 360 330" width="340" class="circ" aria-label="Bloch sphere">
+      <circle cx="180" cy="165" r="120" fill="none" stroke="currentColor" stroke-width="1.4"/>
+      <ellipse cx="180" cy="165" rx="120" ry="34" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="4 4" opacity=".6"/>
+      <line x1="180" y1="35" x2="180" y2="295" stroke="currentColor" opacity=".5"/>
+      <line x1="50" y1="165" x2="310" y2="165" stroke="currentColor" opacity=".5"/>
+      <line x1="125" y1="205" x2="235" y2="125" stroke="currentColor" opacity=".35"/>
+      <text x="180" y="26" class="gt" style="font-size:16px">|0⟩</text>
+      <text x="180" y="312" class="gt" style="font-size:16px">|1⟩</text>
+      <text x="112" y="220" class="gt" style="font-size:15px">|+⟩</text>
+      <text x="326" y="165" class="gt" style="font-size:15px">y</text>
+      <text x="252" y="118" class="gt" style="font-size:15px">|−⟩</text>
+      <defs><marker id="arr" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3b4fd8"/></marker></defs>
+      <line x1="180" y1="165" x2="252" y2="82" stroke="#3b4fd8" stroke-width="3" marker-end="url(#arr)"/>
+      <circle cx="255" cy="78" r="4" fill="#3b4fd8"/>
+      <text x="270" y="70" class="gt" style="font-size:16px;fill:#3b4fd8">|ψ⟩</text>
+      <path d="M180,120 A45,45 0 0 1 209,131" fill="none" stroke="#0f8f7e" stroke-width="1.6"/>
+      <text x="200" y="110" class="gt" style="font-size:14px;fill:#0f8f7e">θ</text>
+      <line x1="180" y1="165" x2="252" y2="185" stroke="#0f8f7e" stroke-dasharray="3 3"/>
+      <line x1="252" y1="82" x2="252" y2="185" stroke="#0f8f7e" stroke-dasharray="3 3"/>
+      <path d="M155,183 A30,10 0 0 0 214,175" fill="none" stroke="#0f8f7e" stroke-width="1.6"/>
+      <text x="190" y="200" class="gt" style="font-size:14px;fill:#0f8f7e">φ</text>
+    </svg>
+    <div class="cap"><span class="en">Figure 2.1 — The Bloch sphere. A qubit state is a point on its surface.</span><span class="zh"> 图 2.1 —— 布洛赫球。量子比特的状态是球面上的一个点。</span></div>
+  </div>
+  <div class="box">
+    <div class="t"><span class="en">Key idea</span><span class="zh"> 核心概念</span></div>
+    <div class="bi">
+      <div class="en"><p>n qubits are described by 2<sup>n</sup> amplitudes. 50 qubits need about 10<sup>15</sup> complex numbers — beyond what a laptop can store. This exponential state space is the raw resource of quantum computing.</p></div>
+      <div class="zh"><p>n 个量子比特需要 2<sup>n</sup> 个振幅来描述。50 个量子比特就需要约 10<sup>15</sup> 个复数——远超一台笔记本电脑的存储能力。这个指数级增长的状态空间，就是量子计算的原始资源。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- CH3 -->
+<section class="chapter" id="ch3">
+  <div class="chapnum">Chapter 3 · 第三章</div>
+  <h2><span class="en">Measurement</span><span class="zh">测量</span></h2>
+  <div class="bi">
+    <div class="en">
+      <p>We can never read α and β directly. When we <strong>measure</strong> the qubit <span class="ket">α|0⟩ + β|1⟩</span>, we get:</p>
+      <ul><li>0 with probability |α|²</li><li>1 with probability |β|²</li></ul>
+      <p>This is the <strong>Born rule</strong>. After the measurement the superposition is gone: the qubit <em>collapses</em> into the state we observed. Measuring again gives the same answer.</p>
+      <p>Because a single run gives one random bit, quantum programs are run many times ("shots"), and we look at the histogram of results. For example, running <span class="ket">|+⟩</span> 1000 times gives roughly 500 zeros and 500 ones.</p>
+    </div>
+    <div class="zh">
+      <p>我们永远无法直接读出 α 和 β。当我们<strong>测量</strong>量子比特 <span class="ket">α|0⟩ + β|1⟩</span> 时，会得到：</p>
+      <ul><li>以概率 |α|² 得到 0</li><li>以概率 |β|² 得到 1</li></ul>
+      <p>这就是<strong>玻恩规则</strong>。测量之后，叠加态消失：量子比特<strong>坍缩</strong>到我们观测到的状态。再次测量会得到同样的结果。</p>
+      <p>由于一次运行只给出一个随机比特，量子程序通常要运行很多次（称为 “shots”），然后观察结果的直方图。例如，把 <span class="ket">|+⟩</span> 测量 1000 次，大约会得到 500 个 0 和 500 个 1。</p>
+    </div>
+  </div>
+  <div class="box">
+    <div class="t"><span class="en">Example</span><span class="zh"> 例题</span></div>
+    <div class="bi">
+      <div class="en"><p>State: <span class="ket">(√3/2)|0⟩ + (i/2)|1⟩</span>.<br>P(0) = |√3/2|² = 3/4 = 75%, &nbsp; P(1) = |i/2|² = 1/4 = 25%.<br>Notice the imaginary unit <em>i</em> disappears in the probability: |i|² = 1.</p></div>
+      <div class="zh"><p>状态：<span class="ket">(√3/2)|0⟩ + (i/2)|1⟩</span>。<br>P(0) = |√3/2|² = 3/4 = 75%，&nbsp; P(1) = |i/2|² = 1/4 = 25%。<br>注意虚数单位 <em>i</em> 在概率中消失了：|i|² = 1。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- CH4 -->
+<section class="chapter" id="ch4">
+  <div class="chapnum">Chapter 4 · 第四章</div>
+  <h2><span class="en">Single-Qubit Gates</span><span class="zh">单量子比特门</span></h2>
+  <div class="bi">
+    <div class="en">
+      <p>A <strong>quantum gate</strong> changes a qubit's state. Mathematically it is a <strong>unitary matrix</strong> U (one that satisfies U†U = I) multiplying the state vector. Unitary means two important things: the total probability stays 1, and every gate is <strong>reversible</strong> — you can always undo it. (Measurement is the one irreversible operation.)</p>
+    </div>
+    <div class="zh">
+      <p><strong>量子门</strong>改变量子比特的状态。在数学上，它是一个与态矢量相乘的<strong>酉矩阵</strong> U（满足 U†U = I）。“酉”意味着两件重要的事：总概率始终为 1；每个门都是<strong>可逆的</strong>——总可以撤销它。（测量是唯一不可逆的操作。）</p>
+    </div>
+  </div>
+  <table class="data">
+    <tr><th><span class="en">Gate</span><span class="zh"> 门</span></th><th><span class="en">Matrix</span><span class="zh"> 矩阵</span></th><th><span class="en">What it does</span><span class="zh"> 作用</span></th></tr>
+    <tr><td><b>X</b> <span class="tag">NOT</span></td><td><table class="m"><tr><td>0</td><td>1</td></tr><tr><td>1</td><td>0</td></tr></table></td>
+      <td><span class="en">Bit flip: |0⟩↔|1⟩. The quantum NOT. 180° rotation about the x-axis.</span><br><span class="zh">比特翻转：|0⟩↔|1⟩，即量子“非”门。绕 x 轴旋转 180°。</span></td></tr>
+    <tr><td><b>Y</b></td><td><table class="m"><tr><td>0</td><td>−i</td></tr><tr><td>i</td><td>0</td></tr></table></td>
+      <td><span class="en">Bit and phase flip. 180° about the y-axis.</span><br><span class="zh">同时翻转比特和相位。绕 y 轴旋转 180°。</span></td></tr>
+    <tr><td><b>Z</b></td><td><table class="m"><tr><td>1</td><td>0</td></tr><tr><td>0</td><td>−1</td></tr></table></td>
+      <td><span class="en">Phase flip: |1⟩ → −|1⟩. Turns |+⟩ into |−⟩.</span><br><span class="zh">相位翻转：|1⟩ → −|1⟩。把 |+⟩ 变为 |−⟩。</span></td></tr>
+    <tr><td><b>H</b> <span class="tag">Hadamard</span></td><td>1/√2 <table class="m"><tr><td>1</td><td>1</td></tr><tr><td>1</td><td>−1</td></tr></table></td>
+      <td><span class="en">Creates superposition: |0⟩→|+⟩, |1⟩→|−⟩. Applying it twice gives back the original (HH = I).</span><br><span class="zh">产生叠加：|0⟩→|+⟩，|1⟩→|−⟩。连用两次回到原状态（HH = I）。</span></td></tr>
+    <tr><td><b>S</b></td><td><table class="m"><tr><td>1</td><td>0</td></tr><tr><td>0</td><td>i</td></tr></table></td>
+      <td><span class="en">Quarter-turn phase (90° about z). S² = Z.</span><br><span class="zh">四分之一相位（绕 z 轴 90°）。S² = Z。</span></td></tr>
+    <tr><td><b>T</b></td><td><table class="m"><tr><td>1</td><td>0</td></tr><tr><td>0</td><td>e<sup>iπ/4</sup></td></tr></table></td>
+      <td><span class="en">Eighth-turn phase (45° about z). T² = S. Key for universality.</span><br><span class="zh">八分之一相位（绕 z 轴 45°）。T² = S。是实现“通用性”的关键。</span></td></tr>
+    <tr><td><b>R<sub>x</sub>(θ), R<sub>y</sub>(θ), R<sub>z</sub>(θ)</b></td><td>e<sup>−iθσ/2</sup></td>
+      <td><span class="en">Rotate by any angle θ about the x, y or z axis of the Bloch sphere.</span><br><span class="zh">绕布洛赫球的 x、y 或 z 轴旋转任意角度 θ。</span></td></tr>
+  </table>
+
+  <h3><span class="en">Worked example: the Hadamard gate</span><span class="zh">例题：哈达玛门</span></h3>
+  <div class="formula">
+    H|0⟩ = 1/√2 <table class="m"><tr><td>1</td><td>1</td></tr><tr><td>1</td><td>−1</td></tr></table>
+    <table class="m"><tr><td>1</td></tr><tr><td>0</td></tr></table>
+    = 1/√2 <table class="m"><tr><td>1</td></tr><tr><td>1</td></tr></table> = |+⟩
+  </div>
+  <div class="bi">
+    <div class="en">
+      <p>Now apply H again: <span class="ket">H|+⟩ = ½[(|0⟩+|1⟩) + (|0⟩−|1⟩)] = |0⟩</span>. The two <span class="ket">|1⟩</span> terms have opposite signs and <strong>cancel</strong> — destructive interference — while the <span class="ket">|0⟩</span> terms add up. This tiny calculation is the heart of every quantum algorithm.</p>
+    </div>
+    <div class="zh">
+      <p>再施加一次 H：<span class="ket">H|+⟩ = ½[(|0⟩+|1⟩) + (|0⟩−|1⟩)] = |0⟩</span>。两个 <span class="ket">|1⟩</span> 项符号相反，<strong>相互抵消</strong>——这是相消干涉；而两个 <span class="ket">|0⟩</span> 项相加。这个小小的计算，正是所有量子算法的核心。</p>
+    </div>
+  </div>
+  <div class="box">
+    <div class="t"><span class="en">Useful identities</span><span class="zh"> 常用恒等式</span></div>
+    <p style="text-align:center" class="ket">XX = YY = ZZ = HH = I &nbsp;&nbsp;·&nbsp;&nbsp; HXH = Z &nbsp;&nbsp;·&nbsp;&nbsp; HZH = X &nbsp;&nbsp;·&nbsp;&nbsp; T² = S, S² = Z</p>
+  </div>
+</section>
+
+<!-- CH5 -->
+<section class="chapter" id="ch5">
+  <div class="chapnum">Chapter 5 · 第五章</div>
+  <h2><span class="en">Many Qubits &amp; Entanglement</span><span class="zh">多量子比特与纠缠</span></h2>
+  <div class="bi">
+    <div class="en">
+      <p>Two qubits have four basis states: <span class="ket">|00⟩, |01⟩, |10⟩, |11⟩</span>. A general two-qubit state is</p>
+    </div>
+    <div class="zh">
+      <p>两个量子比特有四个基态：<span class="ket">|00⟩、|01⟩、|10⟩、|11⟩</span>。一般的两比特态为</p>
+    </div>
+  </div>
+  <div class="formula">|ψ⟩ = a|00⟩ + b|01⟩ + c|10⟩ + d|11⟩, &nbsp; |a|²+|b|²+|c|²+|d|² = 1</div>
+  <div class="bi">
+    <div class="en">
+      <p>Independent qubits combine by the <strong>tensor product</strong> ⊗. For example <span class="ket">|0⟩ ⊗ |+⟩ = (|00⟩ + |01⟩)/√2</span>. In this book the left symbol in <span class="ket">|q₀q₁⟩</span> is qubit 0.</p>
+    </div>
+    <div class="zh">
+      <p>相互独立的量子比特通过<strong>张量积</strong> ⊗ 组合。例如 <span class="ket">|0⟩ ⊗ |+⟩ = (|00⟩ + |01⟩)/√2</span>。在本书中，<span class="ket">|q₀q₁⟩</span> 中左边的符号代表第 0 号量子比特。</p>
+    </div>
+  </div>
+
+  <h3><span class="en">The CNOT gate</span><span class="zh">受控非门（CNOT）</span></h3>
+  <div class="bi">
+    <div class="en">
+      <p>The <strong>controlled-NOT</strong> acts on two qubits: a <em>control</em> and a <em>target</em>. If the control is <span class="ket">|1⟩</span>, it flips the target; otherwise it does nothing. On basis states: |00⟩→|00⟩, |01⟩→|01⟩, |10⟩→|11⟩, |11⟩→|10⟩.</p>
+    </div>
+    <div class="zh">
+      <p><strong>受控非门</strong>作用于两个量子比特：一个<strong>控制位</strong>和一个<strong>目标位</strong>。如果控制位是 <span class="ket">|1⟩</span>，就翻转目标位；否则什么都不做。对基态而言：|00⟩→|00⟩，|01⟩→|01⟩，|10⟩→|11⟩，|11⟩→|10⟩。</p>
+    </div>
+  </div>
+  <div class="formula">CNOT = <table class="m"><tr><td>1</td><td>0</td><td>0</td><td>0</td></tr><tr><td>0</td><td>1</td><td>0</td><td>0</td></tr><tr><td>0</td><td>0</td><td>0</td><td>1</td></tr><tr><td>0</td><td>0</td><td>1</td><td>0</td></tr></table></div>
+  <div class="figure"><div class="circuit" data-spec='{"labels":["control","target"],"cols":[[{"g":"CX","c":0,"t":1}]]}'></div>
+    <div class="cap"><span class="en">Figure 5.1 — CNOT symbol: a dot (●) on the control, ⊕ on the target.</span><span class="zh"> 图 5.1 —— CNOT 的符号：控制位画实心点（●），目标位画 ⊕。</span></div></div>
+
+  <h3><span class="en">Entanglement</span><span class="zh">量子纠缠</span></h3>
+  <div class="bi">
+    <div class="en">
+      <p>Start from <span class="ket">|00⟩</span>, apply H to qubit 0, then CNOT from qubit 0 to qubit 1:</p>
+      <p class="ket" style="text-align:center">|00⟩ → (|00⟩ + |10⟩)/√2 → (|00⟩ + |11⟩)/√2</p>
+      <p>This is a <strong>Bell state</strong>, written |Φ⁺⟩. It cannot be written as (state of qubit 0) ⊗ (state of qubit 1) — the qubits no longer have individual states. That is <strong>entanglement</strong>. Measure either qubit and you get a random 0 or 1, but the two results always <em>agree</em>, however far apart the qubits are.</p>
+      <p>Entanglement cannot send messages faster than light — each side alone just sees random bits — but it is a resource that quantum algorithms, teleportation and quantum cryptography depend on.</p>
+    </div>
+    <div class="zh">
+      <p>从 <span class="ket">|00⟩</span> 开始，对第 0 号比特施加 H，再以第 0 号比特为控制位、第 1 号为目标位施加 CNOT：</p>
+      <p class="ket" style="text-align:center">|00⟩ → (|00⟩ + |10⟩)/√2 → (|00⟩ + |11⟩)/√2</p>
+      <p>这就是一个<strong>贝尔态</strong>，记作 |Φ⁺⟩。它无法写成（比特 0 的状态）⊗（比特 1 的状态）——两个量子比特不再各自拥有独立的状态。这就是<strong>纠缠</strong>。测量任意一个比特，会随机得到 0 或 1，但两个结果总是<strong>一致</strong>，无论它们相隔多远。</p>
+      <p>纠缠无法超光速传递信息——每一方单独看到的只是随机比特——但它是量子算法、量子隐形传态和量子密码所依赖的资源。</p>
+    </div>
+  </div>
+  <div class="box">
+    <div class="t"><span class="en">No-cloning theorem</span><span class="zh"> 不可克隆定理</span></div>
+    <div class="bi">
+      <div class="en"><p>There is no circuit that copies an unknown quantum state: you cannot turn |ψ⟩|0⟩ into |ψ⟩|ψ⟩. This is why quantum error correction is harder than classical, and why quantum key distribution is secure.</p></div>
+      <div class="zh"><p>不存在能复制未知量子态的线路：无法把 |ψ⟩|0⟩ 变成 |ψ⟩|ψ⟩。这就是量子纠错比经典纠错更难的原因，也是量子密钥分发安全的原因。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- CH6 -->
+<section class="chapter" id="ch6">
+  <div class="chapnum">Chapter 6 · 第六章</div>
+  <h2><span class="en">Quantum Circuits</span><span class="zh">量子线路</span></h2>
+  <div class="bi">
+    <div class="en">
+      <p>A <strong>quantum circuit</strong> is the standard way to write a quantum program. It looks like a musical score:</p>
+      <ul>
+        <li>Each horizontal <strong>line (wire)</strong> is one qubit, usually starting in <span class="ket">|0⟩</span>.</li>
+        <li><strong>Time flows left to right.</strong></li>
+        <li><strong>Boxes</strong> are gates; vertical lines connect the qubits of a multi-qubit gate.</li>
+        <li>A <strong>meter</strong> symbol is a measurement; afterwards the result is a classical bit (often drawn as a double or dashed line).</li>
+      </ul>
+      <p>A wire is not a physical wire — the qubit usually stays put while gates (laser or microwave pulses) are applied to it.</p>
+    </div>
+    <div class="zh">
+      <p><strong>量子线路</strong>（也称量子电路）是编写量子程序的标准方式。它看起来像一张乐谱：</p>
+      <ul>
+        <li>每条水平<strong>线</strong>代表一个量子比特，通常从 <span class="ket">|0⟩</span> 开始。</li>
+        <li><strong>时间从左向右流动。</strong></li>
+        <li><strong>方框</strong>代表量子门；竖线把多比特门所作用的比特连接起来。</li>
+        <li><strong>仪表</strong>符号代表测量；测量后得到的是经典比特（常画成双线或虚线）。</li>
+      </ul>
+      <p>线路中的“线”并不是真实的导线——量子比特通常待在原地，量子门（激光或微波脉冲）施加在它身上。</p>
+    </div>
+  </div>
+
+  <h3><span class="en">Reading a circuit: the Bell circuit</span><span class="zh">读懂一个线路：贝尔线路</span></h3>
+  <div class="figure"><div class="circuit" data-spec='{"labels":["q₀ |0⟩","q₁ |0⟩"],"cols":[[{"g":"H","q":0}],[{"g":"CX","c":0,"t":1}],[{"g":"M","q":0},{"g":"M","q":1}]],"marks":[{"after":-1,"t":"ψ₀"},{"after":0,"t":"ψ₁"},{"after":1,"t":"ψ₂"}]}'></div>
+    <div class="cap"><span class="en">Figure 6.1 — The Bell circuit. Dashed lines mark moments in time.</span><span class="zh"> 图 6.1 —— 贝尔线路。虚线标记了不同的时刻。</span></div></div>
+  <table class="data">
+    <tr><th><span class="en">Moment</span><span class="zh"> 时刻</span></th><th><span class="en">State</span><span class="zh"> 状态</span></th><th><span class="en">Explanation</span><span class="zh"> 说明</span></th></tr>
+    <tr><td>ψ₀</td><td class="ket">|00⟩</td><td><span class="en">Both qubits start in |0⟩.</span><br><span class="zh">两个比特都从 |0⟩ 开始。</span></td></tr>
+    <tr><td>ψ₁</td><td class="ket">(|00⟩+|10⟩)/√2</td><td><span class="en">H puts q₀ in superposition.</span><br><span class="zh">H 使 q₀ 进入叠加态。</span></td></tr>
+    <tr><td>ψ₂</td><td class="ket">(|00⟩+|11⟩)/√2</td><td><span class="en">CNOT flips q₁ only in the |1…⟩ branch → entangled.</span><br><span class="zh">CNOT 只在 |1…⟩ 分支中翻转 q₁ → 产生纠缠。</span></td></tr>
+    <tr><td><span class="en">Result</span><span class="zh"> 结果</span></td><td>00 / 11</td><td><span class="en">50% "00", 50% "11", never "01" or "10".</span><br><span class="zh">50% 得到 “00”，50% 得到 “11”，绝不会出现 “01” 或 “10”。</span></td></tr>
+  </table>
+
+  <h3><span class="en">Circuit vocabulary</span><span class="zh">线路术语</span></h3>
+  <div class="bi">
+    <div class="en">
+      <p><strong>Width</strong> — number of qubits. <strong>Depth</strong> — number of time steps (layers of gates that can run in parallel). Depth matters because qubits lose their quantum information over time; shallower circuits suffer less noise.</p>
+      <p><strong>Universal gate set</strong> — a small set of gates from which any quantum computation can be approximated. A common choice is <strong>{H, T, CNOT}</strong>. The Solovay–Kitaev theorem says the approximation is efficient. Real chips have their own "native" gates, and a <strong>compiler (transpiler)</strong> rewrites your circuit into them and maps it onto the chip's qubit connections.</p>
+      <p><strong>Controlled gates</strong> — any gate U can be made "controlled": apply U to the target only when the control is |1⟩. CZ (controlled-Z) is symmetric and is drawn as two dots.</p>
+    </div>
+    <div class="zh">
+      <p><strong>宽度</strong>——量子比特的数量。<strong>深度</strong>——时间步数（可以并行执行的门的层数）。深度很重要，因为量子比特会随时间丢失量子信息；线路越浅，受噪声影响越小。</p>
+      <p><strong>通用门集</strong>——一小组门，可以用它们近似实现任意量子计算。常见选择是 <strong>{H, T, CNOT}</strong>。Solovay–Kitaev 定理保证这种近似是高效的。真实芯片有自己的“原生”门，<strong>编译器（转译器）</strong>会把你的线路改写成原生门，并映射到芯片的比特连接结构上。</p>
+      <p><strong>受控门</strong>——任何门 U 都可以变成“受控”版本：仅当控制位为 |1⟩ 时才对目标位施加 U。CZ（受控 Z 门）是对称的，画成两个实心点。</p>
+    </div>
+  </div>
+  <div class="figure"><div class="circuit" data-spec='{"labels":["q₀","q₁","q₂"],"cols":[[{"g":"H","q":0},{"g":"X","q":1},{"g":"H","q":2}],[{"g":"CZ","a":0,"b":2}],[{"g":"T","q":1}],[{"g":"CX","c":1,"t":2}],[{"g":"S","q":0}]]}'></div>
+    <div class="cap"><span class="en">Figure 6.2 — A 3-qubit circuit with width 3 and depth 5. Gates in the same column run in parallel.</span><span class="zh"> 图 6.2 —— 一个宽度为 3、深度为 5 的三比特线路。同一列的门并行执行。</span></div></div>
+</section>
+
+<!-- CH7 -->
+<section class="chapter" id="ch7">
+  <div class="chapnum">Chapter 7 · 第七章</div>
+  <h2><span class="en">Circuit Playground</span><span class="zh">线路实验室</span></h2>
+  <div class="bi">
+    <div class="en"><p>Click gates to build a two-qubit circuit. The four boxes show the amplitude of each basis state and the probability of measuring it. Try: <b>H on q₀ → CNOT q₀→q₁</b> (Bell state). Then try <b>H, H</b> on the same qubit and watch interference bring it back to |0⟩.</p></div>
+    <div class="zh"><p>点击量子门，搭建一个两比特线路。四个方框显示每个基态的振幅以及测得它的概率。试试：<b>对 q₀ 施加 H → CNOT q₀→q₁</b>（贝尔态）。再试试对同一个比特连续施加 <b>H、H</b>，看干涉如何让它回到 |0⟩。</p></div>
+  </div>
+  <div class="pg">
+    <div class="btns">
+      <div class="grp"><span>q₀</span><button data-g="H" data-q="0">H</button><button data-g="X" data-q="0">X</button><button data-g="Y" data-q="0">Y</button><button data-g="Z" data-q="0">Z</button><button data-g="S" data-q="0">S</button><button data-g="T" data-q="0">T</button></div>
+      <div class="grp"><span>q₁</span><button data-g="H" data-q="1">H</button><button data-g="X" data-q="1">X</button><button data-g="Y" data-q="1">Y</button><button data-g="Z" data-q="1">Z</button><button data-g="S" data-q="1">S</button><button data-g="T" data-q="1">T</button></div>
+      <div class="grp"><button data-g="CX01">CNOT q₀→q₁</button><button data-g="CX10">CNOT q₁→q₀</button><button data-g="CZ">CZ</button></div>
+      <div class="grp"><button data-g="undo" class="rst">↶ Undo 撤销</button><button data-g="reset" class="rst">Reset 重置</button></div>
+    </div>
+    <div class="pgcirc" id="pgcirc"></div>
+    <div class="amps" id="amps"></div>
+  </div>
+</section>
+
+<!-- CH8 -->
+<section class="chapter" id="ch8">
+  <div class="chapnum">Chapter 8 · 第八章</div>
+  <h2><span class="en">Quantum Algorithms</span><span class="zh">量子算法</span></h2>
+
+  <h3><span class="en">8.1 Deutsch's algorithm — the first quantum advantage</span><span class="zh">8.1 Deutsch 算法——第一个量子优势</span></h3>
+  <div class="bi">
+    <div class="en">
+      <p>You are given a black-box function f that takes one bit and returns one bit. It is either <em>constant</em> (f(0)=f(1)) or <em>balanced</em> (f(0)≠f(1)). Classically you must call f twice. Quantumly, once is enough.</p>
+      <p>The oracle U<sub>f</sub> maps |x⟩|y⟩ → |x⟩|y ⊕ f(x)⟩. Put the second qubit in |−⟩; then U<sub>f</sub> acting on |x⟩|−⟩ produces (−1)<sup>f(x)</sup>|x⟩|−⟩ — the answer is "kicked back" into a phase on the first qubit (<strong>phase kickback</strong>). A final H turns that phase into a measurable bit: <b>0 = constant, 1 = balanced</b>.</p>
+      <p>The n-bit generalisation (Deutsch–Jozsa) needs one query instead of up to 2<sup>n−1</sup>+1 classical queries for a guaranteed answer.</p>
+    </div>
+    <div class="zh">
+      <p>给你一个黑盒函数 f，输入一个比特，输出一个比特。它要么是<strong>常数</strong>的（f(0)=f(1)），要么是<strong>平衡</strong>的（f(0)≠f(1)）。经典方法必须调用 f 两次；量子方法只需一次。</p>
+      <p>预言机 U<sub>f</sub> 把 |x⟩|y⟩ 映射为 |x⟩|y ⊕ f(x)⟩。让第二个比特处于 |−⟩，则 U<sub>f</sub> 作用于 |x⟩|−⟩ 得到 (−1)<sup>f(x)</sup>|x⟩|−⟩——答案被“反冲”成第一个比特上的相位（<strong>相位反冲</strong>）。最后一个 H 把这个相位变成可测量的比特：<b>0 = 常数，1 = 平衡</b>。</p>
+      <p>其 n 比特推广（Deutsch–Jozsa 算法）只需查询 1 次，而经典方法要确定答案最多需要 2<sup>n−1</sup>+1 次。</p>
+    </div>
+  </div>
+  <div class="figure"><div class="circuit" data-spec='{"labels":["|0⟩","|0⟩"],"cols":[[{"g":"X","q":1}],[{"g":"H","q":0},{"g":"H","q":1}],[{"g":"U","qs":[0,1],"t":"U_f"}],[{"g":"H","q":0}],[{"g":"M","q":0}]]}'></div>
+    <div class="cap"><span class="en">Figure 8.1 — Deutsch's algorithm.</span><span class="zh"> 图 8.1 —— Deutsch 算法。</span></div></div>
+
+  <h3><span class="en">8.2 Quantum teleportation</span><span class="zh">8.2 量子隐形传态</span></h3>
+  <div class="bi">
+    <div class="en">
+      <p>Alice holds an unknown state |ψ⟩ on q₀ and wants to send it to Bob. They share a Bell pair (q₁ with Alice, q₂ with Bob). Alice does a CNOT and an H, measures her two qubits and sends the two classical bits (m₀, m₁) to Bob. Bob applies X if m₁ = 1 and Z if m₀ = 1 — and now q₂ is exactly |ψ⟩.</p>
+      <p>Nothing travels faster than light (Bob must wait for the classical bits), and Alice's copy is destroyed, consistent with no-cloning.</p>
+    </div>
+    <div class="zh">
+      <p>Alice 在 q₀ 上持有一个未知态 |ψ⟩，想把它发送给 Bob。他们共享一个贝尔对（q₁ 在 Alice 处，q₂ 在 Bob 处）。Alice 执行一个 CNOT 和一个 H，测量她的两个比特，并把两个经典比特 (m₀, m₁) 发给 Bob。Bob 若 m₁ = 1 就施加 X，若 m₀ = 1 就施加 Z——此时 q₂ 就恰好是 |ψ⟩。</p>
+      <p>没有任何东西超光速传播（Bob 必须等待经典比特到达），而且 Alice 的原态被破坏，与不可克隆定理一致。</p>
+    </div>
+  </div>
+  <div class="figure"><div class="circuit" data-spec='{"labels":["q₀ |ψ⟩","q₁ |0⟩","q₂ |0⟩"],"cols":[[{"g":"H","q":1}],[{"g":"CX","c":1,"t":2}],[{"g":"CX","c":0,"t":1}],[{"g":"H","q":0}],[{"g":"M","q":0},{"g":"M","q":1}],[{"g":"X","q":2,"cf":1}],[{"g":"Z","q":2,"cf":0}]],"marks":[{"after":1,"t":"Bell pair"}]}'></div>
+    <div class="cap"><span class="en">Figure 8.2 — Teleportation. Dashed lines carry classical measurement results.</span><span class="zh"> 图 8.2 —— 量子隐形传态。虚线传递经典测量结果。</span></div></div>
+
+  <h3><span class="en">8.3 Grover's search</span><span class="zh">8.3 Grover 搜索算法</span></h3>
+  <div class="bi">
+    <div class="en">
+      <p>Among N items, one is "marked." Classically you need about N/2 checks on average. Grover's algorithm needs about (π/4)√N. It repeats two steps:</p>
+      <ol><li><b>Oracle</b>: flip the sign of the marked state's amplitude.</li><li><b>Diffusion</b>: reflect all amplitudes about their average ("inversion about the mean").</li></ol>
+      <p>Each round moves amplitude toward the marked item. For N = 4 (two qubits), a single round finds it with certainty. Below, the marked item is |11⟩, so the oracle is just a CZ.</p>
+    </div>
+    <div class="zh">
+      <p>在 N 个元素中有一个被“标记”。经典方法平均需要检查约 N/2 次；Grover 算法只需约 (π/4)√N 次。它重复两个步骤：</p>
+      <ol><li><b>预言机</b>：翻转被标记态振幅的正负号。</li><li><b>扩散</b>：把所有振幅关于平均值做反射（“关于均值反转”）。</li></ol>
+      <p>每一轮都把振幅向被标记元素集中。当 N = 4（两个比特）时，只需一轮就能百分之百找到它。下图中被标记的是 |11⟩，所以预言机就是一个 CZ。</p>
+    </div>
+  </div>
+  <div class="figure"><div class="circuit" data-spec='{"labels":["q₀ |0⟩","q₁ |0⟩"],"cols":[[{"g":"H","q":0},{"g":"H","q":1}],[{"g":"CZ","a":0,"b":1}],[{"g":"H","q":0},{"g":"H","q":1}],[{"g":"X","q":0},{"g":"X","q":1}],[{"g":"CZ","a":0,"b":1}],[{"g":"X","q":0},{"g":"X","q":1}],[{"g":"H","q":0},{"g":"H","q":1}],[{"g":"M","q":0},{"g":"M","q":1}]],"marks":[{"after":0,"t":"oracle"},{"after":1,"t":"diffusion"}]}'></div>
+    <div class="cap"><span class="en">Figure 8.3 — 2-qubit Grover search for |11⟩. Rebuild it in the playground: the result is "11" with 100%.</span><span class="zh"> 图 8.3 —— 搜索 |11⟩ 的两比特 Grover 线路。可在实验室中重建：结果 100% 为 “11”。</span></div></div>
+
+  <h3><span class="en">8.4 The Quantum Fourier Transform and Shor's algorithm</span><span class="zh">8.4 量子傅里叶变换与 Shor 算法</span></h3>
+  <div class="bi">
+    <div class="en">
+      <p>The <strong>Quantum Fourier Transform (QFT)</strong> is the quantum version of the discrete Fourier transform. On n qubits it uses only about n² gates (H gates plus controlled phase rotations), while the classical FFT on 2<sup>n</sup> numbers needs about n·2<sup>n</sup> operations — though the QFT's output is stored in amplitudes and cannot be read out directly.</p>
+      <p><strong>Shor's algorithm</strong> (1994) uses the QFT to find the <em>period</em> of the function f(x) = a<sup>x</sup> mod N. Knowing the period lets ordinary arithmetic find the factors of N. This would break RSA and elliptic-curve cryptography, which is why the world is migrating to <em>post-quantum cryptography</em>. Running it on numbers used in real encryption requires a large, error-corrected quantum computer that does not exist yet.</p>
+    </div>
+    <div class="zh">
+      <p><strong>量子傅里叶变换（QFT）</strong>是离散傅里叶变换的量子版本。在 n 个比特上，它只需约 n² 个门（H 门加上受控相位旋转），而对 2<sup>n</sup> 个数做经典 FFT 需要约 n·2<sup>n</sup> 次运算——不过 QFT 的输出存储在振幅中，无法直接读出。</p>
+      <p><strong>Shor 算法</strong>（1994 年）利用 QFT 找出函数 f(x) = a<sup>x</sup> mod N 的<strong>周期</strong>。知道周期后，用普通算术就能求出 N 的因子。这将破解 RSA 和椭圆曲线密码，这也是全球正在迁移到<strong>后量子密码</strong>的原因。要对实际加密中使用的大数运行它，需要大型的、具备纠错能力的量子计算机，而这样的机器目前尚不存在。</p>
+    </div>
+  </div>
+  <div class="figure"><div class="circuit" data-spec='{"labels":["q₀","q₁","q₂"],"cols":[[{"g":"H","q":0}],[{"g":"CP","c":1,"t":0,"t2":"S"}],[{"g":"CP","c":2,"t":0,"t2":"T"}],[{"g":"H","q":1}],[{"g":"CP","c":2,"t":1,"t2":"S"}],[{"g":"H","q":2}],[{"g":"SW","a":0,"b":2}]]}'></div>
+    <div class="cap"><span class="en">Figure 8.4 — 3-qubit QFT: Hadamards, controlled phase gates (S = π/2, T = π/4), and a final swap.</span><span class="zh"> 图 8.4 —— 三比特 QFT：哈达玛门、受控相位门（S = π/2，T = π/4），以及最后的交换。</span></div></div>
+
+  <h3><span class="en">8.5 Variational algorithms</span><span class="zh">8.5 变分量子算法</span></h3>
+  <div class="bi">
+    <div class="en"><p>Today's noisy machines can only run shallow circuits, so researchers use <strong>hybrid</strong> methods such as VQE (Variational Quantum Eigensolver) and QAOA. A short <em>parameterised</em> circuit (with gates like R<sub>y</sub>(θ)) is run on the quantum computer; a classical optimiser adjusts the angles θ to minimise a cost, such as a molecule's energy. It works much like training a neural network, with the quantum circuit as the model — whether it beats classical methods on practical problems is still an open research question.</p></div>
+    <div class="zh"><p>当今带噪声的机器只能运行较浅的线路，因此研究者使用<strong>混合</strong>方法，例如 VQE（变分量子本征求解器）和 QAOA。在量子计算机上运行一个较短的<strong>参数化</strong>线路（包含 R<sub>y</sub>(θ) 之类的门），再由经典优化器调整角度 θ，使代价函数（例如分子的能量）最小。这很像训练神经网络，只不过模型是量子线路——它能否在实际问题上胜过经典方法，仍是一个开放的研究问题。</p></div>
+  </div>
+</section>
+
+<!-- CH9 -->
+<section class="chapter" id="ch9">
+  <div class="chapnum">Chapter 9 · 第九章</div>
+  <h2><span class="en">Real Hardware &amp; Noise</span><span class="zh">真实硬件与噪声</span></h2>
+  <div class="bi">
+    <div class="en"><p>A qubit can be any well-controlled two-level quantum system. Several technologies compete:</p></div>
+    <div class="zh"><p>任何可以被精确控制的二能级量子系统都可以作为量子比特。目前有多种技术路线在竞争：</p></div>
+  </div>
+  <table class="data">
+    <tr><th><span class="en">Platform</span><span class="zh"> 平台</span></th><th><span class="en">How it works</span><span class="zh"> 原理</span></th><th><span class="en">Notes</span><span class="zh"> 特点</span></th></tr>
+    <tr><td><span class="en">Superconducting</span><br><span class="zh">超导</span></td><td><span class="en">Tiny circuits cooled to ~10 mK, controlled with microwaves</span><br><span class="zh">冷却至约 10 mK 的微型电路，用微波控制</span></td><td><span class="en">Fast gates; needs dilution refrigerators</span><br><span class="zh">门速度快；需要稀释制冷机</span></td></tr>
+    <tr><td><span class="en">Trapped ions</span><br><span class="zh">离子阱</span></td><td><span class="en">Charged atoms held by electric fields, controlled with lasers</span><br><span class="zh">用电场束缚带电原子，用激光控制</span></td><td><span class="en">High fidelity, all-to-all connectivity; slower</span><br><span class="zh">保真度高，任意两比特可连接；速度较慢</span></td></tr>
+    <tr><td><span class="en">Neutral atoms</span><br><span class="zh">中性原子</span></td><td><span class="en">Atoms held in optical tweezers, entangled via Rydberg states</span><br><span class="zh">用光镊囚禁原子，通过里德堡态实现纠缠</span></td><td><span class="en">Scales to large arrays; reconfigurable</span><br><span class="zh">易扩展到大阵列；可重新排布</span></td></tr>
+    <tr><td><span class="en">Photonic</span><br><span class="zh">光量子</span></td><td><span class="en">Qubits encoded in photons</span><br><span class="zh">用光子编码量子比特</span></td><td><span class="en">Room-temperature parts; natural for networking</span><br><span class="zh">部分器件可在室温工作；天然适合联网</span></td></tr>
+    <tr><td><span class="en">Spin qubits</span><br><span class="zh">自旋量子比特</span></td><td><span class="en">Electron spins in silicon quantum dots</span><br><span class="zh">硅量子点中的电子自旋</span></td><td><span class="en">Very small; compatible with chip fabrication</span><br><span class="zh">尺寸极小；与芯片制造工艺兼容</span></td></tr>
+  </table>
+  <h3><span class="en">Noise and decoherence</span><span class="zh">噪声与退相干</span></h3>
+  <div class="bi">
+    <div class="en">
+      <p>Qubits are fragile. Interaction with the environment causes <strong>decoherence</strong>: <em>T₁</em> measures how fast |1⟩ decays to |0⟩, and <em>T₂</em> how fast the phase information is lost. Every gate also has a small error rate. A circuit with thousands of gates at 99.9% fidelity each will usually fail.</p>
+      <p>John Preskill named today's era <strong>NISQ</strong> — Noisy Intermediate-Scale Quantum: tens to a few thousand qubits, no full error correction.</p>
+    </div>
+    <div class="zh">
+      <p>量子比特非常脆弱。与环境的相互作用会造成<strong>退相干</strong>：<em>T₁</em> 衡量 |1⟩ 衰减到 |0⟩ 的速度，<em>T₂</em> 衡量相位信息丢失的速度。每个门也都有一定的错误率。一个包含数千个门、每个门保真度 99.9% 的线路，通常会失败。</p>
+      <p>John Preskill 把当前时代称为 <strong>NISQ</strong>——含噪声的中等规模量子时代：几十到几千个量子比特，没有完整的纠错。</p>
+    </div>
+  </div>
+  <h3><span class="en">Quantum error correction</span><span class="zh">量子纠错</span></h3>
+  <div class="bi">
+    <div class="en">
+      <p>Even though we cannot copy qubits, we can spread one <strong>logical qubit</strong> across many <strong>physical qubits</strong> and repeatedly measure <em>parities</em> (syndromes) that reveal errors without revealing the data. The leading scheme, the <strong>surface code</strong>, arranges qubits on a 2-D grid. If physical error rates are below a <strong>threshold</strong> (roughly 1% for the surface code), adding more qubits makes the logical qubit exponentially more reliable. Recent experiments have begun to demonstrate this below-threshold behaviour, a key milestone toward fault-tolerant quantum computing.</p>
+    </div>
+    <div class="zh">
+      <p>虽然无法复制量子比特，但我们可以把一个<strong>逻辑量子比特</strong>分布到许多<strong>物理量子比特</strong>上，并反复测量能揭示错误、却不暴露数据的<strong>奇偶校验</strong>（症状）。主流方案<strong>表面码</strong>把量子比特排成二维网格。如果物理错误率低于某个<strong>阈值</strong>（表面码约为 1%），增加比特数就能让逻辑比特的可靠性呈指数提升。近年的实验已开始展示这种“低于阈值”的行为，这是迈向容错量子计算的重要里程碑。</p>
+    </div>
+  </div>
+  <div class="figure"><div class="circuit" data-spec='{"labels":["data q₀","data q₁","data q₂","ancilla a₀","ancilla a₁"],"cols":[[{"g":"CX","c":0,"t":3}],[{"g":"CX","c":1,"t":3}],[{"g":"CX","c":1,"t":4}],[{"g":"CX","c":2,"t":4}],[{"g":"M","q":3},{"g":"M","q":4}]]}'></div>
+    <div class="cap"><span class="en">Figure 9.1 — Syndrome measurement for the 3-qubit bit-flip code: the ancillas record the parities q₀⊕q₁ and q₁⊕q₂, which locate a single flipped data qubit.</span><span class="zh"> 图 9.1 —— 三比特比特翻转码的症状测量：辅助比特记录奇偶 q₀⊕q₁ 和 q₁⊕q₂，从而定位出发生翻转的那个数据比特。</span></div></div>
+</section>
+
+<!-- CH10 -->
+<section class="chapter" id="ch10">
+  <div class="chapnum">Chapter 10 · 第十章</div>
+  <h2><span class="en">Write Your First Circuit</span><span class="zh">动手编写第一个线路</span></h2>
+  <div class="bi">
+    <div class="en"><p>Open-source toolkits let you write circuits in Python and run them on simulators or real cloud hardware. Popular choices include <b>Qiskit</b> (IBM), <b>Cirq</b> (Google), <b>PennyLane</b> (Xanadu) and <b>CUDA-Q</b> (NVIDIA). Here is the Bell circuit in Qiskit (<code>pip install qiskit</code>):</p></div>
+    <div class="zh"><p>开源工具包让你可以用 Python 编写线路，并在模拟器或云端真实硬件上运行。常用的有 <b>Qiskit</b>（IBM）、<b>Cirq</b>（Google）、<b>PennyLane</b>（Xanadu）和 <b>CUDA-Q</b>（NVIDIA）。下面是用 Qiskit 编写的贝尔线路（<code>pip install qiskit</code>）：</p></div>
+  </div>
+<pre><code>from qiskit import QuantumCircuit
+from qiskit.quantum_info import Statevector
+
+qc = QuantumCircuit(2)      # two qubits, both start in |0⟩ / 两个比特，初始为 |0⟩
+qc.h(0)                     # Hadamard on qubit 0 / 对比特 0 施加 H
+qc.cx(0, 1)                 # CNOT: control 0, target 1 / 控制位 0，目标位 1
+
+print(qc.draw())            # ASCII drawing of the circuit / 打印线路图
+state = Statevector.from_instruction(qc)
+print(state.probabilities_dict())   # {'00': 0.5, '11': 0.5}</code></pre>
+  <div class="box warn">
+    <div class="t"><span class="en">Watch the bit order</span><span class="zh"> 注意比特顺序</span></div>
+    <div class="bi">
+      <div class="en"><p>Qiskit prints bitstrings in <em>little-endian</em> order: the rightmost character is qubit 0. This book writes qubit 0 on the left. For the Bell state it makes no difference, but for other circuits "01" in Qiskit means q₀ = 1, q₁ = 0.</p></div>
+      <div class="zh"><p>Qiskit 按<strong>小端序</strong>输出比特串：最右边的字符是第 0 号比特。而本书把第 0 号比特写在左边。对贝尔态来说没有区别，但在其他线路中，Qiskit 的 “01” 表示 q₀ = 1、q₁ = 0。</p></div>
+    </div>
+  </div>
+  <h3><span class="en">Exercises</span><span class="zh">练习</span></h3>
+  <div class="bi">
+    <div class="en"><ol>
+      <li>Show that HZH = X by multiplying the matrices.</li>
+      <li>Build a circuit that produces (|01⟩ + |10⟩)/√2. <i>Hint: add one X gate to the Bell circuit.</i></li>
+      <li>Create a 3-qubit GHZ state (|000⟩ + |111⟩)/√2 using one H and two CNOTs.</li>
+      <li>In the playground, apply H to q₀, then Z, then H. What do you get, and why?</li>
+      <li>Change the Grover oracle to mark |00⟩ instead of |11⟩. <i>Hint: surround the CZ with X gates.</i></li>
+    </ol></div>
+    <div class="zh"><ol>
+      <li>通过矩阵乘法证明 HZH = X。</li>
+      <li>搭建一个产生 (|01⟩ + |10⟩)/√2 的线路。<i>提示：在贝尔线路中加一个 X 门。</i></li>
+      <li>用一个 H 和两个 CNOT 制备三比特 GHZ 态 (|000⟩ + |111⟩)/√2。</li>
+      <li>在实验室中对 q₀ 依次施加 H、Z、H。得到什么？为什么？</li>
+      <li>修改 Grover 预言机，使其标记 |00⟩ 而不是 |11⟩。<i>提示：在 CZ 两侧加上 X 门。</i></li>
+    </ol></div>
+  </div>
+</section>
+
+<!-- GLOSSARY -->
+<section class="chapter" id="glossary">
+  <div class="chapnum">Appendix A · 附录 A</div>
+  <h2><span class="en">Glossary</span><span class="zh">术语表</span></h2>
+  <table class="data">
+    <tr><th>English</th><th>中文</th><th><span class="en">Meaning</span><span class="zh"> 含义</span></th></tr>
+    <tr><td>Qubit</td><td>量子比特</td><td><span class="en">Basic unit of quantum information</span><span class="zh"> 量子信息的基本单位</span></td></tr>
+    <tr><td>Superposition</td><td>叠加</td><td><span class="en">A combination α|0⟩+β|1⟩</span><span class="zh"> 形如 α|0⟩+β|1⟩ 的组合态</span></td></tr>
+    <tr><td>Amplitude</td><td>振幅</td><td><span class="en">Complex coefficient of a basis state</span><span class="zh"> 基态前的复数系数</span></td></tr>
+    <tr><td>Measurement</td><td>测量</td><td><span class="en">Reading a qubit; gives a random classical outcome</span><span class="zh"> 读取量子比特，得到随机的经典结果</span></td></tr>
+    <tr><td>Entanglement</td><td>纠缠</td><td><span class="en">Correlation that cannot be described qubit by qubit</span><span class="zh"> 无法逐个比特描述的关联</span></td></tr>
+    <tr><td>Interference</td><td>干涉</td><td><span class="en">Amplitudes adding or cancelling</span><span class="zh"> 振幅相互叠加或抵消</span></td></tr>
+    <tr><td>Quantum gate</td><td>量子门</td><td><span class="en">Unitary operation on qubits</span><span class="zh"> 作用于量子比特的酉操作</span></td></tr>
+    <tr><td>Quantum circuit</td><td>量子线路 / 量子电路</td><td><span class="en">Sequence of gates and measurements on wires</span><span class="zh"> 线上门与测量的序列</span></td></tr>
+    <tr><td>Bell state</td><td>贝尔态</td><td><span class="en">Maximally entangled 2-qubit state</span><span class="zh"> 最大纠缠的两比特态</span></td></tr>
+    <tr><td>Oracle</td><td>预言机 / 黑盒</td><td><span class="en">Black-box function encoded as a gate</span><span class="zh"> 编码为量子门的黑盒函数</span></td></tr>
+    <tr><td>Decoherence</td><td>退相干</td><td><span class="en">Loss of quantum information to the environment</span><span class="zh"> 量子信息泄漏到环境中</span></td></tr>
+    <tr><td>Fidelity</td><td>保真度</td><td><span class="en">How close an operation is to ideal</span><span class="zh"> 操作与理想情况的接近程度</span></td></tr>
+    <tr><td>Logical qubit</td><td>逻辑量子比特</td><td><span class="en">Error-protected qubit made of many physical qubits</span><span class="zh"> 由多个物理比特构成、受纠错保护的比特</span></td></tr>
+    <tr><td>Transpiler</td><td>转译器</td><td><span class="en">Compiles a circuit to a device's native gates</span><span class="zh"> 把线路编译为设备原生门</span></td></tr>
+  </table>
+</section>
+
+<section class="chapter" id="reading">
+  <div class="chapnum">Appendix B · 附录 B</div>
+  <h2><span class="en">Further Reading</span><span class="zh">延伸阅读</span></h2>
+  <ul>
+    <li>M. A. Nielsen &amp; I. L. Chuang, <i>Quantum Computation and Quantum Information</i> — <span class="en">the standard textbook</span><span class="zh">（《量子计算与量子信息》，经典教材）</span></li>
+    <li>J. Preskill, <i>Quantum Computing in the NISQ era and beyond</i> (2018)</li>
+    <li>R. P. Feynman, <i>Simulating Physics with Computers</i> (1982)</li>
+    <li>P. W. Shor, <i>Algorithms for quantum computation: discrete logarithms and factoring</i> (1994)</li>
+    <li>L. K. Grover, <i>A fast quantum mechanical algorithm for database search</i> (1996)</li>
+    <li><span class="en">Qiskit, Cirq and PennyLane documentation and tutorials</span><span class="zh">Qiskit、Cirq、PennyLane 的官方文档与教程</span></li>
+  </ul>
+</section>
+
+</main>
+</div>
+<footer><span class="en">Quantum Computing &amp; Quantum Circuits — a bilingual primer</span><span class="zh"> · 量子计算与量子线路 —— 双语入门</span></footer>
+
+<script>
+/* ---------- language toggle ---------- */
+document.querySelectorAll('.toolbar button').forEach(b=>b.onclick=()=>{
+  document.body.className=b.dataset.mode;
+  document.querySelectorAll('.toolbar button').forEach(x=>x.classList.toggle('on',x===b));
+});
+
+/* ---------- circuit renderer ---------- */
+function drawCircuit(spec){
+  const n=spec.labels.length, cw=58, rh=52, left=Math.max(60,8*Math.max(...spec.labels.map(l=>l.length))+16), top=30;
+  const ncol=Math.max(spec.cols.length,1);
+  const W=left+ncol*cw+24, H=top+(n-1)*rh+(spec.marks?52:32);
+  const y=i=>top+i*rh, x=c=>left+c*cw+cw/2;
+  let s=`<svg class="circ" viewBox="0 0 ${W} ${H}" width="${W}" style="max-width:100%">`;
+  spec.labels.forEach((l,i)=>{s+=`<line class="wire" x1="${left-6}" y1="${y(i)}" x2="${W-8}" y2="${y(i)}"/><text class="lbl" x="${left-12}" y="${y(i)}">${l}</text>`;});
+  (spec.marks||[]).forEach(m=>{const mx=left+(m.after+1)*cw; s+=`<line class="mk" x1="${mx}" y1="${top-20}" x2="${mx}" y2="${y(n-1)+20}"/><text class="mkt" x="${mx}" y="${y(n-1)+38}">${m.t}</text>`;});
+  const box=(cx,cy,t,h=32,w=34)=>`<rect class="g" x="${cx-w/2}" y="${cy-h/2}" width="${w}" height="${h}" rx="5"/><text class="gt" x="${cx}" y="${cy}">${t}</text>`;
+  spec.cols.forEach((col,c)=>col.forEach(o=>{
+    const cx=x(c);
+    if(o.cf!==undefined){s+=`<line class="cl" x1="${cx-2}" y1="${y(o.cf)}" x2="${cx-2}" y2="${y(o.q)}"/><line class="cl" x1="${cx+2}" y1="${y(o.cf)}" x2="${cx+2}" y2="${y(o.q)}"/>`;}
+    if(o.g==='CX'){s+=`<line class="vl" x1="${cx}" y1="${y(o.c)}" x2="${cx}" y2="${y(o.t)}"/><circle class="ctl" cx="${cx}" cy="${y(o.c)}" r="5.5"/><circle class="tgt" cx="${cx}" cy="${y(o.t)}" r="12"/><line class="vl" x1="${cx-12}" y1="${y(o.t)}" x2="${cx+12}" y2="${y(o.t)}"/><line class="vl" x1="${cx}" y1="${y(o.t)-12}" x2="${cx}" y2="${y(o.t)+12}"/>`;}
+    else if(o.g==='CZ'){s+=`<line class="vl" x1="${cx}" y1="${y(o.a)}" x2="${cx}" y2="${y(o.b)}"/><circle class="ctl" cx="${cx}" cy="${y(o.a)}" r="5.5"/><circle class="ctl" cx="${cx}" cy="${y(o.b)}" r="5.5"/>`;}
+    else if(o.g==='CP'){s+=`<line class="vl" x1="${cx}" y1="${y(o.c)}" x2="${cx}" y2="${y(o.t)}"/><circle class="ctl" cx="${cx}" cy="${y(o.c)}" r="5.5"/>`+box(cx,y(o.t),o.t2);}
+    else if(o.g==='SW'){s+=`<line class="vl" x1="${cx}" y1="${y(o.a)}" x2="${cx}" y2="${y(o.b)}"/>`;[o.a,o.b].forEach(q=>{s+=`<line class="vl" x1="${cx-7}" y1="${y(q)-7}" x2="${cx+7}" y2="${y(q)+7}"/><line class="vl" x1="${cx-7}" y1="${y(q)+7}" x2="${cx+7}" y2="${y(q)-7}"/>`;});}
+    else if(o.g==='M'){const cy=y(o.q);s+=`<rect class="g" x="${cx-18}" y="${cy-16}" width="36" height="32" rx="5"/><path d="M${cx-11},${cy+7} A12,12 0 0 1 ${cx+11},${cy+7}" fill="none" stroke="currentColor" stroke-width="1.5"/><line x1="${cx}" y1="${cy+8}" x2="${cx+9}" y2="${cy-9}" stroke="currentColor" stroke-width="1.5"/>`;}
+    else if(o.g==='U'){const a=Math.min(...o.qs),b=Math.max(...o.qs);const t=o.t.replace(/_(\w+)/,'<tspan baseline-shift="sub" font-size="12">$1</tspan>');s+=`<rect class="g" x="${cx-22}" y="${y(a)-18}" width="44" height="${y(b)-y(a)+36}" rx="5"/><text class="gt" x="${cx}" y="${(y(a)+y(b))/2}">${t}</text>`;}
+    else s+=box(cx,y(o.q),o.g);
+  }));
+  return s+'</svg>';
+}
+document.querySelectorAll('.circuit').forEach(el=>{el.style.color='var(--ink)';el.innerHTML=drawCircuit(JSON.parse(el.dataset.spec));});
+
+/* ---------- 2-qubit state-vector simulator ---------- */
+const r=Math.SQRT1_2, c=(a,b=0)=>[a,b];
+const G={H:[[c(r),c(r)],[c(r),c(-r)]],X:[[c(0),c(1)],[c(1),c(0)]],Y:[[c(0),c(0,-1)],[c(0,1),c(0)]],
+  Z:[[c(1),c(0)],[c(0),c(-1)]],S:[[c(1),c(0)],[c(0),c(0,1)]],T:[[c(1),c(0)],[c(0),c(r,r)]]};
+const mul=(a,b)=>[a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0]], add=(a,b)=>[a[0]+b[0],a[1]+b[1]];
+let hist=[];
+function run(){
+  let s=[c(1),c(0),c(0),c(0)];             // index = 2*q0 + q1
+  for(const op of hist){
+    if(G[op.g]){const m=op.q===0?2:1,U=G[op.g];
+      for(let i=0;i<4;i++) if(!(i&m)){const j=i|m,a=s[i],b=s[j];s[i]=add(mul(U[0][0],a),mul(U[0][1],b));s[j]=add(mul(U[1][0],a),mul(U[1][1],b));}}
+    else if(op.g==='CX01'){[s[2],s[3]]=[s[3],s[2]];}
+    else if(op.g==='CX10'){[s[1],s[3]]=[s[3],s[1]];}
+    else if(op.g==='CZ'){s[3]=[-s[3][0],-s[3][1]];}
+  }
+  return s;
+}
+const fmt=z=>{const e=1e-9,[a,b]=z,f=v=>(+v.toFixed(3)).toString();
+  if(Math.abs(a)<e&&Math.abs(b)<e)return '0';
+  if(Math.abs(b)<e)return f(a); if(Math.abs(a)<e)return f(b)+'i';
+  return f(a)+(b<0?' − ':' + ')+f(Math.abs(b))+'i';};
+function render(){
+  const s=run();
+  document.getElementById('amps').innerHTML=['00','01','10','11'].map((k,i)=>{const p=s[i][0]**2+s[i][1]**2;
+    return `<div class="amp"><div class="k">|${k}⟩</div><div class="a">${fmt(s[i])}</div><div class="bar"><i style="width:${(p*100).toFixed(1)}%"></i></div><div class="p">${(p*100).toFixed(1)}%</div></div>`;}).join('');
+  const cols=hist.map(o=>o.g==='CX01'?[{g:'CX',c:0,t:1}]:o.g==='CX10'?[{g:'CX',c:1,t:0}]:o.g==='CZ'?[{g:'CZ',a:0,b:1}]:[{g:o.g,q:o.q}]);
+  document.getElementById('pgcirc').innerHTML=drawCircuit({labels:['q₀ |0⟩','q₁ |0⟩'],cols:cols.length?cols:[[]]});
+}
+document.querySelectorAll('.pg button').forEach(b=>b.onclick=()=>{
+  const g=b.dataset.g;
+  if(g==='reset')hist=[]; else if(g==='undo')hist.pop(); else hist.push({g,q:+b.dataset.q});
+  render();
+});
+render();
+</script>
+</body>
+</html>
