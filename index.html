@@ -4,26 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>书架 · Books</title>
+  <link rel="stylesheet" href="theme.css">
   <style>
-    :root {
-      color-scheme: light dark;
-      --background: #f7f5ee;
-      --surface: #fffcf6;
-      --text: #192928;
-      --secondary: #425653;
-      --border: #c8d4d0;
-      --accent: #145e56;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --background: #151c1b;
-        --surface: #222c2a;
-        --text: #edf4f1;
-        --secondary: #baccc6;
-        --border: #465b56;
-        --accent: #a0dfcb;
-      }
-    }
     body {
       margin: 0;
       background: var(--background);
@@ -31,13 +13,17 @@
       font: 1rem/1.5 system-ui, sans-serif;
     }
     main {
-      max-width: 42rem;
+      width: var(--reading-width);
       margin-inline: auto;
-      padding: clamp(2.5rem, 9vw, 7rem) clamp(1rem, 5vw, 2rem);
+      padding-block: clamp(2.5rem, 9vw, 7rem);
+    }
+    @media (max-width: 980px) {
+      main { width: calc(100% - 2rem); }
     }
     h1 {
       margin: 0 0 1.25rem;
       font-size: clamp(2rem, 6vw, 3.5rem);
+      color: var(--coral);
     }
     ul {
       display: grid;
@@ -50,13 +36,16 @@
       display: block;
       padding: 1rem 1.25rem;
       border: 1px solid var(--border);
+      border-inline-start: 3px solid var(--accent);
       border-radius: .5rem;
       background: var(--surface);
       color: var(--accent);
       text-decoration: none;
     }
-    a:hover, a:focus-visible { border-color: var(--accent); }
-    a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    li:first-child { --accent: var(--sage); }
+    li:nth-child(2) { --accent: var(--blue); }
+    li:last-child { --accent: var(--purple); }
+    a:hover, a:focus-visible { border-color: var(--accent); background: var(--surface-raised); }
     strong { display: block; font-size: 1.12rem; }
     span { color: var(--secondary); }
   </style>

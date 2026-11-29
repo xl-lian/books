@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Biology on Kaggle, 2023–2026 · Kaggle 生物建模竞赛之书</title>
+<link rel="stylesheet" href="theme.css">
 <style>
 :root{
-  --ink:#e6e9ec; --ink2:#b3bcc4; --muted:#8a95a0; --paper:#14181c; --panel:#1b2025;
-  --rule:#2d343b; --accent:#4fc1ba; --accent2:#e58a5c; --soft:#16292a; --soft2:#2c1f18;
-  --code:#262c33; --gold:#d4a84a; color-scheme:dark;
+  --ink:var(--text); --ink2:var(--secondary); --paper:var(--background); --panel:var(--surface);
+  --rule:var(--border); --accent:var(--blue); --accent2:var(--coral); --code:var(--surface-raised);
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -18,29 +18,29 @@ body{margin:0;background:var(--paper);color:var(--ink);
 .sans,h1,h2,h3,h4,nav,.card,table,.toolbar,.tag,.pipe,.tl{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue","PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Microsoft YaHei",sans-serif}
 a{color:var(--accent)}
 /* layout */
-.wrap{display:grid;grid-template-columns:290px minmax(0,1fr);min-height:100vh}
+.book-layout{min-height:100vh}
 nav.toc{position:sticky;top:0;height:100vh;overflow:auto;border-right:1px solid var(--rule);
-  background:#101417;padding:22px 18px 40px;font-size:13.5px;line-height:1.45}
+  background:var(--navigation);padding:22px 18px 40px;font-size:13.5px;line-height:1.45}
 nav.toc .brand{font-weight:700;font-size:15px;margin-bottom:4px}
 nav.toc .brand small{display:block;font-weight:400;color:var(--muted);font-size:12.5px}
 nav.toc ol{list-style:none;padding:0;margin:10px 0}
 nav.toc li{margin:2px 0}
 nav.toc li.part{margin-top:14px;font-weight:700;color:var(--accent2);text-transform:uppercase;font-size:11.5px;letter-spacing:.06em}
 nav.toc a{color:var(--ink2);text-decoration:none;display:block;padding:3px 6px;border-radius:5px}
-nav.toc a:hover{background:#1f262c;color:var(--ink)}
+nav.toc a:hover{background:var(--surface-raised);color:var(--accent)}
 main{padding:0 0 80px}
-.page{max-width:860px;margin:0 auto;padding:0 40px}
+.page{margin:0 auto;padding:0 clamp(20px,3vw,40px)}
 /* toolbar */
-.toolbar{position:sticky;top:0;z-index:5;background:rgba(20,24,28,.94);backdrop-filter:blur(6px);
+.toolbar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--paper) 94%,transparent);backdrop-filter:blur(6px);
   border-bottom:1px solid var(--rule);padding:9px 40px;display:flex;gap:10px;align-items:center;justify-content:flex-end;font-size:13px}
 .toolbar span{color:var(--muted);margin-right:4px}
 .toolbar button{border:1px solid var(--rule);background:var(--panel);border-radius:999px;padding:5px 13px;cursor:pointer;font:inherit;color:var(--ink2)}
-.toolbar button.on{background:var(--accent);border-color:var(--accent);color:#0b1012}
+.toolbar button.on{background:var(--accent);border-color:var(--accent);color:var(--paper)}
 /* language switching */
 body.lang-en .zh{display:none!important}
 body.lang-zh .en{display:none!important}
-body.lang-both .zh{color:#c4ccd3}
-body.lang-both p.zh,body.lang-both li .zh{border-left:3px solid #2c4b49;padding-left:12px}
+body.lang-both .zh{color:var(--secondary)}
+body.lang-both p.zh,body.lang-both li .zh{border-left:3px solid color-mix(in srgb,var(--sage) 45%,var(--paper));padding-left:12px}
 h2 .zh,h3 .zh,h4 .zh{display:block;font-size:.78em;color:var(--accent);font-weight:600;margin-top:2px}
 body.lang-en h2 .zh,body.lang-en h3 .zh,body.lang-en h4 .zh{display:none}
 /* cover */
@@ -68,20 +68,18 @@ li{margin:5px 0}
 .card td:first-child{width:150px;color:var(--muted);font-weight:600;white-space:nowrap}
 /* generic table */
 table.data{width:100%;border-collapse:collapse;font-size:14px;margin:16px 0;background:var(--panel);border:1px solid var(--rule)}
-table.data th{background:#232a31;text-align:left;padding:8px 10px;font-weight:600;border-bottom:1px solid var(--rule)}
+table.data th{background:var(--surface-raised);text-align:left;padding:8px 10px;font-weight:600;border-bottom:1px solid var(--rule)}
 table.data td{padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
 /* callouts */
-.box{border-radius:10px;padding:14px 18px;margin:20px 0;font-size:15.5px}
-.box.key{background:var(--soft);border:1px solid #27484a}
-.box.warn{background:var(--soft2);border:1px solid #4a3426}
-.box.idea{background:#211d2c;border:1px solid #3d3556}
-.box .lbl{font-family:-apple-system,"Segoe UI",sans-serif;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--accent);margin-bottom:4px}
-.box.warn .lbl{color:var(--accent2)}
-.box.idea .lbl{color:#b39ae6}
+.box{--box-accent:var(--sage);border-radius:10px;padding:14px 18px;margin:20px 0;font-size:15.5px;
+  background:color-mix(in srgb,var(--box-accent) 8%,var(--paper));border:1px solid color-mix(in srgb,var(--box-accent) 45%,var(--paper))}
+.box.warn{--box-accent:var(--coral)}
+.box.idea{--box-accent:var(--purple)}
+.box .lbl{font-family:-apple-system,"Segoe UI",sans-serif;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--box-accent);margin-bottom:4px}
 /* podium */
 .podium{display:grid;gap:12px;margin:16px 0}
-.place{background:var(--panel);border:1px solid var(--rule);border-left:5px solid var(--gold);border-radius:8px;padding:10px 16px}
-.place.p2{border-left-color:#9aa4ad}.place.p3{border-left-color:#b87a4b}.place.px{border-left-color:var(--accent)}
+.place{background:var(--panel);border:1px solid var(--rule);border-left:5px solid var(--coral);border-radius:8px;padding:10px 16px}
+.place.p2{border-left-color:var(--blue)}.place.p3{border-left-color:var(--purple)}.place.px{border-left-color:var(--sage)}
 .place .who{font-family:-apple-system,"Segoe UI",sans-serif;font-weight:700;font-size:14px;color:var(--ink2)}
 .place p{margin:6px 0}
 /* pipeline */
@@ -93,27 +91,27 @@ table.data td{padding:8px 10px;border-bottom:1px solid var(--rule);vertical-alig
 .tl{margin:20px 0;font-size:12.5px;background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:14px 16px}
 .tl .row{display:grid;grid-template-columns:215px 1fr;align-items:center;gap:10px;margin:5px 0}
 .tl .lab{color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tl .track{position:relative;height:16px;background:repeating-linear-gradient(90deg,#222830 0,#222830 calc(100%/12 - 1px),#2f373f calc(100%/12 - 1px),#2f373f calc(100%/12))}
+.tl .track{position:relative;height:16px;background:repeating-linear-gradient(90deg,var(--surface-raised) 0,var(--surface-raised) calc(100%/12 - 1px),var(--rule) calc(100%/12 - 1px),var(--rule) calc(100%/12))}
 .tl .bar{position:absolute;top:2px;height:12px;border-radius:6px}
 .tl .axis{display:grid;grid-template-columns:215px 1fr;gap:10px;color:var(--muted);margin-bottom:6px}
 .tl .axis .yrs{position:relative;height:16px}
 .tl .axis .yrs span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
 .tl .axis .yrs span:first-child{transform:none;left:0}
-.c-mol{background:#3aa8a1}.c-cell{background:#9277d1}.c-img{background:#d9784a}.c-eco{background:#79b04f}
+.c-mol{background:var(--blue)}.c-cell{background:var(--purple)}.c-img{background:var(--coral)}.c-eco{background:var(--sage)}
 .legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;color:var(--ink2)}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
-.tag{display:inline-block;font-size:11px;padding:1px 8px;border-radius:999px;background:#262d34;color:var(--ink2);margin-right:4px;font-weight:600}
+.tag{display:inline-block;font-size:11px;padding:1px 8px;border-radius:999px;background:var(--surface-raised);color:var(--ink2);margin-right:4px;font-weight:600}
 code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.9em}
 .src{font-size:13.5px;color:var(--ink2)}
 .src li{margin:3px 0;word-break:break-word}
 hr.soft{border:none;border-top:1px solid var(--rule);margin:40px 0}
 footer{color:var(--muted);font-size:13px;text-align:center;margin-top:60px}
-@media (max-width:980px){.wrap{grid-template-columns:1fr}nav.toc{position:relative;height:auto;border-right:none;border-bottom:1px solid var(--rule)}.page{padding:0 20px}.toolbar{padding:9px 20px}.tl .row,.tl .axis{grid-template-columns:120px 1fr}.cover h1{font-size:34px}}
-@media print{body{background:#fff;color:#111}nav.toc,.toolbar{display:none}.wrap{display:block}h2.chap{page-break-before:always}}
+@media (max-width:980px){nav.toc{position:relative;height:auto;border-right:none;border-bottom:1px solid var(--rule)}.page{padding:0 20px}.toolbar{padding:9px 20px}.tl .row,.tl .axis{grid-template-columns:120px 1fr}.cover h1{font-size:34px}}
+@media print{nav.toc,.toolbar{display:none}h2.chap{page-break-before:always}}
 </style>
 </head>
 <body class="lang-both">
-<div class="wrap">
+<div class="book-layout">
 <nav class="toc" aria-label="Contents">
   <div class="brand">Biology on Kaggle<small>Kaggle 生物建模竞赛之书 · 2023–2026</small></div>
   <ol>

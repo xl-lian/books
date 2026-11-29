@@ -4,46 +4,45 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quantum Computing &amp; Quantum Circuits · 量子计算与量子线路</title>
+<link rel="stylesheet" href="theme.css">
 <style>
 :root{
-  --bg:#fbfaf7; --paper:#ffffff; --ink:#1d2330; --muted:#5d6676; --line:#e4e1d9;
-  --accent:#3b4fd8; --accent2:#0f8f7e; --warn:#b5541c; --gate:#eef1ff; --gateStroke:#3b4fd8;
-  --code:#f3f2ee; --zh:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Source Han Sans SC",sans-serif;
-}
-@media (prefers-color-scheme: dark){
-  :root{--bg:#14161c; --paper:#1b1e26; --ink:#e7e9ee; --muted:#a0a7b4; --line:#2e323d;
-  --accent:#8c9bff; --accent2:#4fd1bd; --warn:#f0a070; --gate:#242a45; --gateStroke:#8c9bff; --code:#22252e;}
+  --bg:var(--background); --paper:var(--surface); --ink:var(--text); --line:var(--border);
+  --accent:var(--blue); --accent2:var(--sage); --warn:var(--coral);
+  --gate:color-mix(in srgb,var(--purple) 15%,var(--surface)); --gateStroke:var(--purple);
+  --code:var(--surface-raised); --zh:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Source Han Sans SC",sans-serif;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 Georgia,"Iowan Old Style","Times New Roman",var(--zh),serif}
 .zh{font-family:var(--zh);font-size:.96em;line-height:1.85}
 header.cover{padding:72px 24px 56px;text-align:center;border-bottom:1px solid var(--line);background:
-  radial-gradient(circle at 30% 20%,rgba(59,79,216,.10),transparent 45%),radial-gradient(circle at 75% 80%,rgba(15,143,126,.10),transparent 45%)}
+  radial-gradient(circle at 30% 20%,color-mix(in srgb,var(--purple) 10%,transparent),transparent 45%),
+  radial-gradient(circle at 75% 80%,color-mix(in srgb,var(--sage) 10%,transparent),transparent 45%)}
 .cover h1{font-size:clamp(30px,5vw,50px);margin:0 0 6px;letter-spacing:-.5px;line-height:1.2}
 .cover .sub{font-family:var(--zh);font-size:clamp(22px,3.4vw,34px);color:var(--accent);margin:0 0 18px}
 .cover p{color:var(--muted);margin:4px 0}
 .toolbar{position:sticky;top:0;z-index:20;display:flex;gap:8px;justify-content:center;align-items:center;padding:10px;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);font-family:system-ui,sans-serif;font-size:14px}
 .toolbar button{border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:6px 14px;border-radius:999px;cursor:pointer;font:inherit}
-.toolbar button.on{background:var(--accent);border-color:var(--accent);color:#fff}
-.layout{display:grid;grid-template-columns:250px minmax(0,1fr);max-width:1320px;margin:0 auto;gap:32px;padding:0 20px}
-nav.toc{position:sticky;top:60px;align-self:start;max-height:calc(100vh - 70px);overflow:auto;padding:24px 0;font-family:system-ui,sans-serif;font-size:14px}
+.toolbar button.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+nav.toc{position:sticky;top:60px;align-self:start;max-height:calc(100vh - 70px);overflow:auto;padding:24px 20px 24px 12px;font-family:system-ui,sans-serif;font-size:14px}
 nav.toc a{display:block;color:var(--muted);text-decoration:none;padding:5px 8px;border-radius:6px;line-height:1.35}
 nav.toc a:hover{background:var(--paper);color:var(--accent)}
 nav.toc b{display:block;margin:6px 8px 10px;color:var(--ink)}
-main{padding:24px 0 80px;min-width:0}
+main{padding:24px 0 80px}
 section.chapter{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:36px clamp(18px,4vw,48px);margin:0 0 32px}
 .chapnum{font-family:system-ui,sans-serif;font-size:13px;letter-spacing:2px;text-transform:uppercase;color:var(--accent2);margin-bottom:4px}
 h2{font-size:30px;margin:0 0 18px;line-height:1.3}
 h3{font-size:21px;margin:30px 0 10px;color:var(--accent)}
 h2 .zh,h3 .zh{font-size:.9em;font-weight:600}
 body.both h2 .zh::before,body.both h3 .zh::before{content:" · ";color:var(--muted)}
-.bi{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin:0 0 6px}
+.bi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin:0 0 6px}
 .bi>div>p:first-child{margin-top:0}
 body.en .zh,body.zh .en{display:none!important}
 body.en .bi,body.zh .bi{grid-template-columns:1fr}
-@media (max-width:980px){.layout{grid-template-columns:1fr}nav.toc{display:none}.bi{grid-template-columns:1fr;gap:4px}}
+@media (max-width:980px){nav.toc{display:none}main{padding-inline:16px}.bi{grid-template-columns:minmax(0,1fr);gap:4px}}
 .figure{margin:22px 0;padding:18px;border:1px solid var(--line);border-radius:12px;background:var(--bg);overflow-x:auto;text-align:center}
+.figure svg{max-width:100%;height:auto}
 .figure .cap{font-family:system-ui,var(--zh),sans-serif;font-size:13.5px;color:var(--muted);margin-top:8px}
 .formula{font-family:"Cambria Math","STIX Two Math",Cambria,Georgia,serif;font-size:1.15em;text-align:center;margin:16px 0;padding:10px;overflow-x:auto}
 .box{border-left:4px solid var(--accent2);background:color-mix(in srgb,var(--accent2) 8%,transparent);padding:12px 18px;border-radius:0 10px 10px 0;margin:18px 0}
@@ -79,6 +78,7 @@ svg text{font-family:"Cambria Math",Cambria,Georgia,serif}
 .pg .grp{display:flex;gap:6px;align-items:center;margin-right:10px}
 .pg .grp span{font-size:12px;color:var(--muted)}
 .amps{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+@media (max-width:540px){.amps{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .amp{border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--paper);text-align:center}
 .amp .k{font:18px "Cambria Math",Cambria,serif}
 .amp .a{font:13px Menlo,Consolas,monospace;color:var(--muted);margin:4px 0}
@@ -89,7 +89,7 @@ svg text{font-family:"Cambria Math",Cambria,Georgia,serif}
 .tag{display:inline-block;font:600 12px system-ui,sans-serif;padding:2px 8px;border-radius:999px;background:var(--gate);color:var(--accent);margin-left:6px}
 footer{text-align:center;color:var(--muted);font-size:14px;padding:30px}
 a{color:var(--accent)}
-@media print{.toolbar,nav.toc,.pg{display:none}.layout{display:block}section.chapter{break-inside:auto;border:none}}
+@media print{.toolbar,nav.toc,.pg{display:none}section.chapter{break-inside:auto;border:none}}
 </style>
 </head>
 <body class="both">
@@ -108,7 +108,7 @@ a{color:var(--accent)}
   <button data-mode="zh">中文</button>
 </div>
 
-<div class="layout">
+<div class="book-layout">
 <nav class="toc">
   <b><span class="en">Contents</span><span class="zh"> 目录</span></b>
   <a href="#preface">0 · Preface 序言</a>
@@ -240,16 +240,16 @@ a{color:var(--accent)}
       <text x="112" y="220" class="gt" style="font-size:15px">|+⟩</text>
       <text x="326" y="165" class="gt" style="font-size:15px">y</text>
       <text x="252" y="118" class="gt" style="font-size:15px">|−⟩</text>
-      <defs><marker id="arr" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3b4fd8"/></marker></defs>
-      <line x1="180" y1="165" x2="252" y2="82" stroke="#3b4fd8" stroke-width="3" marker-end="url(#arr)"/>
-      <circle cx="255" cy="78" r="4" fill="#3b4fd8"/>
-      <text x="270" y="70" class="gt" style="font-size:16px;fill:#3b4fd8">|ψ⟩</text>
-      <path d="M180,120 A45,45 0 0 1 209,131" fill="none" stroke="#0f8f7e" stroke-width="1.6"/>
-      <text x="200" y="110" class="gt" style="font-size:14px;fill:#0f8f7e">θ</text>
-      <line x1="180" y1="165" x2="252" y2="185" stroke="#0f8f7e" stroke-dasharray="3 3"/>
-      <line x1="252" y1="82" x2="252" y2="185" stroke="#0f8f7e" stroke-dasharray="3 3"/>
-      <path d="M155,183 A30,10 0 0 0 214,175" fill="none" stroke="#0f8f7e" stroke-width="1.6"/>
-      <text x="190" y="200" class="gt" style="font-size:14px;fill:#0f8f7e">φ</text>
+      <defs><marker id="arr" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--accent)"/></marker></defs>
+      <line x1="180" y1="165" x2="252" y2="82" style="stroke:var(--accent)" stroke-width="3" marker-end="url(#arr)"/>
+      <circle cx="255" cy="78" r="4" style="fill:var(--accent)"/>
+      <text x="270" y="70" class="gt" style="font-size:16px;fill:var(--accent)">|ψ⟩</text>
+      <path d="M180,120 A45,45 0 0 1 209,131" fill="none" style="stroke:var(--accent2)" stroke-width="1.6"/>
+      <text x="200" y="110" class="gt" style="font-size:14px;fill:var(--accent2)">θ</text>
+      <line x1="180" y1="165" x2="252" y2="185" style="stroke:var(--accent2)" stroke-dasharray="3 3"/>
+      <line x1="252" y1="82" x2="252" y2="185" style="stroke:var(--accent2)" stroke-dasharray="3 3"/>
+      <path d="M155,183 A30,10 0 0 0 214,175" fill="none" style="stroke:var(--accent2)" stroke-width="1.6"/>
+      <text x="190" y="200" class="gt" style="font-size:14px;fill:var(--accent2)">φ</text>
     </svg>
     <div class="cap"><span class="en">Figure 2.1 — The Bloch sphere. A qubit state is a point on its surface.</span><span class="zh"> 图 2.1 —— 布洛赫球。量子比特的状态是球面上的一个点。</span></div>
   </div>
