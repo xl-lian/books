@@ -59,6 +59,22 @@ li{margin:.3em 0}
 
 /* hero */
 header.hero{padding:44px 0 18px}
+.experiment-entry {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5em;
+  margin: 0 0 1rem;
+  padding: .65rem 1rem;
+  border-radius: 8px;
+  background: var(--sage);
+  color: var(--bg);
+  font-weight: 700;
+  text-decoration: none;
+}
+body[data-lang="both"] .experiment-entry .zh { color: inherit; margin: 0; }
+.experiment-entry:hover { text-decoration: underline; }
+.experiment-entry:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
 .lede{font-size:1.1rem; color:var(--zh); max-width:none}
 .stats{display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:12px; margin:22px 0 6px}
 .stat{background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:14px 16px}
@@ -174,6 +190,7 @@ footer{padding:26px 0 60px; border-top:1px solid var(--line); color:var(--muted)
 
 <header class="hero">
   <h1><span class="en">CASMI 2026: what to study, and what to skip</span><span class="zh">CASMI 2026：该学什么，不该学什么</span></h1>
+  <a class="experiment-entry" href="experiments.html" data-guide target="_top"><span class="zh">打开实验指南</span><span class="en">Open experiment guide</span><span aria-hidden="true">→</span></a>
   <nav id="contents" aria-labelledby="contents-heading">
     <h2 id="contents-heading"><span class="en">Contents and prerequisites</span><span class="zh">目录与先修知识</span></h2>
     <p><span class="en">New to structure identification? Start with spectra (1), then learn to compare structures (2) and check which differences the scorer counts (4). Use natural-product modifications (3) to explain analogs. Once you can follow one molecule, study ranking (5) and evaluate it across a set (6).</span><span class="zh">第一次做结构鉴定，可以先读谱（1），再学会比较结构（2），弄清哪些差异影响判分（4）。遇到天然产物类似物时，用骨架与修饰（3）解释质量差。能看懂单个分子后，再学候选排序（5）和整组实验评估（6）。</span></p>
