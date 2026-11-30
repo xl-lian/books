@@ -1,4 +1,4 @@
-const shelf = document.querySelector('ul');
+const shelf = document.querySelector('main');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 let opening = false;
 

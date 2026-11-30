@@ -1,0 +1,15 @@
+.shelf-navigation {
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .25rem 1rem;
+  padding: .5rem max(1rem, 5vw);
+  background: #242426;
+  border-bottom: 1px solid #4a474d;
+  font: 500 14px/1.5 system-ui, sans-serif;
+}
+.shelf-navigation a { display: inline-block; color: #a6bac5; padding: .3em 0; text-decoration: none; }
+.shelf-navigation a.close-book { color: #d4a09a; margin-right: auto; }
+.shelf-navigation a:hover, .shelf-navigation a:focus-visible { text-decoration: underline; }
+@media print { .shelf-navigation { display: none; } }

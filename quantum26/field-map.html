@@ -1,0 +1,1517 @@
+<!doctype html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VQCC Field Map</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=JetBrains+Mono:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&family=Noto+Sans+SC:wght@400;500;700&display=swap">
+<style>
+/* Layout: one column at 70% of the window (full width below 1280px). A map at a glance (the shared core
+   feeding three task columns), then one row per field: name left, notes right (plain words, what to study,
+   what it lets you decide). Then the order, the claim checklist, a skip grid and a book table.
+   Dark only, same palette and type as the study path; task colors as on the intro page. */
+:root {
+  --paper: #141618; --panel: #1C1F22; --tint: #25292D; --ink: #E7E9E6; --muted: #A2A8A4;
+  --rule: #33383D; --wire: #6C747A; --on-gate: #141618;
+  --blue: #7AA8D6; --blue-tint: #1B2A38; --copper: #A8BC93; --copper-tint: #242C21; --gold: #E0C46C;
+  --s-inv: #7AA8D6; --s-dqi: #E09452; --s-dft: #6CC08E;
+  --display: 'Archivo', 'Helvetica Neue', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', Arial, sans-serif;
+  --body: 'Source Serif 4', Georgia, 'Songti SC', 'Noto Serif SC', serif;
+  --cjk: 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', 'Microsoft YaHei', system-ui, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, Menlo, Consolas, 'PingFang SC', 'Noto Sans SC', monospace;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: 68px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.62 var(--body); }
+
+/* Show only the active language. */
+html[data-lang="en"] body [lang="zh"],
+html[data-lang="zh"] body [lang="en"] { display: none !important; }
+html[data-lang="zh"] body { font-family: var(--cjk); line-height: 1.85; font-size: 16.5px; }
+html[data-lang="zh"] h1, html[data-lang="zh"] h2 { letter-spacing: 0; }
+
+a { color: var(--blue); text-underline-offset: 3px; }
+a:hover { color: var(--ink); }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--copper); outline-offset: 2px; }
+code, .mono { font-family: var(--mono); font-size: .86em; }
+strong, b { color: var(--ink); font-weight: 650; }
+sub, sup { line-height: 0; }
+
+/* The 70% column. Gutters sit on each wrapper so the header band can span the full width. */
+.wrap {
+  width: 100%; margin-inline: auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+@media (min-width: 1280px) { .wrap { width: 70%; } }
+
+/* ---------- Header ---------- */
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--paper); }
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--paper); border-bottom: 1px solid var(--rule); }
+.bar .wrap { display: flex; align-items: center; gap: 20px; padding-block: 10px; }
+.brand { font: 600 13px/1 var(--mono); color: var(--copper); letter-spacing: .04em; white-space: nowrap; text-decoration: none; }
+.toc { display: flex; gap: 18px; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; font: 500 13.5px/1 var(--display); }
+.toc::-webkit-scrollbar { display: none; }
+.toc a { color: var(--muted); text-decoration: none; white-space: nowrap; padding: 6px 0; }
+.toc a:hover { color: var(--ink); }
+.langs { display: flex; flex: none; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+.langs button { background: none; border: 0; color: var(--muted); font: 600 13px/1 var(--display); padding: 8px 12px; cursor: pointer; }
+.langs button + button { border-left: 1px solid var(--rule); }
+.langs button:hover { color: var(--ink); }
+.langs button[aria-pressed="true"] { background: var(--copper-tint); color: var(--copper); }
+@media (max-width: 560px) { .toc { display: none; } .bar .wrap { justify-content: space-between; } }
+
+/* ---------- Type ---------- */
+h1, h2, h3, h4 { font-family: var(--display); margin: 0; text-wrap: balance; }
+h1 { font-stretch: 108%; font-weight: 760; font-size: clamp(32px, 4.2vw, 52px); line-height: 1.04; letter-spacing: -0.018em; }
+h2 { font-stretch: 100%; font-weight: 700; font-size: clamp(24px, 2.6vw, 32px); line-height: 1.14; letter-spacing: -0.01em; }
+h3 { font-weight: 680; font-size: 20px; line-height: 1.25; }
+p { margin: 0; }
+.eyebrow { font: 500 12px/1.4 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--copper); }
+.label { font: 500 11px/1.4 var(--mono); letter-spacing: .11em; text-transform: uppercase; color: var(--muted); }
+html[data-lang="zh"] .label, html[data-lang="zh"] .eyebrow { letter-spacing: .06em; }
+.lead { color: var(--muted); }
+.note { font: 12.5px/1.6 var(--mono); color: var(--muted); }
+
+/* ---------- Hero ---------- */
+.hero { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 44px; align-items: end; padding-block: 52px 8px; }
+.hero > div { min-width: 0; display: grid; gap: 18px; }
+.dek { font-size: 19px; color: var(--muted); }
+html[data-lang="zh"] .dek { font-size: 17.5px; }
+.depth { background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; padding: 20px 22px; display: grid; gap: 10px; min-width: 0; }
+.depth p, .depth li { font-size: 15.5px; }
+.depth ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.depth hr { border: 0; border-top: 1px solid var(--rule); margin: 4px 0; width: 100%; }
+@media (max-width: 900px) { .hero { grid-template-columns: minmax(0, 1fr); gap: 24px; } }
+
+/* ---------- Sections ---------- */
+section { margin-top: 64px; padding-top: 28px; border-top: 1px solid var(--rule); display: grid; gap: 14px; }
+section > header { display: grid; gap: 10px; }
+section.task { border-top: 2px solid var(--task); }
+.task-inv { --task: var(--s-inv); } .task-dqi { --task: var(--s-dqi); } .task-dft { --task: var(--s-dft); }
+.taskname { font: 600 14px/1.3 var(--mono); color: var(--task, var(--copper)); }
+/* Single-column grids must be allowed to shrink, or a long line widens them past the screen. */
+section, section > header, .notes, .idea, .decide, .band, .col { grid-template-columns: minmax(0, 1fr); }
+
+/* ---------- The map at a glance: one band for the core, three columns under it ---------- */
+.map { display: grid; grid-template-columns: minmax(0, 1fr); margin-top: 6px; }
+.band, .col { background: var(--panel); border: 1px solid var(--rule); border-top: 2px solid var(--task); border-radius: 6px; padding: 18px 20px 20px; display: grid; gap: 12px; align-content: start; min-width: 0; }
+.band { --task: var(--copper); }
+/* The base layer: the study notes, one slim band above the core. */
+.band.base { --task: var(--wire); gap: 8px; }
+.band.base p { font-size: 15.5px; color: var(--muted); }
+.band.base a.go { font: 600 13px/1.5 var(--mono); white-space: nowrap; margin-left: 4px; }
+.stem1 { display: grid; justify-items: center; height: 24px; }
+.stem1 i { width: 2px; background: var(--rule); }
+.col.t-inv { --task: var(--s-inv); } .col.t-dqi { --task: var(--s-dqi); } .col.t-dft { --task: var(--s-dft); }
+.tag { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.tag .name { font: 600 14px/1.3 var(--mono); color: var(--task); }
+.tag .dom { font: 500 11px/1.4 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.col .what { font-size: 15.5px; }
+.col .price { font: 600 14px/1.5 var(--mono); color: var(--task); }
+.col .rate { font: 12.5px/1.5 var(--mono); color: var(--muted); }
+.stems { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; height: 24px; }
+.stems i { width: 2px; background: var(--rule); justify-self: center; }
+.cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.chips { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.chips li { min-width: 0; }
+.chips a { display: grid; grid-template-columns: 1.9rem minmax(0, 1fr); gap: 8px; align-items: baseline; height: 100%; padding: 10px 12px; background: var(--paper); border: 1px solid var(--rule); border-radius: 6px; color: var(--ink); text-decoration: none; }
+.chips a:hover { border-color: var(--task); background: var(--tint); }
+.chips .n { font: 600 12px/1.5 var(--mono); color: var(--task); }
+.chips .t { font: 600 14.5px/1.35 var(--display); }
+.band .chips { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.band .chips a { grid-template-columns: minmax(0, 1fr); gap: 2px; align-content: start; }
+@media (max-width: 900px) {
+  .stems, .stem1 { display: none; }
+  .map { gap: 16px; }
+  .cols { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .band .chips { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 520px) { .band .chips { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- Task facts: four cells under each task heading ---------- */
+dl.facts { margin: 6px 0 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--rule); border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+dl.facts > div { background: var(--panel); padding: 14px 16px; display: grid; gap: 4px; align-content: start; min-width: 0; }
+dl.facts dt { font: 500 11px/1.4 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+html[data-lang="zh"] dl.facts dt { letter-spacing: .06em; }
+dl.facts dd { margin: 0; font: 600 14px/1.5 var(--mono); color: var(--ink); overflow-wrap: anywhere; }
+dl.facts dd.f { color: var(--task); }
+@media (max-width: 900px) { dl.facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { dl.facts { grid-template-columns: minmax(0, 1fr); } }
+.stand { font-size: 15.5px; color: var(--muted); }
+
+/* ---------- Field rows: name left, notes right ---------- */
+.rows { display: grid; grid-template-columns: minmax(0, 1fr); }
+.item { display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); gap: 36px; padding-block: 30px; border-top: 1px solid var(--rule); }
+.item:first-child { border-top: 0; padding-top: 14px; }
+.item > div { min-width: 0; }
+.item .idx { font: 600 13px/1 var(--mono); color: var(--task, var(--copper)); display: block; margin-bottom: 10px; }
+.item .only { display: inline-block; margin-top: 10px; padding: 3px 8px; border: 1px solid var(--rule); border-radius: 4px; font: 500 11px/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.aka { display: block; margin-top: 8px; font: 12.5px/1.55 var(--mono); color: var(--muted); }
+.notes { display: grid; gap: 16px; }
+.notes > * { min-width: 0; }
+.notes ul { margin: 0; padding-left: 20px; display: grid; gap: 7px; }
+.idea { display: grid; gap: 6px; }
+.decide { background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; padding: 14px 16px; display: grid; gap: 6px; }
+.decide .label { color: var(--task, var(--copper)); }
+.see { display: flex; flex-wrap: wrap; gap: 6px 16px; font: 12.5px/1.5 var(--mono); color: var(--muted); }
+.see a { white-space: nowrap; }
+@media (max-width: 760px) { .item { grid-template-columns: minmax(0, 1fr); gap: 14px; } }
+/* On a phone a long link label must be allowed to wrap, or it widens the page. */
+@media (max-width: 560px) { .see a { white-space: normal; } }
+
+/* ---------- Route: three stops on one line ---------- */
+.route { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
+.route li { position: relative; padding-top: 30px; display: grid; gap: 6px; align-content: start; min-width: 0; }
+.route li::before { content: ""; position: absolute; top: 4px; left: 0; width: 14px; height: 14px; border-radius: 50%; background: var(--dot); box-shadow: 0 0 0 4px var(--paper); z-index: 1; }
+.route li::after { content: ""; position: absolute; top: 10px; left: 0; right: -28px; height: 2px; background: var(--rule); }
+.route li:last-child::after { right: 0; background: linear-gradient(90deg, var(--rule), transparent); }
+.route .s1 { --dot: var(--copper); }
+.route .s2 { --dot: conic-gradient(var(--s-inv) 0 33.3%, var(--s-dqi) 0 66.6%, var(--s-dft) 0); }
+.route .s3 { --dot: var(--ink); }
+.route .when { font: 500 12px/1.3 var(--mono); color: var(--muted); letter-spacing: .04em; }
+.route p { font-size: 15.5px; color: var(--muted); }
+@media (max-width: 760px) {
+  .route { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+  .route li { padding-top: 0; padding-left: 30px; }
+  .route li::before { top: 2px; }
+  .route li::after { top: 18px; left: 6px; right: auto; width: 2px; height: calc(100% + 10px); }
+  .route li:last-child::after { display: none; }
+}
+
+/* ---------- Claim checklist: numbered, because the order is the point ---------- */
+ol.steps { list-style: none; margin: 6px 0 0; padding: 0; counter-reset: st; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 40px; }
+ol.steps > li { counter-increment: st; display: grid; grid-template-columns: 2rem minmax(0, 1fr); gap: 4px 12px; align-content: start; }
+ol.steps > li::before { content: counter(st); grid-row: 1 / span 4; width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--copper); color: var(--copper); font: 600 12px/22px var(--mono); text-align: center; margin-top: 1px; }
+ol.steps > li > * { grid-column: 2; min-width: 0; }
+ol.steps h3 { font-size: 17px; }
+ol.steps p { font-size: 15.5px; color: var(--muted); }
+@media (max-width: 760px) { ol.steps { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- Skip grid ---------- */
+.skip { list-style: none; margin: 6px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--rule); border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+.skip li { background: var(--paper); padding: 16px 18px; display: grid; gap: 4px; align-content: start; min-width: 0; }
+.skip .what { font: 600 15.5px/1.35 var(--display); color: var(--ink); text-decoration: line-through; text-decoration-color: var(--wire); text-decoration-thickness: 1px; }
+.skip .why { font-size: 14.5px; color: var(--muted); }
+@media (max-width: 1500px) { .skip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .skip { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- Book table ---------- */
+.scroll { overflow-x: auto; min-width: 0; }
+table { border-collapse: collapse; width: 100%; font-size: 15.5px; }
+th, td { text-align: left; padding: 11px 18px 11px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font: 500 11px/1.4 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+html[data-lang="zh"] th { letter-spacing: .06em; }
+.books .code { font: 600 13px/1.6 var(--mono); color: var(--copper); white-space: nowrap; margin-right: 6px; }
+td.book i { font-style: italic; color: var(--ink); }
+td.for { color: var(--muted); }
+.books { min-width: 640px; }
+
+/* ---------- Study-notes table: chapter, what it gives, which fields it feeds ---------- */
+.chapters { min-width: 700px; }
+.chapters td.ch { min-width: 15rem; }
+.chapters td.ch a { display: block; text-decoration: none; color: var(--ink); font: 600 15px/1.5 var(--display); }
+.chapters td.ch a:hover { color: var(--blue); }
+.chapters td.ch .num { font: 600 13px/1.6 var(--mono); color: var(--copper); margin-right: 8px; }
+.chapters td.gives { color: var(--muted); }
+.chapters td.feeds { font: 600 13px/1.8 var(--mono); white-space: nowrap; }
+.chapters td.feeds a { text-decoration: none; margin-right: 10px; }
+.chapters td.feeds a:hover { text-decoration: underline; }
+.k-core { color: var(--copper); } .k-inv { color: var(--s-inv); } .k-dqi { color: var(--s-dqi); } .k-dft { color: var(--s-dft); }
+.chapters tr.bg td.ch a { color: var(--muted); font-weight: 500; }
+
+footer { margin-top: 64px; padding-block: 22px 56px; border-top: 1px solid var(--rule); }
+footer p { font: 12.5px/1.6 var(--mono); color: var(--muted); }
+</style>
+<link rel="stylesheet" href="../competition-book.css">
+</head>
+<body>
+<div class="shelf-navigation" role="navigation" aria-label="书籍导航"><a class="close-book" href="../?close=quantum26">‹ 合上书</a> <a href="quantum_computing_study_notes.html">主书</a></div>
+
+<div class="bar">
+  <div class="wrap">
+    <a class="brand" href="#top"><span lang="en">quantum26 · Field map</span><span lang="zh">quantum26 · 学科地图</span></a>
+    <nav class="toc" aria-label="Sections">
+      <a href="#map"><span lang="en">Map</span><span lang="zh">总览</span></a>
+      <a href="#notes"><span lang="en">Base</span><span lang="zh">基础</span></a>
+      <a href="#core"><span lang="en">Core</span><span lang="zh">核心</span></a>
+      <a href="#invsqrt">invsqrt</a>
+      <a href="#dqi">dqi</a>
+      <a href="#dfthcsos">dfthcsos</a>
+      <a href="#order"><span lang="en">Order</span><span lang="zh">顺序</span></a>
+      <a href="#claims"><span lang="en">Claims</span><span lang="zh">检验改进</span></a>
+      <a href="#skip"><span lang="en">Skip</span><span lang="zh">可跳过</span></a>
+      <a href="#books"><span lang="en">Books</span><span lang="zh">书</span></a>
+    </nav>
+    <div class="langs" role="group" aria-label="Language / 语言">
+      <button type="button" id="lang-en" data-set="en" aria-pressed="true">English</button>
+      <button type="button" id="lang-zh" data-set="zh" aria-pressed="false">中文</button>
+    </div>
+  </div>
+</div>
+
+<main class="wrap" id="top">
+
+  <div class="hero">
+    <div>
+      <p class="eyebrow"><span lang="en">VQCC · what to learn to guide the agent</span><span lang="zh">VQCC · 指挥智能体需要学什么</span></p>
+      <h1><span lang="en">The fields behind the three tasks</span><span lang="zh">三个任务背后的学科</span></h1>
+      <p class="dek" lang="en">Almost none of it is quantum physics. There is one shared core that all three tasks use. After that, each task rests on a few classical subjects: computer arithmetic for invsqrt, error-correcting codes for dqi, and fitting plus compression for dfthcsos.</p>
+      <p class="dek" lang="zh">这里面几乎没有量子物理。三个任务共用一个核心；在它之上，每个任务各自依靠几门经典学科：invsqrt 靠计算机算术，dqi 靠纠错码，dfthcsos 靠拟合与压缩。</p>
+      <p class="dek" lang="en">This page names each field, says in plain words what it is, lists what to study inside it, and says which decisions it lets you make when you direct the agent loop.</p>
+      <p class="dek" lang="zh">本页给出每门学科的名字，用大白话说明它是什么，列出里面该学哪些内容，并说明学了它之后，你在指挥智能体循环时能做哪些判断。</p>
+    </div>
+    <aside class="depth">
+      <p class="label"><span lang="en">How deep to go</span><span lang="zh">要学多深</span></p>
+      <p lang="en">You do not need to master these in the academic sense. You need each one well enough to do three things: read a task brief, check that a claimed gain adds up, and choose between two directions the agent proposes.</p>
+      <p lang="zh">不需要达到学术意义上的“精通”。每门学到能做三件事就够了：读得懂任务简报；能核对一个声称的改进在数字上是否成立；智能体提出两个方向时，能选出一个。</p>
+      <hr>
+      <p class="label"><span lang="en">How to read a field</span><span lang="zh">每门学科怎么读</span></p>
+      <ul lang="en">
+        <li><b>In plain words:</b> what the field is about.</li>
+        <li><b>What to study inside it:</b> the few topics that matter here. The rest of the textbook can wait.</li>
+        <li><b>What it lets you decide:</b> the judgment it gives you, with a real number from the circuits submitted now (version 30, public leaderboard 33.24).</li>
+        <li><b>Learn it in:</b> links to the matching chapter of your study notes (written in Chinese), then to your study path and field guide.</li>
+        <li>Each name is given in English and in Chinese, so you can search for books and courses in both.</li>
+      </ul>
+      <ul lang="zh">
+        <li><b>用大白话说：</b>这门学科讲什么。</li>
+        <li><b>里面该学什么：</b>只列这里用得上的几个主题，教科书的其余部分可以先放着。</li>
+        <li><b>它让你能判断什么：</b>学了它你能做的判断，配一个来自现在所提交线路的真实数字（第 30 版，公开排行榜 33.24）。</li>
+        <li><b>在这里学：</b>先链接到你的学习笔记里对应的章节，再到学习路线和图解指南。</li>
+        <li>每个名字都给出中英文，方便你用两种语言找书和课程。</li>
+      </ul>
+    </aside>
+  </div>
+
+  <!-- ===================== Map ===================== -->
+  <section id="map">
+    <header>
+      <h2><span lang="en">The map at a glance</span><span lang="zh">一眼看全</span></h2>
+      <p class="lead" lang="en">17 fields on one base: 4 that every task needs, and 13 that belong to one task each. Click a field to jump to it.</p>
+      <p class="lead" lang="zh">同一个基础之上的 17 门学科：4 门三个任务都要用，另外 13 门各属于一个任务。点任何一门可以跳到它的说明。</p>
+    </header>
+
+    <div class="map">
+      <div class="band base">
+        <div class="tag">
+          <span class="name"><span lang="en">Base knowledge</span><span lang="zh">基础知识</span></span>
+          <span class="dom"><span lang="en">your study notes · 29 chapters · in Chinese</span><span lang="zh">你的学习笔记 · 29 章</span></span>
+        </div>
+        <p lang="en">Qubits, amplitudes and phase, gates, reversible logic, Clifford and T gates, QROM, KickMix, Hamiltonians and phase estimation, then one chapter for each classical subject. <a class="go" href="#notes">Which chapter feeds which field ↓</a></p>
+        <p lang="zh">量子比特、振幅与相位、量子门、可逆逻辑、Clifford 门与 T 门、QROM、KickMix、Hamiltonian 与相位估计，然后每门经典学科各一章。<a class="go" href="#notes">哪一章支撑哪门学科 ↓</a></p>
+      </div>
+
+      <div class="stem1" aria-hidden="true"><i></i></div>
+
+      <div class="band">
+        <div class="tag">
+          <span class="name"><span lang="en">Shared core</span><span lang="zh">共同核心</span></span>
+          <span class="dom"><span lang="en">every task · about 12 hours</span><span lang="zh">每个任务都用 · 约 12 小时</span></span>
+        </div>
+        <ul class="chips">
+          <li><a href="#core-1"><span class="n">C1</span><span class="t"><span lang="en">The fault-tolerant cost model</span><span lang="zh">容错成本模型</span></span></a></li>
+          <li><a href="#core-2"><span class="n">C2</span><span class="t"><span lang="en">Reversible computing</span><span lang="zh">可逆计算</span></span></a></li>
+          <li><a href="#core-3"><span class="n">C3</span><span class="t"><span lang="en">Measurement-based uncomputation, phase kickback</span><span lang="zh">基于测量的反计算、相位反冲</span></span></a></li>
+          <li><a href="#core-4"><span class="n">C4</span><span class="t"><span lang="en">Quantum arithmetic circuits</span><span lang="zh">量子算术线路</span></span></a></li>
+        </ul>
+      </div>
+
+      <div class="stems" aria-hidden="true"><i></i><i></i><i></i></div>
+
+      <div class="cols">
+        <div class="col t-inv">
+          <div class="tag">
+            <span class="name">invsqrt</span>
+            <span class="dom"><span lang="en">Fusion energy</span><span lang="zh">聚变能源</span></span>
+          </div>
+          <p class="what" lang="en">Compute 1/√x and write it as a phase.</p>
+          <p class="what" lang="zh">算出 1/√x，并把它写成相位。</p>
+          <p class="price">Q × (Toffolis + T/4)</p>
+          <ul class="chips">
+            <li><a href="#inv-1"><span class="n">I1</span><span class="t"><span lang="en">Computer arithmetic</span><span lang="zh">计算机算术</span></span></a></li>
+            <li><a href="#inv-2"><span class="n">I2</span><span class="t"><span lang="en">Fixed-point error analysis</span><span lang="zh">定点数误差分析</span></span></a></li>
+            <li><a href="#inv-3"><span class="n">I3</span><span class="t"><span lang="en">Function approximation</span><span lang="zh">函数逼近</span></span></a></li>
+            <li><a href="#inv-4"><span class="n">I4</span><span class="t"><span lang="en">Rotation synthesis</span><span lang="zh">旋转门合成</span></span></a></li>
+          </ul>
+          <p class="rate"><span lang="en">1 qubit ≈ 45 Toffolis · about 12 hours</span><span lang="zh">1 个量子比特 ≈ 45 个 Toffoli · 约 12 小时</span></p>
+        </div>
+
+        <div class="col t-dqi">
+          <div class="tag">
+            <span class="name">dqi</span>
+            <span class="dom"><span lang="en">Combinatorial optimization</span><span lang="zh">组合优化</span></span>
+          </div>
+          <p class="what" lang="en">A decoder for damaged data that can run backwards.</p>
+          <p class="what" lang="zh">一个可以倒着运行的纠错译码器。</p>
+          <p class="price">R(ε₊) × Q² × T</p>
+          <ul class="chips">
+            <li><a href="#dqi-1"><span class="n">D1</span><span class="t"><span lang="en">Finite fields GF(2ᵐ)</span><span lang="zh">有限域 GF(2ᵐ)</span></span></a></li>
+            <li><a href="#dqi-2"><span class="n">D2</span><span class="t"><span lang="en">Algebraic coding theory</span><span lang="zh">代数编码理论</span></span></a></li>
+            <li><a href="#dqi-3"><span class="n">D3</span><span class="t"><span lang="en">In-place reversible design</span><span lang="zh">原地可逆设计</span></span></a></li>
+            <li><a href="#dqi-4"><span class="n">D4</span><span class="t"><span lang="en">Statistics of rare failures</span><span lang="zh">罕见失败的统计</span></span></a></li>
+          </ul>
+          <p class="rate"><span lang="en">1 qubit ≈ 700 Toffolis · about 15 hours</span><span lang="zh">1 个量子比特 ≈ 700 个 Toffoli · 约 15 小时</span></p>
+        </div>
+
+        <div class="col t-dft">
+          <div class="tag">
+            <span class="name">dfthcsos</span>
+            <span class="dom"><span lang="en">Quantum chemistry · FeMoCo</span><span lang="zh">量子化学 · FeMoCo</span></span>
+          </div>
+          <p class="what" lang="en">Compress a molecule’s energy table, then load it cheaply.</p>
+          <p class="what" lang="zh">压缩一个分子的能量表，再便宜地加载。</p>
+          <p class="price">λ<sub>eff</sub> × T × Q</p>
+          <ul class="chips">
+            <li><a href="#dft-1"><span class="n">F1</span><span class="t"><span lang="en">Linear algebra and tensor factorization</span><span lang="zh">线性代数与张量分解</span></span></a></li>
+            <li><a href="#dft-2"><span class="n">F2</span><span class="t"><span lang="en">Numerical optimization</span><span lang="zh">数值优化</span></span></a></li>
+            <li><a href="#dft-3"><span class="n">F3</span><span class="t"><span lang="en">Quantization</span><span lang="zh">量化</span></span></a></li>
+            <li><a href="#dft-4"><span class="n">F4</span><span class="t"><span lang="en">Boolean function synthesis</span><span lang="zh">布尔函数的逻辑综合</span></span></a></li>
+            <li><a href="#dft-5"><span class="n">F5</span><span class="t"><span lang="en">Block encoding and qubitization</span><span lang="zh">块编码与量子比特化</span></span></a></li>
+          </ul>
+          <p class="rate"><span lang="en">1 qubit ≈ 32 Toffolis · about 20 hours</span><span lang="zh">1 个量子比特 ≈ 32 个 Toffoli · 约 20 小时</span></p>
+        </div>
+      </div>
+    </div>
+    <p class="note" lang="en">Q is the number of qubits in use at the busiest moment. T is the number of Toffoli gates per run. “1 qubit ≈ 45 Toffolis” is the exchange rate: removing one qubit is worth as much as removing that many Toffolis.</p>
+    <p class="note" lang="zh">Q 是最忙的时刻同时在用的量子比特数。T 是每次运行的 Toffoli 门数。“1 个量子比特 ≈ 45 个 Toffoli”是汇率：去掉一个量子比特，和去掉这么多个 Toffoli 一样值钱。</p>
+  </section>
+
+  <!-- ===================== Base: the study notes ===================== -->
+  <section id="notes">
+    <header>
+      <p class="taskname"><span lang="en">Base · before the fields</span><span lang="zh">基础 · 在各门学科之前</span></p>
+      <h2><span lang="en">The base: your study notes</span><span lang="zh">打底：你的学习笔记</span></h2>
+      <p class="lead" lang="en">Your <a href="quantum_computing_study_notes.html">study notes</a> (量子计算学习笔记, written in Chinese) hold the base knowledge that the fields below build on: the quantum side first, then one chapter per classical subject. This table says which chapter feeds which field, so you can reread the right chapter before you start a field.</p>
+      <p class="lead" lang="zh">你的<a href="quantum_computing_study_notes.html">《量子计算学习笔记》</a>里有下面这些学科所依赖的基础：先是量子这一面，然后每门经典学科各一章。这张表说明哪一章支撑哪门学科，学某一门之前可以先重读对应的章节。</p>
+    </header>
+    <div class="scroll">
+      <table class="chapters">
+        <thead>
+          <tr>
+            <th><span lang="en">Chapter of the notes</span><span lang="zh">笔记的章节</span></th>
+            <th><span lang="en">What it gives you</span><span lang="zh">它给你什么</span></th>
+            <th><span lang="en">Feeds</span><span lang="zh">支撑</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="ch">
+              <a href="quantum_computing_study_notes.html#qubit"><span class="num">01</span><span lang="en">Qubits and quantum states</span><span lang="zh">量子比特与量子态</span></a>
+              <a href="quantum_computing_study_notes.html#phase"><span class="num">03</span><span lang="en">Measurement, amplitudes and phase</span><span lang="zh">测量、复振幅与相位</span></a>
+            </td>
+            <td class="gives"><span lang="en">Amplitudes, phase and interference. This is the ground under “an answer can end as a phase”.</span><span lang="zh">振幅、相位与干涉。“答案可以以相位的形式留下来”这句话的根据就在这里。</span></td>
+            <td class="feeds"><a class="k-core" href="#core-3">C3</a></td>
+          </tr>
+          <tr>
+            <td class="ch">
+              <a href="quantum_computing_study_notes.html#gates"><span class="num">04</span><span lang="en">Unitary matrices and common gates</span><span lang="zh">酉矩阵与常见量子门</span></a>
+            </td>
+            <td class="gives"><span lang="en">The gates by name (X, CNOT, CZ, Toffoli, S, T), and why every gate can be run backwards.</span><span lang="zh">各种门的名字（X、CNOT、CZ、Toffoli、S、T），以及为什么每个门都能倒着运行。</span></td>
+            <td class="feeds"><a class="k-core" href="#core-1">C1</a><a class="k-core" href="#core-2">C2</a></td>
+          </tr>
+          <tr>
+            <td class="ch">
+              <a href="quantum_computing_study_notes.html#reversible"><span class="num">07</span><span lang="en">XOR, AND, Toffoli and ancillas</span><span lang="zh">XOR、AND、Toffoli 与辅助位</span></a>
+            </td>
+            <td class="gives"><span lang="en">The reversible AND, ancillas (this page calls them scratch qubits) and uncomputation.</span><span lang="zh">可逆的“与”、辅助位（本页叫草稿比特）和反计算。</span></td>
+            <td class="feeds"><a class="k-core" href="#core-2">C2</a><a class="k-core" href="#core-4">C4</a></td>
+          </tr>
+          <tr>
+            <td class="ch">
+              <a href="quantum_computing_study_notes.html#clifford"><span class="num">09</span><span lang="en">Clifford gates and Gottesman–Knill</span><span lang="zh">Clifford 门与 Gottesman–Knill</span></a>
+              <a href="quantum_computing_study_notes.html#phase-cost"><span class="num">12</span><span lang="en">Phase encoding and T-gate cost</span><span lang="zh">相位编码与 T 门成本</span></a>
+            </td>
+            <td class="gives"><span lang="en">Why Clifford gates are cheap and T gates are not; one rotation per bit of a number; why a fine rotation costs many T gates.</span><span lang="zh">为什么 Clifford 门便宜而 T 门贵；一个数的每一位对应一次旋转；为什么精细旋转要花很多 T 门。</span></td>
+            <td class="feeds"><a class="k-core" href="#core-1">C1</a><a class="k-core" href="#core-3">C3</a><a class="k-inv" href="#inv-4">I4</a></td>
+          </tr>
+          <tr>
+            <td class="ch">
+              <a href="quantum_computing_study_notes.html#qrom"><span class="num">11</span><span lang="en">QROM, the quantum read-only memory</span><span lang="zh">QROM：量子只读存储器</span></a>
+            </td>
+            <td class="gives"><span lang="en">Table lookup with the address in superposition, and why the lookup is uncomputed afterwards.</span><span lang="zh">地址处于叠加态时的查表，以及查完之后为什么要反计算。</span></td>
+            <td class="feeds"><a class="k-core" href="#core-4">C4</a><a class="k-dft" href="#dft-4">F4</a></td>
+          </tr>
+          <tr>
+            <td class="ch">
+              <a href="quantum_computing_study_notes.html#kickmix"><span class="num">13</span><span lang="en">KickMix: basis-state paths and phase</span><span lang="zh">KickMix：计算基轨迹与相位</span></a>
+            </td>
+            <td class="gives"><span lang="en">Why these circuits can be followed one bit string at a time, and HMR, the uncompute by measurement.</span><span lang="zh">为什么这类线路可以一个比特串一个比特串地跟踪；以及 HMR，也就是用测量来反计算。</span></td>
+            <td class="feeds"><a class="k-core" href="#core-3">C3</a></td>
+          </tr>
+          <tr>
+            <td class="ch">
+              <a href="quantum_computing_study_notes.html#error"><span class="num">08</span><span lang="en">Parity checks, the Hamming code and error correction</span><span lang="zh">奇偶校验、汉明码与量子纠错</span></a>
+            </td>
+            <td class="gives"><span lang="en">The syndrome idea on a small code: a summary that points at the damaged bit. Reed–Solomon decoding is the large version.</span><span lang="zh">在一个小码上理解“综合征”（本页叫伴随式）：一个指向受损比特的摘要。Reed–Solomon 译码是它的放大版。</span></td>
+            <td class="feeds"><a class="k-dqi" href="#dqi-2">D2</a></td>
+          </tr>
+          <tr>
+            <td class="ch">
+              <a href="quantum_computing_study_notes.html#rotation"><span class="num">05</span><span lang="en">The RX, RY and RZ rotation gates</span><span lang="zh">RX、RY、RZ 旋转门</span></a>
+            </td>
+            <td class="gives"><span lang="en">RZ turns a phase. The RY matrix is the same kind of two-by-two rotation that a Givens rotation applies to two coordinates.</span><span lang="zh">RZ 改变相位。RY 的矩阵和 Givens 旋转作用在两个坐标上的 2×2 旋转是同一类矩阵。</span></td>
+            <td class="feeds"><a class="k-inv" href="#inv-4">I4</a><a class="k-dft" href="#dft-1">F1</a></td>
+          </tr>
+          <tr>
+            <td class="ch">
+              <a href="quantum_computing_study_notes.html#hamiltonian"><span class="num">14</span><span lang="en">Hamiltonian, energy and phase</span><span lang="zh">Hamiltonian、能量与相位演化</span></a>
+              <a href="quantum_computing_study_notes.html#block-qpe"><span class="num">15</span><span lang="en">Block encoding, qubitization and QPE</span><span lang="zh">Block Encoding、Qubitization 与 QPE</span></a>
+            </td>
+            <td class="gives"><span lang="en">Why energy shows up as a phase, the Coulomb 1/r term that invsqrt computes, and the chain from Hamiltonian to phase estimation.</span><span lang="zh">为什么能量会表现为相位；invsqrt 要算的库仑 1/r 项；以及从 Hamiltonian 到相位估计的整条链。</span></td>
+            <td class="feeds"><a class="k-dft" href="#dft-5">F5</a><a class="k-inv" href="#invsqrt">invsqrt</a></td>
+          </tr>
+          <tr>
+            <td class="ch">
+              <a href="quantum_computing_study_notes.html#classical"><span class="num">17</span><span lang="en">The classical subjects at a glance</span><span lang="zh">经典学科总览</span></a>
+            </td>
+            <td class="gives"><span lang="en">Which classical subjects each task rests on, with the three cost formulas.</span><span lang="zh">三个任务各靠哪些经典学科，以及三个成本公式。</span></td>
+            <td class="feeds"><a class="k-inv" href="#invsqrt">invsqrt</a><a class="k-dqi" href="#dqi">dqi</a><a class="k-dft" href="#dfthcsos">dfthcsos</a></td>
+          </tr>
+          <tr>
+            <td class="ch">
+              <a href="quantum_computing_study_notes.html#arithmetic"><span class="num">18</span><span lang="en">Computer arithmetic</span><span lang="zh">计算机算术</span></a>
+              <a href="quantum_computing_study_notes.html#fixed-point"><span class="num">19</span><span lang="en">Fixed point and error budgets</span><span lang="zh">定点数与误差预算</span></a>
+              <a href="quantum_computing_study_notes.html#approx"><span class="num">20</span><span lang="en">Function approximation</span><span lang="zh">函数逼近</span></a>
+            </td>
+            <td class="gives"><span lang="en">Adding, shifting, multiplying and digit-by-digit roots; how truncation errors add up; tables, Horner’s rule and Newton’s method. Each with a small worked example.</span><span lang="zh">加法、移位、乘法和逐位开方；截断误差怎样累加；查表、Horner 法则和牛顿法。每章都有一个能手算的小例子。</span></td>
+            <td class="feeds"><a class="k-inv" href="#inv-1">I1</a><a class="k-inv" href="#inv-2">I2</a><a class="k-inv" href="#inv-3">I3</a></td>
+          </tr>
+          <tr>
+            <td class="ch">
+              <a href="quantum_computing_study_notes.html#gf"><span class="num">21</span><span lang="en">Finite fields GF(2ᵐ)</span><span lang="zh">有限域 GF(2ᵐ)</span></a>
+              <a href="quantum_computing_study_notes.html#rs"><span class="num">22</span><span lang="en">Reed–Solomon decoding</span><span lang="zh">Reed–Solomon 译码</span></a>
+            </td>
+            <td class="gives"><span lang="en">Arithmetic in GF(8) by hand, what costs Toffolis in a field, and one error found from two syndromes.</span><span lang="zh">手算 GF(8) 里的运算，有限域里什么花 Toffoli，以及用两个综合征找出一个错误。</span></td>
+            <td class="feeds"><a class="k-dqi" href="#dqi-1">D1</a><a class="k-dqi" href="#dqi-2">D2</a></td>
+          </tr>
+          <tr>
+            <td class="ch">
+              <a href="quantum_computing_study_notes.html#inplace"><span class="num">23</span><span lang="en">In-place reversible design</span><span lang="zh">原地可逆设计</span></a>
+              <a href="quantum_computing_study_notes.html#stats"><span class="num">24</span><span lang="en">Statistics of rare failures</span><span lang="zh">罕见失败的统计</span></a>
+            </td>
+            <td class="gives"><span lang="en">Overwriting a register reversibly, fixed schedules and borrowed qubits; why zero failures still gives R = 1.19.</span><span lang="zh">可逆地覆盖寄存器、固定步骤表和借用空闲比特；为什么 0 次失败时 R 还是 1.19。</span></td>
+            <td class="feeds"><a class="k-dqi" href="#dqi-3">D3</a><a class="k-dqi" href="#dqi-4">D4</a></td>
+          </tr>
+          <tr>
+            <td class="ch">
+              <a href="quantum_computing_study_notes.html#linalg"><span class="num">25</span><span lang="en">Linear algebra and factorization</span><span lang="zh">线性代数与分解</span></a>
+              <a href="quantum_computing_study_notes.html#optim"><span class="num">26</span><span lang="en">Numerical optimization</span><span lang="zh">数值优化</span></a>
+              <a href="quantum_computing_study_notes.html#quant"><span class="num">27</span><span lang="en">Quantization and rounding</span><span lang="zh">量化与取整</span></a>
+            </td>
+            <td class="gives"><span lang="en">Low rank, Givens angles and the 1-norm; gradient descent step by step; why fit error and rounding noise add in squares.</span><span lang="zh">低秩、Givens 角度和 1-范数；一步步做梯度下降；为什么拟合误差和取整噪声按平方相加。</span></td>
+            <td class="feeds"><a class="k-dft" href="#dft-1">F1</a><a class="k-dft" href="#dft-2">F2</a><a class="k-dft" href="#dft-3">F3</a></td>
+          </tr>
+          <tr>
+            <td class="ch">
+              <a href="quantum_computing_study_notes.html#logic"><span class="num">28</span><span lang="en">Boolean functions and logic synthesis</span><span lang="zh">布尔函数与逻辑综合</span></a>
+            </td>
+            <td class="gives"><span lang="en">A lookup bit as XORs of ANDs, sharing an AND, and don’t-care addresses, on a four-row table.</span><span lang="zh">在一张 4 行的表上看：把查表的输出位写成“与”再异或、共享“与”、以及无关项。</span></td>
+            <td class="feeds"><a class="k-dft" href="#dft-4">F4</a></td>
+          </tr>
+          <tr class="bg">
+            <td class="ch">
+              <a href="quantum_computing_study_notes.html#bloch"><span class="num">02</span><span lang="en">The Bloch sphere</span><span lang="zh">布洛赫球</span></a>
+              <a href="quantum_computing_study_notes.html#entangle"><span class="num">06</span><span lang="en">Tensor products and entanglement</span><span lang="zh">张量积、多 qubit 与纠缠</span></a>
+              <a href="quantum_computing_study_notes.html#grover"><span class="num">10</span><span lang="en">Grover search</span><span lang="zh">Grover 搜索</span></a>
+              <a href="quantum_computing_study_notes.html#hardware"><span class="num">16</span><span lang="en">Real quantum computers</span><span lang="zh">真实量子计算机与工程限制</span></a>
+            </td>
+            <td class="gives"><span lang="en">Background only. No decision in the three tasks depends on them.</span><span lang="zh">只是背景知识。三个任务里没有哪个判断要用到它们。</span></td>
+            <td class="feeds">—</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note" lang="en">Chapters 01 to 16 are the quantum side. Chapters 17 to 28, added on 27 November, are the classical subjects: one chapter per field, each a starting point with a worked example. For more depth, go on to the study path and the books at the end of this page.</p>
+    <p class="note" lang="zh">第 01–16 章是“量子”这一面。第 17–28 章是 11 月 27 日补上的经典学科：每门一章，各配一个算例，作为入门。想再深入，接着看学习路线和本页末尾的书。</p>
+  </section>
+
+  <!-- ===================== Shared core ===================== -->
+  <section id="core">
+    <header>
+      <p class="taskname"><span lang="en">C1–C4 · every task</span><span lang="zh">C1–C4 · 每个任务都用</span></p>
+      <h2><span lang="en">The shared core</span><span lang="zh">共同核心</span></h2>
+      <p class="lead" lang="en">All three tasks use these four, and they hold every quantum idea the competition needs. They take about 12 hours and are worth learning first: almost everything the agent reports is a trade between qubits, Toffolis and safety margin, and the core is what lets you price that trade.</p>
+      <p class="lead" lang="zh">三个任务都用到这四门，竞赛需要的全部量子概念也都在这里。大约 12 小时，值得最先学：智能体汇报的几乎每一件事，都是在量子比特、Toffoli 和安全余量之间做交换，而核心正是用来给这种交换定价的。</p>
+    </header>
+
+    <div class="rows">
+
+      <article class="item" id="core-1">
+        <div>
+          <span class="idx">C1</span>
+          <h3><span lang="en">The fault-tolerant cost model</span><span lang="zh">容错成本模型</span></h3>
+          <span class="aka" lang="en">中文 · 容错成本模型（资源估算）</span>
+          <span class="aka" lang="zh">English · Fault-tolerant resource estimation</span>
+        </div>
+        <div class="notes">
+          <div class="idea">
+            <p class="label"><span lang="en">In plain words</span><span lang="zh">用大白话说</span></p>
+            <p lang="en">On a future error-corrected quantum computer most gates are nearly free. Two kinds are not: Toffoli gates and T gates, because each one uses up a specially prepared “magic state”. So a circuit is priced by two numbers: how many of those gates it runs, and how many qubits it holds at its busiest moment.</p>
+            <p lang="zh">在未来带纠错的量子计算机上，大多数门几乎不花钱。只有两种例外：Toffoli 门和 T 门，因为每用一个就要消耗一个专门制备的“魔术态”（你的笔记里叫“魔态”）。所以给线路定价只看两个数：这类昂贵的门用了多少个，以及最忙的时刻同时占用多少量子比特。</p>
+          </div>
+          <div class="idea">
+            <p class="label"><span lang="en">What to study inside it</span><span lang="zh">里面该学什么</span></p>
+            <ul lang="en">
+              <li>Cheap gates (X, CNOT, CZ, the “Clifford” gates) against expensive ones (Toffoli and T).</li>
+              <li>Peak qubits: the most in use at one moment, not the total ever touched.</li>
+              <li>The three cost formulas, and the exchange rate each one sets between a qubit and Toffolis.</li>
+              <li>The geometric mean: the final score is the cube root of the three factors multiplied together, so a 10% gain on any one task moves it by 3.2%.</li>
+            </ul>
+            <ul lang="zh">
+              <li>便宜的门（X、CNOT、CZ 等“Clifford 门”）和昂贵的门（Toffoli、T）。</li>
+              <li>峰值量子比特数：某一时刻同时在用的最大数量，不是用过的总数。</li>
+              <li>三个成本公式，以及每个公式决定的“一个量子比特值多少个 Toffoli”的汇率。</li>
+              <li>几何平均：总分是三个倍数相乘再开立方，所以任何一个任务提升 10%，总分都提升 3.2%。</li>
+            </ul>
+          </div>
+          <div class="decide">
+            <p class="label"><span lang="en">What it lets you decide</span><span lang="zh">它让你能判断什么</span></p>
+            <p lang="en">The exchange rate. In the circuits submitted now, one qubit is worth about 45 Toffolis in invsqrt, about 700 in dqi and about 32 in dfthcsos. Any proposal of the form “fewer qubits for more gates”, or the reverse, can be judged with these three numbers.</p>
+            <p lang="zh">汇率。在现在提交的线路里，一个量子比特在 invsqrt 里约值 45 个 Toffoli，在 dqi 里约 700 个，在 dfthcsos 里约 32 个。凡是“少用比特、多用门”或反过来的提议，都可以用这三个数来判断。</p>
+          </div>
+          <p class="see"><span lang="en">Learn it in:</span><span lang="zh">在这里学：</span>
+            <a href="quantum_computing_study_notes.html#clifford"><span lang="en">Study notes 09 · Clifford and T gates</span><span lang="zh">学习笔记 09 · Clifford 门与 T 门</span></a>
+            <a href="quantum_computing_study_notes.html#phase-cost"><span lang="en">Study notes 12 · T-gate cost</span><span lang="zh">学习笔记 12 · T 门成本</span></a>
+            <a href="study-path.html#c11"><span lang="en">Study path 1.1</span><span lang="zh">学习路线 1.1</span></a>
+            <a href="field-guide.html#gates"><span lang="en">Field guide · cheap and expensive gates</span><span lang="zh">图解指南 · 便宜的门与昂贵的门</span></a>
+          </p>
+        </div>
+      </article>
+
+      <article class="item" id="core-2">
+        <div>
+          <span class="idx">C2</span>
+          <h3><span lang="en">Reversible computing</span><span lang="zh">可逆计算</span></h3>
+          <span class="aka" lang="en">中文 · 可逆计算</span>
+          <span class="aka" lang="zh">English · Reversible computing</span>
+        </div>
+        <div class="notes">
+          <div class="idea">
+            <p class="label"><span lang="en">In plain words</span><span lang="zh">用大白话说</span></p>
+            <p lang="en">A quantum circuit may never erase anything: every step has to be one that could be run backwards. So a temporary result, called scratch work, cannot simply be thrown away. The circuit has to undo it, and the undo costs gates too.</p>
+            <p lang="zh">量子线路不能擦除任何东西：每一步都必须是能倒着运行回去的。所以临时结果（“草稿”）不能直接丢掉，线路必须把它撤销，而撤销也要花门。</p>
+          </div>
+          <div class="idea">
+            <p class="label"><span lang="en">What to study inside it</span><span lang="zh">里面该学什么</span></p>
+            <ul lang="en">
+              <li>The three classical gates: X (NOT), CNOT (XOR) and Toffoli (AND, written onto a fresh bit).</li>
+              <li>The pattern compute, use, uncompute.</li>
+              <li>Scratch qubits, also called ancillas: they start at 0 and must be back at 0 at the end.</li>
+              <li>Trading time for space: free a register early and rebuild it later, when it is needed again.</li>
+            </ul>
+            <ul lang="zh">
+              <li>三个经典门：X（取反）、CNOT（异或）、Toffoli（把“与”的结果写到一个新比特上）。</li>
+              <li>固定套路：计算、使用、反计算。</li>
+              <li>草稿比特（你的笔记里叫“辅助位”，英文 ancilla）：从 0 开始，结束时必须回到 0。</li>
+              <li>用时间换空间：早点释放一个寄存器，等再用到时重新算一遍。</li>
+            </ul>
+          </div>
+          <div class="decide">
+            <p class="label"><span lang="en">What it lets you decide</span><span lang="zh">它让你能判断什么</span></p>
+            <p lang="en">Whether a design’s scratch qubits and its undo cost are reasonable. When a report says a register is “freed early and recomputed later”, it has bought qubits with Toffolis, and you can ask what the price was.</p>
+            <p lang="zh">一个设计用的草稿比特数和撤销开销是否合理。报告里说某个寄存器“提前释放、之后重算”，意思就是用 Toffoli 换了量子比特，你可以追问这笔交换的价格。</p>
+          </div>
+          <p class="see"><span lang="en">Learn it in:</span><span lang="zh">在这里学：</span>
+            <a href="quantum_computing_study_notes.html#reversible"><span lang="en">Study notes 07 · XOR, AND, Toffoli and ancillas</span><span lang="zh">学习笔记 07 · XOR、AND、Toffoli 与辅助位</span></a>
+            <a href="study-path.html#c12"><span lang="en">Study path 1.2</span><span lang="zh">学习路线 1.2</span></a>
+            <a href="field-guide.html#reversible"><span lang="en">Field guide · nothing can be erased</span><span lang="zh">图解指南 · 什么都不能擦除</span></a>
+          </p>
+        </div>
+      </article>
+
+      <article class="item" id="core-3">
+        <div>
+          <span class="idx">C3</span>
+          <h3><span lang="en">Measurement-based uncomputation and phase kickback</span><span lang="zh">基于测量的反计算与相位反冲</span></h3>
+          <span class="aka" lang="en">中文 · 基于测量的反计算、相位反冲</span>
+          <span class="aka" lang="zh">English · Measurement-based uncomputation, phase kickback</span>
+        </div>
+        <div class="notes">
+          <div class="idea">
+            <p class="label"><span lang="en">In plain words</span><span lang="zh">用大白话说</span></p>
+            <p lang="en">These are the two real quantum tricks in this competition. First, a temporary AND can be removed by measuring it and then applying a cheap correction that depends on the random result, so the undo costs no Toffoli. Second, an answer does not have to be written into a register: it can end as a phase, a turn of the “clock hand” that every input carries.</p>
+            <p lang="zh">这是本次竞赛里真正属于量子的两个技巧。第一，临时的“与”可以用一次测量来消除：测完之后，根据随机的测量结果做一个便宜的修正，于是撤销不花 Toffoli。第二，答案不一定要写进寄存器：它可以以相位的形式留下来，也就是把每个输入自带的那根“表针”转过一个角度。</p>
+          </div>
+          <div class="idea">
+            <p class="label"><span lang="en">What to study inside it</span><span lang="zh">里面该学什么</span></p>
+            <ul lang="en">
+              <li>Amplitude and phase: each bit string carries a complex number, and its angle is the phase.</li>
+              <li>The temporary AND: one Toffoli to compute, none to remove. The removal is a measurement plus a CZ correction, which is the HMR instruction in kickmix.</li>
+              <li>Turning a number into a phase: one rotation per bit of the number.</li>
+              <li>Random outcomes: the correction must be right for every possible measurement result.</li>
+            </ul>
+            <ul lang="zh">
+              <li>振幅与相位：每个比特串带一个复数，这个复数的角度就是相位。</li>
+              <li>临时 AND：计算花 1 个 Toffoli，消除不花。消除的办法是一次测量加一个 CZ 修正，也就是 kickmix 里的 HMR 指令（你的笔记里叫“测量式反计算”）。</li>
+              <li>把一个数变成相位：这个数的每一位对应一次旋转。</li>
+              <li>随机的测量结果：不管测到什么，修正都必须正确。</li>
+            </ul>
+          </div>
+          <div class="decide">
+            <p class="label"><span lang="en">What it lets you decide</span><span lang="zh">它让你能判断什么</span></p>
+            <p lang="en">Why a result has to pass several random draws, called salts, before it counts. A wrong correction can pass one draw by luck and fail the next. It also explains why “free uncompute” shows up in almost every gain.</p>
+            <p lang="zh">为什么一个结果要通过好几组随机抽样（叫“盐值”）才算数：修正写错了，可能碰巧通过一组抽样，下一组就失败。它也解释了为什么几乎每一项改进里都有“免费反计算”。</p>
+          </div>
+          <p class="see"><span lang="en">Learn it in:</span><span lang="zh">在这里学：</span>
+            <a href="quantum_computing_study_notes.html#phase"><span lang="en">Study notes 03 · amplitudes and phase</span><span lang="zh">学习笔记 03 · 复振幅与相位</span></a>
+            <a href="quantum_computing_study_notes.html#kickmix"><span lang="en">Study notes 13 · KickMix and HMR</span><span lang="zh">学习笔记 13 · KickMix 与 HMR</span></a>
+            <a href="study-path.html#c13"><span lang="en">Study path 1.3</span><span lang="zh">学习路线 1.3</span></a>
+            <a href="field-guide.html#c-phase"><span lang="en">Field guide · a computation can end as a phase</span><span lang="zh">图解指南 · 计算可以以相位结束</span></a>
+            <a href="field-guide.html#verify"><span lang="en">Field guide · checking a circuit</span><span lang="zh">图解指南 · 验证线路</span></a>
+          </p>
+        </div>
+      </article>
+
+      <article class="item" id="core-4">
+        <div>
+          <span class="idx">C4</span>
+          <h3><span lang="en">Quantum arithmetic circuits</span><span lang="zh">量子算术线路</span></h3>
+          <span class="aka" lang="en">中文 · 量子算术线路</span>
+          <span class="aka" lang="zh">English · Quantum arithmetic circuits</span>
+        </div>
+        <div class="notes">
+          <div class="idea">
+            <p class="label"><span lang="en">In plain words</span><span lang="zh">用大白话说</span></p>
+            <p lang="en">The standard parts that every circuit is built from: adders, comparators, multipliers and table lookups. Each has a known price in Toffolis and scratch qubits, and most come in a version that saves qubits and a version that saves gates.</p>
+            <p lang="zh">搭线路用的标准零件：加法器、比较器、乘法器和查表线路。每一种的价格（多少 Toffoli、多少草稿比特）都是已知的，而且大多有“省比特”和“省门”两种版本。</p>
+          </div>
+          <div class="idea">
+            <p class="label"><span lang="en">What to study inside it</span><span lang="zh">里面该学什么</span></p>
+            <ul lang="en">
+              <li>Addition: about one Toffoli per bit (ripple-carry adders).</li>
+              <li>Multiplication: additions stacked up, so the cost grows with width × width.</li>
+              <li>Table lookup (QROM): about one Toffoli per table entry. Select-swap lookup spends extra qubits to cut that.</li>
+              <li>Controlled versions: doing something only “if this bit is 1” costs about twice as much.</li>
+            </ul>
+            <ul lang="zh">
+              <li>加法：每位约 1 个 Toffoli（行波进位加法器）。</li>
+              <li>乘法：把加法一行行叠起来，所以成本按“位宽 × 位宽”增长。</li>
+              <li>查表（QROM）：每个表项约 1 个 Toffoli。select-swap 查表多花一些比特，可以把这个数降下来。</li>
+              <li>受控版本：“只有某一位是 1 才执行”的操作，大约贵一倍。</li>
+            </ul>
+          </div>
+          <div class="decide">
+            <p class="label"><span lang="en">What it lets you decide</span><span lang="zh">它让你能判断什么</span></p>
+            <p lang="en">Which block in a cost profile is worth attacking, and whether a claimed price for a block is believable. A 20-bit addition that is said to cost 5 Toffolis deserves a second look.</p>
+            <p lang="zh">成本明细里哪一块值得下手，以及某个零件报出来的价格是否可信。如果有人说一个 20 位的加法只花 5 个 Toffoli，就该多看一眼。</p>
+          </div>
+          <p class="see"><span lang="en">Learn it in:</span><span lang="zh">在这里学：</span>
+            <a href="quantum_computing_study_notes.html#qrom"><span lang="en">Study notes 11 · QROM</span><span lang="zh">学习笔记 11 · QROM</span></a>
+            <a href="study-path.html#c14"><span lang="en">Study path 1.4</span><span lang="zh">学习路线 1.4</span></a>
+            <a href="field-guide.html#c-add"><span lang="en">Field guide · addition</span><span lang="zh">图解指南 · 加法</span></a>
+            <a href="field-guide.html#c-qrom"><span lang="en">Field guide · table lookup</span><span lang="zh">图解指南 · 查表</span></a>
+          </p>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- ===================== invsqrt ===================== -->
+  <section id="invsqrt" class="task task-inv">
+    <header>
+      <p class="taskname">I1–I4 · invsqrt · <span lang="en">fusion energy</span><span lang="zh">聚变能源</span></p>
+      <h2><span lang="en">invsqrt: compute 1/√x and write it as a phase</span><span lang="zh">invsqrt：算出 1/√x，并把它写成相位</span></h2>
+      <p class="lead" lang="en">The task: for every whole number x from 1 to 3,133,452, turn the phase of that input by 1/√x of a full turn, to a relative accuracy of 2⁻²⁴ (about 24 correct bits), and leave everything else as it was. The cost multiplies qubits by gates, so each of the 37 qubits is worth 2.7% of it, the most of the three tasks.</p>
+      <p class="lead" lang="zh">任务：对 1 到 3,133,452 之间的每一个整数 x，把这个输入的相位转过 1/√x 圈，相对精度要达到 2⁻²⁴（约 24 位二进制有效数字），其余一切保持原样。成本是量子比特数乘以门数，所以 37 个量子比特里每一个都占成本的 2.7%，是三个任务里最贵的。</p>
+      <dl class="facts">
+        <div><dt><span lang="en">Cost, lower is better</span><span lang="zh">成本（越低越好）</span></dt><dd class="f">Q × (Toffolis + T/4)</dd></div>
+        <div><dt><span lang="en">Submitted now</span><span lang="zh">现在提交的线路</span></dt><dd><span lang="en">37 qubits · 1,406 Toffolis · 33 rotations · 34.09×</span><span lang="zh">37 个量子比特 · 1,406 个 Toffoli · 33 个旋转 · 34.09×</span></dd></div>
+        <div><dt><span lang="en">One qubit is worth</span><span lang="zh">一个量子比特值</span></dt><dd><span lang="en">≈ 2.7% of the cost, ≈ 45 Toffolis</span><span lang="zh">成本的约 2.7%，约 45 个 Toffoli</span></dd></div>
+        <div><dt><span lang="en">Study time</span><span lang="zh">学习时间</span></dt><dd><span lang="en">about 12 hours</span><span lang="zh">约 12 小时</span></dd></div>
+      </dl>
+      <p class="stand" lang="en"><b>Where it stands.</b> The submitted circuit is a public one with 37 qubits. Our own best design uses 87 qubits (15.16×). The open question is 36 qubits; the 26 November design round found no stage that could be made cheaper inside the current design.</p>
+      <p class="stand" lang="zh"><b>现状。</b>提交的是一个 37 个量子比特的公开线路。我们自己最好的设计用 87 个量子比特（15.16×）。还没解决的问题是能否做到 36 个；11 月 26 日的设计轮在现有设计里没找到任何可以再便宜的环节。</p>
+    </header>
+
+    <div class="rows">
+
+      <article class="item" id="inv-1">
+        <div>
+          <span class="idx">I1</span>
+          <h3><span lang="en">Computer arithmetic</span><span lang="zh">计算机算术</span></h3>
+          <span class="aka" lang="en">中文 · 计算机算术</span>
+          <span class="aka" lang="zh">English · Computer arithmetic</span>
+        </div>
+        <div class="notes">
+          <div class="idea">
+            <p class="label"><span lang="en">In plain words</span><span lang="zh">用大白话说</span></p>
+            <p lang="en">The engineering subject of how chips calculate, bit by bit: adding, shifting, multiplying, taking square roots and dividing. A quantum circuit for 1/√x is the same design problem with one extra rule: every step must be reversible.</p>
+            <p lang="zh">研究芯片如何一位一位做运算的工程学科：加法、移位、乘法、开平方和除法。给 1/√x 设计量子线路是同一类设计问题，只多一条规则：每一步都必须可逆。</p>
+          </div>
+          <div class="idea">
+            <p class="label"><span lang="en">What to study inside it</span><span lang="zh">里面该学什么</span></p>
+            <ul lang="en">
+              <li>Adders: ripple-carry, and carry-save, which postpones the carries.</li>
+              <li>Shifting: normalizing a number by shifts, and the barrel shifter.</li>
+              <li>Multiplying row by row, and signed digits (a row may be added or subtracted).</li>
+              <li>Square root and division one digit at a time, called digit recurrence.</li>
+            </ul>
+            <ul lang="zh">
+              <li>加法器：行波进位，以及进位保留（把进位留到后面再处理）。</li>
+              <li>移位：用移位把数归一化；桶形移位器。</li>
+              <li>逐行相乘，以及带符号数字（每一行可以加，也可以减）。</li>
+              <li>逐位开平方和逐位除法，叫做数字递推法。</li>
+            </ul>
+          </div>
+          <div class="decide">
+            <p class="label"><span lang="en">What it lets you decide</span><span lang="zh">它让你能判断什么</span></p>
+            <p lang="en">Which design family to pursue. Our own design reads polynomial coefficients from a table and multiplies. The public circuit submitted now computes a square root in place and then divides. They are two chapters of the same textbook, and knowing both lets you ask why one needs 87 qubits and the other 37.</p>
+            <p lang="zh">该走哪一类设计。我们自己的设计是从表里读出多项式系数再做乘法；现在提交的公开线路则是原地开平方，然后做除法。它们是同一本教科书里的两章，两种都懂，你才问得出：为什么一个要 87 个量子比特，另一个只要 37 个。</p>
+          </div>
+          <p class="see"><span lang="en">Learn it in:</span><span lang="zh">在这里学：</span>
+            <a href="quantum_computing_study_notes.html#arithmetic"><span lang="en">Study notes 18 · arithmetic</span><span lang="zh">学习笔记 18 · 计算机算术</span></a>
+            <a href="study-path.html#invsqrt"><span lang="en">Study path · invsqrt</span><span lang="zh">学习路线 · invsqrt</span></a>
+            <a href="field-guide.html#c-mul"><span lang="en">Field guide · multiplication</span><span lang="zh">图解指南 · 乘法</span></a>
+          </p>
+        </div>
+      </article>
+
+      <article class="item" id="inv-2">
+        <div>
+          <span class="idx">I2</span>
+          <h3><span lang="en">Fixed-point error analysis</span><span lang="zh">定点数误差分析</span></h3>
+          <span class="aka" lang="en">中文 · 定点数、误差分析</span>
+          <span class="aka" lang="zh">English · Fixed-point arithmetic, error analysis</span>
+        </div>
+        <div class="notes">
+          <div class="idea">
+            <p class="label"><span lang="en">In plain words</span><span lang="zh">用大白话说</span></p>
+            <p lang="en">A fixed-point number is a whole number with an agreed place for the binary point. Every step of the circuit cuts off some low bits, each cut adds a small error, and the errors add up. The circuit passes only if the total stays under the tolerance for every single input.</p>
+            <p lang="zh">定点数就是约定好小数点位置的整数。线路的每一步都会截掉一些低位，每截一次就多一点误差，这些误差会累加。只有每一个输入的总误差都不超过容差，线路才算通过。</p>
+          </div>
+          <div class="idea">
+            <p class="label"><span lang="en">What to study inside it</span><span lang="zh">里面该学什么</span></p>
+            <ul lang="en">
+              <li>Reading fixed-point bits: 01.101 means 1 + ½ + ⅛ = 1.625.</li>
+              <li>Truncating and rounding: what each dropped bit costs in error.</li>
+              <li>The worst case decides: one input over the limit fails the whole circuit.</li>
+              <li>A classical model: an ordinary program that rounds exactly where the circuit does, run over all 3,133,452 inputs in seconds.</li>
+            </ul>
+            <ul lang="zh">
+              <li>读定点数：01.101 表示 1 + ½ + ⅛ = 1.625。</li>
+              <li>截断与舍入：每丢掉一位，误差增加多少。</li>
+              <li>最坏情况说了算：只要有一个输入超限，整个线路就不通过。</li>
+              <li>经典模型：一个普通程序，在和线路完全相同的位置做舍入，几秒钟就能把 3,133,452 个输入全部算一遍。</li>
+            </ul>
+          </div>
+          <div class="decide">
+            <p class="label"><span lang="en">What it lets you decide</span><span lang="zh">它让你能判断什么</span></p>
+            <p lang="en">Whether any precision is left to spend. In the submitted circuit the worst input already uses 99.95% of the tolerance, so an idea that drops a few more bits has to show where the room comes from.</p>
+            <p lang="zh">精度上还有没有可花的余量。在提交的线路里，最坏的输入已经用掉了容差的 99.95%，所以任何“再多丢几位”的想法，都得先说清楚余量从哪来。</p>
+          </div>
+          <p class="see"><span lang="en">Learn it in:</span><span lang="zh">在这里学：</span>
+            <a href="quantum_computing_study_notes.html#fixed-point"><span lang="en">Study notes 19 · fixed point and error budgets</span><span lang="zh">学习笔记 19 · 定点数与误差预算</span></a>
+            <a href="study-path.html#invsqrt"><span lang="en">Study path · invsqrt</span><span lang="zh">学习路线 · invsqrt</span></a>
+            <span title="本地竞赛项目：../lab/invsqrt/BRIEF.md"><span lang="en">invsqrt brief</span><span lang="zh">invsqrt 任务简报</span></span>
+          </p>
+        </div>
+      </article>
+
+      <article class="item" id="inv-3">
+        <div>
+          <span class="idx">I3</span>
+          <h3><span lang="en">Function approximation</span><span lang="zh">函数逼近</span></h3>
+          <span class="aka" lang="en">中文 · 函数逼近</span>
+          <span class="aka" lang="zh">English · Function approximation</span>
+        </div>
+        <div class="notes">
+          <div class="idea">
+            <p class="label"><span lang="en">In plain words</span><span lang="zh">用大白话说</span></p>
+            <p lang="en">How to compute a curve such as 1/√x from cheap operations. There are three tools: a table of starting values, a short polynomial for each stretch of the curve, and Newton’s method, which roughly doubles the number of correct bits with each step.</p>
+            <p lang="zh">怎样只用便宜的运算算出 1/√x 这样的曲线。工具有三样：存放初值的表；给曲线每一小段各配一个短多项式；还有牛顿法，每迭代一步，正确的位数大约翻一倍。</p>
+          </div>
+          <div class="idea">
+            <p class="label"><span lang="en">What to study inside it</span><span lang="zh">里面该学什么</span></p>
+            <ul lang="en">
+              <li>Table plus polynomial: a separate small formula for each stretch, with its constants stored in a table.</li>
+              <li>Horner’s rule: evaluate a polynomial with one multiply and one add per degree.</li>
+              <li>Newton’s step for 1/√x: <span class="mono">y ← y · (3 − x·y²) / 2</span>.</li>
+              <li>Minimax fitting: choose the constants so that the worst error is as small as possible.</li>
+            </ul>
+            <ul lang="zh">
+              <li>查表加多项式：每一小段用一个单独的小公式，公式里的常数存在表里。</li>
+              <li>Horner（秦九韶）法则：多项式每升一次，只需一次乘法加一次加法。</li>
+              <li>1/√x 的牛顿迭代：<span class="mono">y ← y · (3 − x·y²) / 2</span>。</li>
+              <li>极小化极大拟合：挑选常数，使最坏情况下的误差尽可能小。</li>
+            </ul>
+          </div>
+          <div class="decide">
+            <p class="label"><span lang="en">What it lets you decide</span><span lang="zh">它让你能判断什么</span></p>
+            <p lang="en">Whether a bigger table or one more refinement step pays. One more address bit doubles a table’s cost and makes the starting value only about one bit better, so large tables stop paying quickly.</p>
+            <p lang="zh">把表做大，或者多迭代一步，是否划算。地址多一位，表的成本翻一倍，初值却只多准大约一位，所以表大到一定程度就不再划算。</p>
+          </div>
+          <p class="see"><span lang="en">Learn it in:</span><span lang="zh">在这里学：</span>
+            <a href="quantum_computing_study_notes.html#approx"><span lang="en">Study notes 20 · tables, polynomials and Newton</span><span lang="zh">学习笔记 20 · 函数逼近</span></a>
+            <a href="field-guide.html#approx"><span lang="en">Field guide · a table guess plus Newton steps</span><span lang="zh">图解指南 · 查表初值加牛顿迭代</span></a>
+            <a href="field-guide.html#lookup"><span lang="en">Field guide · lookup tables</span><span lang="zh">图解指南 · 查找表</span></a>
+          </p>
+        </div>
+      </article>
+
+      <article class="item" id="inv-4">
+        <div>
+          <span class="idx">I4</span>
+          <h3><span lang="en">Rotation synthesis</span><span lang="zh">旋转门合成</span></h3>
+          <span class="aka" lang="en">中文 · 旋转门合成</span>
+          <span class="aka" lang="zh">English · Rotation synthesis</span>
+        </div>
+        <div class="notes">
+          <div class="idea">
+            <p class="label"><span lang="en">In plain words</span><span lang="zh">用大白话说</span></p>
+            <p lang="en">The last step turns the computed number into a phase, with one rotation per bit. A quantum computer cannot rotate by an arbitrary fine angle directly. It builds the rotation from a sequence of T gates, and a more exact rotation needs a longer sequence.</p>
+            <p lang="zh">最后一步把算出来的数变成相位，每一位对应一次旋转。量子计算机不能直接转任意精细的角度，只能用一串 T 门把这个旋转“拼”出来；要求越精确，这串门就越长。</p>
+          </div>
+          <div class="idea">
+            <p class="label"><span lang="en">What to study inside it</span><span lang="zh">里面该学什么</span></p>
+            <ul lang="en">
+              <li>Which turns are free (half and quarter turns), which cost one T gate (eighth turns), and which need a sequence.</li>
+              <li>The price: about 29 T gates per fine rotation in the submitted circuit and about 27 in the reference circuit, because the number moves with the error budget. Four T gates count as one Toffoli.</li>
+              <li>One shared error budget: the arithmetic error and the rotation error together must fit inside the tolerance.</li>
+            </ul>
+            <ul lang="zh">
+              <li>哪些旋转不花钱（半圈、四分之一圈），哪些花 1 个 T 门（八分之一圈），哪些需要一整串门。</li>
+              <li>价格：在提交的线路里，每个精细旋转约 29 个 T 门，参考线路里约 27 个，因为这个数随误差预算而变。4 个 T 门折算成 1 个 Toffoli。</li>
+              <li>共用一份误差预算：算术误差和旋转误差加在一起，必须落在容差之内。</li>
+            </ul>
+          </div>
+          <div class="decide">
+            <p class="label"><span lang="en">What it lets you decide</span><span lang="zh">它让你能判断什么</span></p>
+            <p lang="en">Why spare error margin makes rotations cheaper, and what removing a rotation is worth. The 33 rotations cost about 240 Toffolis’ worth, 15% of the circuit’s gate cost.</p>
+            <p lang="zh">为什么误差余量多一点，旋转就便宜一点；以及去掉一个旋转值多少。那 33 个旋转合起来约相当于 240 个 Toffoli，占线路门成本的 15%。</p>
+          </div>
+          <p class="see"><span lang="en">Learn it in:</span><span lang="zh">在这里学：</span>
+            <a href="quantum_computing_study_notes.html#phase-cost"><span lang="en">Study notes 12 · phase encoding and T-gate cost</span><span lang="zh">学习笔记 12 · 相位编码与 T 门成本</span></a>
+            <a href="study-path.html#invsqrt"><span lang="en">Study path · invsqrt</span><span lang="zh">学习路线 · invsqrt</span></a>
+            <a href="field-guide.html#c-phase"><span lang="en">Field guide · a computation can end as a phase</span><span lang="zh">图解指南 · 计算可以以相位结束</span></a>
+          </p>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- ===================== dqi ===================== -->
+  <section id="dqi" class="task task-dqi">
+    <header>
+      <p class="taskname">D1–D4 · dqi · <span lang="en">combinatorial optimization</span><span lang="zh">组合优化</span></p>
+      <h2><span lang="en">dqi: a decoder for damaged data that can run backwards</span><span lang="zh">dqi：一个可以倒着运行的纠错译码器</span></h2>
+      <p class="lead" lang="en">The task: an error-correcting decoder that runs inside a quantum circuit. There are 4,095 positions, and an unknown error damages up to 35 of them. The circuit gets only 70 twelve-bit summaries of the damage, called syndromes. From them it must work out the damage, apply a plus or minus sign that depends on it, and hand the syndromes back unchanged with every scratch qubit at 0. Qubits are squared in the cost, so width counts twice.</p>
+      <p class="lead" lang="zh">任务：一个在量子线路里运行的纠错译码器。一共 4,095 个位置，一个未知的错误最多损坏其中 35 个。线路只拿到 70 个 12 位的“损坏摘要”，叫做伴随式。它要据此算出错误，施加一个由错误决定的正负号，再把伴随式原样交还，所有草稿比特回到 0。成本里量子比特数是平方的，所以宽度的影响加倍。</p>
+      <dl class="facts">
+        <div><dt><span lang="en">Cost, lower is better</span><span lang="zh">成本（越低越好）</span></dt><dd class="f">R(ε₊) × Q² × T</dd></div>
+        <div><dt><span lang="en">Submitted now</span><span lang="zh">现在提交的线路</span></dt><dd><span lang="en">900 qubits · 316,123 Toffolis · 80.12× when no test fails</span><span lang="zh">900 个量子比特 · 316,123 个 Toffoli · 没有测试失败时 80.12×</span></dd></div>
+        <div><dt><span lang="en">One qubit is worth</span><span lang="zh">一个量子比特值</span></dt><dd><span lang="en">≈ 0.22% of the cost, ≈ 700 Toffolis</span><span lang="zh">成本的约 0.22%，约 700 个 Toffoli</span></dd></div>
+        <div><dt><span lang="en">Study time</span><span lang="zh">学习时间</span></dt><dd><span lang="en">about 15 hours</span><span lang="zh">约 15 小时</span></dd></div>
+      </dl>
+      <p class="stand" lang="en"><b>Where it stands.</b> The submitted decoder is a public one with 900 qubits. Our own best uses 891 qubits but more gates (64.00×). The one open idea is a small guard against the main kind of rare failure.</p>
+      <p class="stand" lang="zh"><b>现状。</b>提交的是一个 900 个量子比特的公开译码器。我们自己最好的用 891 个比特，但门更多（64.00×）。目前唯一还在推进的想法，是给最主要的那类罕见失败加一个小小的防护。</p>
+    </header>
+
+    <div class="rows">
+
+      <article class="item" id="dqi-1">
+        <div>
+          <span class="idx">D1</span>
+          <h3><span lang="en">Finite fields GF(2ᵐ)</span><span lang="zh">有限域 GF(2ᵐ)</span></h3>
+          <span class="aka" lang="en">中文 · 有限域（伽罗瓦域）</span>
+          <span class="aka" lang="zh">English · Finite fields (Galois fields)</span>
+        </div>
+        <div class="notes">
+          <div class="idea">
+            <p class="label"><span lang="en">In plain words</span><span lang="zh">用大白话说</span></p>
+            <p lang="en">A small number system in which every result fits in the same number of bits. Here that is 12 bits, so there are 4,096 values. Adding is XOR, with no carries. Multiplying is polynomial multiplication followed by a fixed reduction step, and division always works.</p>
+            <p lang="zh">一种小型数系：任何运算结果都能放进同样多的位里。这里是 12 位，所以一共 4,096 个值。加法就是异或，没有进位；乘法是多项式相乘，再按固定规则取余；除法总能做。</p>
+          </div>
+          <div class="idea">
+            <p class="label"><span lang="en">What to study inside it</span><span lang="zh">里面该学什么</span></p>
+            <ul lang="en">
+              <li>Adding is XOR: free in a circuit (CNOT gates).</li>
+              <li>Multiplying by a known constant, and squaring: also free, because each is a fixed pattern of XORs.</li>
+              <li>Multiplying two unknown values: this costs Toffolis. The library’s multiplier uses 63, a hand-made one 42.</li>
+              <li>Inverting (1/a): the most expensive step. Tower fields split one 12-bit inverse into smaller ones, from 315 Toffolis down to 66.</li>
+            </ul>
+            <ul lang="zh">
+              <li>加法是异或：在线路里不花钱（CNOT 门）。</li>
+              <li>乘以已知常数、求平方：也不花钱，因为它们都是固定的异或组合。</li>
+              <li>两个未知数相乘：要花 Toffoli。kickmix 自带的乘法器用 63 个，手工做的用 42 个。</li>
+              <li>求逆（1/a）：最贵的一步。塔式域把一次 12 位求逆拆成几次更小的求逆，从 315 个 Toffoli 降到 66 个。</li>
+            </ul>
+          </div>
+          <div class="decide">
+            <p class="label"><span lang="en">What it lets you decide</span><span lang="zh">它让你能判断什么</span></p>
+            <p lang="en">The real cost of any decoder step. Count only the products of two unknown values and the inverses; everything else is free. A report that prices an addition, or leaves out an inverse, has made a mistake.</p>
+            <p lang="zh">译码器任何一步的真实成本。只数“两个未知数相乘”和“求逆”，其余都不花钱。如果一份报告给加法算了钱，或者漏算了一次求逆，那它就算错了。</p>
+          </div>
+          <p class="see"><span lang="en">Learn it in:</span><span lang="zh">在这里学：</span>
+            <a href="quantum_computing_study_notes.html#gf"><span lang="en">Study notes 21 · finite fields</span><span lang="zh">学习笔记 21 · 有限域</span></a>
+            <a href="study-path.html#dqi"><span lang="en">Study path · dqi</span><span lang="zh">学习路线 · dqi</span></a>
+            <a href="field-guide.html#c-gf"><span lang="en">Field guide · finite fields</span><span lang="zh">图解指南 · 有限域</span></a>
+          </p>
+        </div>
+      </article>
+
+      <article class="item" id="dqi-2">
+        <div>
+          <span class="idx">D2</span>
+          <h3><span lang="en">Algebraic coding theory: Reed–Solomon decoding</span><span lang="zh">代数编码理论：Reed–Solomon 译码</span></h3>
+          <span class="aka" lang="en">中文 · 代数编码理论、RS 码译码</span>
+          <span class="aka" lang="zh">English · Algebraic coding theory, Reed–Solomon decoding</span>
+        </div>
+        <div class="notes">
+          <div class="idea">
+            <p class="label"><span lang="en">In plain words</span><span lang="zh">用大白话说</span></p>
+            <p lang="en">The mathematics of codes that repair damaged data, the kind used on CDs and in QR codes. Decoding goes in stages: from the syndromes, find a polynomial whose roots mark the damaged positions; test every position; then compute how large each error is.</p>
+            <p lang="zh">研究“能修复受损数据的编码”的数学，CD 和二维码用的就是这一类码。译码分几个阶段：先由伴随式求出一个多项式，它的根标出了受损的位置；再逐个位置检验；最后算出每个错误有多大。</p>
+          </div>
+          <div class="idea">
+            <p class="label"><span lang="en">What to study inside it</span><span lang="zh">里面该学什么</span></p>
+            <ul lang="en">
+              <li>Syndromes: summaries that depend only on the damage, not on the message.</li>
+              <li>The key equation and the error-locator polynomial. Three ways to solve it: Berlekamp–Massey, Euclid’s algorithm, continued fractions.</li>
+              <li>Chien search: test all 4,095 positions one after another.</li>
+              <li>Forney’s formula: the size of the error at each damaged position.</li>
+            </ul>
+            <ul lang="zh">
+              <li>伴随式（英文 syndrome，你的笔记里叫“综合征”）：只取决于损坏、与原消息无关的摘要。</li>
+              <li>关键方程与错误定位多项式。三种解法：Berlekamp–Massey、欧几里得算法、连分式。</li>
+              <li>Chien 搜索：把 4,095 个位置一个个检验一遍。</li>
+              <li>Forney 公式：算出每个受损位置上错误的大小。</li>
+            </ul>
+          </div>
+          <div class="decide">
+            <p class="label"><span lang="en">What it lets you decide</span><span lang="zh">它让你能判断什么</span></p>
+            <p lang="en">Which decoder family to pursue, and what each stage is for. The reference circuit uses Euclid’s algorithm. Our first redesign switched to Berlekamp–Massey, and that switch was about half of the round’s 10× gain.</p>
+            <p lang="zh">该走哪一类译码器，以及每个阶段是干什么的。参考线路用的是欧几里得算法；我们第一次重新设计时换成了 Berlekamp–Massey，那一轮约 10 倍的提升里，大约一半来自这次更换。</p>
+          </div>
+          <p class="see"><span lang="en">Learn it in:</span><span lang="zh">在这里学：</span>
+            <a href="quantum_computing_study_notes.html#rs"><span lang="en">Study notes 22 · Reed–Solomon decoding</span><span lang="zh">学习笔记 22 · Reed–Solomon 译码</span></a>
+            <a href="quantum_computing_study_notes.html#error"><span lang="en">Study notes 08 · parity checks and the Hamming code</span><span lang="zh">学习笔记 08 · 奇偶校验与汉明码</span></a>
+            <a href="study-path.html#dqi"><span lang="en">Study path · dqi</span><span lang="zh">学习路线 · dqi</span></a>
+            <a href="field-guide.html#c-rs"><span lang="en">Field guide · Reed–Solomon decoding</span><span lang="zh">图解指南 · Reed–Solomon 译码</span></a>
+            <a href="field-guide.html#c-dqi"><span lang="en">Field guide · why DQI needs a decoder</span><span lang="zh">图解指南 · DQI 为什么需要译码器</span></a>
+          </p>
+        </div>
+      </article>
+
+      <article class="item" id="dqi-3">
+        <div>
+          <span class="idx">D3</span>
+          <h3><span lang="en">In-place reversible design</span><span lang="zh">原地可逆设计</span></h3>
+          <span class="aka" lang="en">中文 · 原地算法、时空权衡</span>
+          <span class="aka" lang="zh">English · In-place algorithms, space–time trade-offs</span>
+        </div>
+        <div class="notes">
+          <div class="idea">
+            <p class="label"><span lang="en">In plain words</span><span lang="zh">用大白话说</span></p>
+            <p lang="en">The decoder has to keep the 840 syndrome qubits anyway. An in-place design uses them as its working space instead of adding a second copy of everything. And because all inputs are processed at once, the circuit cannot branch on the data: it follows one fixed schedule of steps for every input.</p>
+            <p lang="zh">那 840 个伴随式量子比特，译码器无论如何都得留着。“原地”设计直接把它们当作工作空间，而不是另外再存一份。另外，所有输入是同时处理的，所以线路不能根据数据走不同的分支：对每个输入都只能按同一张固定的步骤表执行。</p>
+          </div>
+          <div class="idea">
+            <p class="label"><span lang="en">What to study inside it</span><span lang="zh">里面该学什么</span></p>
+            <ul lang="en">
+              <li>Reversible overwriting: replace a register by a result from which the old value can still be recovered.</li>
+              <li>Fixed schedules: the same steps for every input, with the data deciding only what each step does.</li>
+              <li>Idle qubits: which ones are provably 0 at a given moment and can be borrowed.</li>
+              <li>Fewer qubits for more gates: compute something twice so that it need not be held.</li>
+            </ul>
+            <ul lang="zh">
+              <li>可逆覆盖：把寄存器换成一个新结果，但还能从新结果恢复出旧值。</li>
+              <li>固定步骤表：对每个输入执行相同的步骤，数据只决定每一步具体做什么。</li>
+              <li>空闲比特：哪些比特在某一时刻可以证明是 0，因而可以借来用。</li>
+              <li>用门换比特：把某样东西算两遍，就不必一直存着它。</li>
+            </ul>
+          </div>
+          <div class="decide">
+            <p class="label"><span lang="en">What it lets you decide</span><span lang="zh">它让你能判断什么</span></p>
+            <p lang="en">Width questions, which matter most here because qubits are squared in the cost. Only 60 of the 900 qubits are working space. Our first decoder kept a second copy of its state and needed 1,724 qubits; decoding inside the syndrome register is what brought the width under 900.</p>
+            <p lang="zh">关于宽度的问题。这在本任务里最要紧，因为成本里量子比特数是平方的。900 个比特里只有 60 个是工作空间。我们的第一个译码器另存了一份状态，需要 1,724 个比特；改成在伴随式寄存器内部译码，宽度才降到 900 以下。</p>
+          </div>
+          <p class="see"><span lang="en">Learn it in:</span><span lang="zh">在这里学：</span>
+            <a href="quantum_computing_study_notes.html#inplace"><span lang="en">Study notes 23 · in-place reversible design</span><span lang="zh">学习笔记 23 · 原地可逆设计</span></a>
+            <a href="study-path.html#c12"><span lang="en">Study path 1.2</span><span lang="zh">学习路线 1.2</span></a>
+            <span title="本地竞赛项目：../lab/dqi/BRIEF.md"><span lang="en">dqi brief</span><span lang="zh">dqi 任务简报</span></span>
+          </p>
+        </div>
+      </article>
+
+      <article class="item" id="dqi-4">
+        <div>
+          <span class="idx">D4</span>
+          <h3><span lang="en">Statistics of rare failures</span><span lang="zh">罕见失败的统计</span></h3>
+          <span class="aka" lang="en">中文 · 置信区间、置信上界</span>
+          <span class="aka" lang="zh">English · Confidence bounds (Clopper–Pearson)</span>
+        </div>
+        <div class="notes">
+          <div class="idea">
+            <p class="label"><span lang="en">In plain words</span><span lang="zh">用大白话说</span></p>
+            <p lang="en">The decoder is tested on 102,400 random cases. Passing all of them does not prove it never fails; it only shows that failures are rare. The score charges for that remaining doubt with a factor R, and charges more for every failure seen.</p>
+            <p lang="zh">译码器要在 102,400 个随机样例上测试。全部通过并不能证明它永不失败，只说明失败很罕见。计分用一个因子 R 为这份“不确定”收费，而且每看到一次失败，收得更多。</p>
+          </div>
+          <div class="idea">
+            <p class="label"><span lang="en">What to study inside it</span><span lang="zh">里面该学什么</span></p>
+            <ul lang="en">
+              <li>The true failure rate against the failures seen in a sample.</li>
+              <li>A one-sided confidence bound (Clopper–Pearson): the highest failure rate that is still believable after the test.</li>
+              <li>Why zero failures still gives R = 1.19 and not 1.</li>
+              <li>Luck of the draw: a new random seed, the salt, draws new cases, and the leaderboard’s salt is secret.</li>
+            </ul>
+            <ul lang="zh">
+              <li>真实失败率，与样本里看到的失败次数，是两回事。</li>
+              <li>单侧置信上界（Clopper–Pearson）：测试之后仍然说得过去的最高失败率。</li>
+              <li>为什么 0 次失败时 R 还是 1.19，而不是 1。</li>
+              <li>抽样的运气：换一个随机种子（盐值）就抽到不同的样例，而排行榜用的盐值是保密的。</li>
+            </ul>
+          </div>
+          <div class="decide">
+            <p class="label"><span lang="en">What it lets you decide</span><span lang="zh">它让你能判断什么</span></p>
+            <p lang="en">Whether a shortcut that sometimes fails pays. One failed test adds about 0.45% to the cost, and ten add 3.2%. The submitted decoder fails about 1.2 times in 102,400 tests, so the private leaderboard is expected to cost about 0.5% more than the public one, which happened to draw no failure.</p>
+            <p lang="zh">一条偶尔会失败的捷径是否划算。失败 1 次，成本约 +0.45%；失败 10 次，+3.2%。提交的译码器每 102,400 次测试大约失败 1.2 次，所以私有排行榜上的成本预计比公开排行榜高约 0.5%（公开榜那次抽样碰巧一次都没失败）。</p>
+          </div>
+          <p class="see"><span lang="en">Learn it in:</span><span lang="zh">在这里学：</span>
+            <a href="quantum_computing_study_notes.html#stats"><span lang="en">Study notes 24 · statistics of rare failures</span><span lang="zh">学习笔记 24 · 罕见失败的统计</span></a>
+            <a href="study-path.html#dqi"><span lang="en">Study path · dqi</span><span lang="zh">学习路线 · dqi</span></a>
+            <a href="field-guide.html#challenge"><span lang="en">Field guide · how much failure the decoder can afford</span><span lang="zh">图解指南 · 译码器承受得起多少失败</span></a>
+          </p>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- ===================== dfthcsos ===================== -->
+  <section id="dfthcsos" class="task task-dft">
+    <header>
+      <p class="taskname">F1–F5 · dfthcsos · <span lang="en">quantum chemistry · FeMoCo</span><span lang="zh">量子化学 · FeMoCo</span></p>
+      <h2><span lang="en">dfthcsos: compress a molecule’s energy table, then load it cheaply</span><span lang="zh">dfthcsos：压缩一个分子的能量表，再便宜地加载</span></h2>
+      <p class="lead" lang="en">The task: the energy of a molecule (FeMoCo, the part of an enzyme that fixes nitrogen) is described by a table of about 33 million numbers. A submission has two halves that are scored together. The factorization compresses the table into a much smaller set of rotation angles. The loaders are lookup circuits that fetch those angles. The compressed table must stay within 20 mHa of the original (mHa is a small unit of energy), or the whole submission is rejected.</p>
+      <p class="lead" lang="zh">任务：一个分子（FeMoCo，固氮酶里负责固氮的部分）的能量由一张约 3,300 万个数的表来描述。一次提交包含两半，合在一起计分。“分解”把这张表压缩成一组少得多的旋转角；“加载线路”是把这些角取出来的查表线路。压缩后的表与原表的误差必须在 20 mHa 以内（mHa 是一种很小的能量单位），否则整个提交被拒绝。</p>
+      <dl class="facts">
+        <div><dt><span lang="en">Cost, lower is better</span><span lang="zh">成本（越低越好）</span></dt><dd class="f">λ<sub>eff</sub> × T × Q</dd></div>
+        <div><dt><span lang="en">Submitted now</span><span lang="zh">现在提交的数据</span></dt><dd><span lang="en">λ<sub>eff</sub> 46.92 · 13,130 Toffolis · 405 qubits · 13.45×</span><span lang="zh">λ<sub>eff</sub> 46.92 · 13,130 个 Toffoli · 405 个量子比特 · 13.45×</span></dd></div>
+        <div><dt><span lang="en">One qubit is worth</span><span lang="zh">一个量子比特值</span></dt><dd><span lang="en">≈ 0.25% of the cost, ≈ 32 Toffolis</span><span lang="zh">成本的约 0.25%，约 32 个 Toffoli</span></dd></div>
+        <div><dt><span lang="en">Study time</span><span lang="zh">学习时间</span></dt><dd><span lang="en">about 20 hours</span><span lang="zh">约 20 小时</span></dd></div>
+      </dl>
+      <p class="stand" lang="en"><b>Where it stands.</b> The submitted set is a public one with 7-bit angles, with its weights refitted by us for a safety margin. Our own best set uses 8-bit angles (10.77×). The open targets are a 7-bit rounding of our own and a better loader compiler.</p>
+      <p class="stand" lang="zh"><b>现状。</b>提交的是一组 7 位角的公开数据，其中的权重由我们重新拟合，留出了安全余量。我们自己最好的一组用 8 位角（10.77×）。还没解决的目标有两个：自己做出 7 位取整，以及更好的加载线路生成器。</p>
+    </header>
+
+    <div class="rows">
+
+      <article class="item" id="dft-1">
+        <div>
+          <span class="idx">F1</span>
+          <h3><span lang="en">Linear algebra and tensor factorization</span><span lang="zh">线性代数与张量分解</span></h3>
+          <span class="aka" lang="en">中文 · 线性代数、张量分解</span>
+          <span class="aka" lang="zh">English · Linear algebra, tensor factorization</span>
+        </div>
+        <div class="notes">
+          <div class="idea">
+            <p class="label"><span lang="en">In plain words</span><span lang="zh">用大白话说</span></p>
+            <p lang="en">Linear algebra is the mathematics of lists of numbers (vectors) and tables of numbers (matrices). Factorization rewrites one large table as a combination of a few simple pieces, the way a JPEG stores a picture with far fewer numbers than it has pixels.</p>
+            <p lang="zh">线性代数研究的是一列数（向量）和一张数表（矩阵）。分解就是把一张大表改写成少数几个简单部件的组合，就像 JPEG 用远少于像素数的数字存下一张图片。</p>
+          </div>
+          <div class="idea">
+            <p class="label"><span lang="en">What to study inside it</span><span lang="zh">里面该学什么</span></p>
+            <ul lang="en">
+              <li>Vectors, unit vectors, and orthogonal matrices (rotations that do not stretch).</li>
+              <li>Low-rank approximation: keep only the few directions that matter most.</li>
+              <li>Givens rotations: turn two coordinates by one angle. 75 angles describe any unit vector in 76 dimensions.</li>
+              <li>The 1-norm λ: the sum of the sizes of the weights.</li>
+              <li>What the letters in DF-THC-SOS stand for: double factorization, tensor hypercontraction, sum of squares. You need what the table shape counts, not the derivations.</li>
+            </ul>
+            <ul lang="zh">
+              <li>向量、单位向量、正交矩阵（只旋转、不拉伸）。</li>
+              <li>低秩近似：只保留最要紧的少数几个方向。</li>
+              <li>Givens 旋转：把两个坐标转一个角度。75 个角就能描述 76 维空间里的任意单位向量。</li>
+              <li>1-范数 λ：各个权重绝对值之和。</li>
+              <li>DF-THC-SOS 这几个字母代表什么：双重分解、张量超收缩、平方和。只需要知道表的“形状”数的是什么，不需要推导。</li>
+            </ul>
+          </div>
+          <div class="decide">
+            <p class="label"><span lang="en">What it lets you decide</span><span lang="zh">它让你能判断什么</span></p>
+            <p lang="en">What a table shape (R, B, C) costs. The loaders must fetch L = 76 + R × B vectors, so fewer vectors mean cheaper circuits but a harder fit. The submitted set has the shape (9, 127, 46), which gives 1,219 addresses.</p>
+            <p lang="zh">一种表的形状 (R, B, C) 要花多少。加载线路要取出 L = 76 + R × B 个向量，所以向量越少，线路越便宜，但拟合越难。提交的这一组形状是 (9, 127, 46)，共 1,219 个地址。</p>
+          </div>
+          <p class="see"><span lang="en">Learn it in:</span><span lang="zh">在这里学：</span>
+            <a href="quantum_computing_study_notes.html#linalg"><span lang="en">Study notes 25 · linear algebra and factorization</span><span lang="zh">学习笔记 25 · 线性代数与分解</span></a>
+            <a href="quantum_computing_study_notes.html#rotation"><span lang="en">Study notes 05 · rotation matrices</span><span lang="zh">学习笔记 05 · 旋转门的矩阵</span></a>
+            <a href="study-path.html#dfthcsos"><span lang="en">Study path · dfthcsos</span><span lang="zh">学习路线 · dfthcsos</span></a>
+            <a href="field-guide.html#t-givens"><span lang="en">Field guide · factorizing and loading as angles</span><span lang="zh">图解指南 · 分解，并以角度加载</span></a>
+          </p>
+        </div>
+      </article>
+
+      <article class="item" id="dft-2">
+        <div>
+          <span class="idx">F2</span>
+          <h3><span lang="en">Numerical optimization</span><span lang="zh">数值优化</span></h3>
+          <span class="aka" lang="en">中文 · 数值优化</span>
+          <span class="aka" lang="zh">English · Numerical optimization</span>
+        </div>
+        <div class="notes">
+          <div class="idea">
+            <p class="label"><span lang="en">In plain words</span><span lang="zh">用大白话说</span></p>
+            <p lang="en">Fitting is walking downhill. Start from a guess, measure the error, work out which small change to every number lowers it, take a step, and repeat hundreds of thousands of times. Here the walk must also respect limits, the accuracy gates.</p>
+            <p lang="zh">拟合就是“下山”：从一个初始猜测出发，量一下误差，算出每个数往哪边微调能让误差变小，走一小步，然后重复几十万次。在这里，下山的同时还得守住几条界限，也就是精度门槛。</p>
+          </div>
+          <div class="idea">
+            <p class="label"><span lang="en">What to study inside it</span><span lang="zh">里面该学什么</span></p>
+            <ul lang="en">
+              <li>The gradient: the direction of fastest improvement.</li>
+              <li>Two ways of choosing the step: L-BFGS and Adam.</li>
+              <li>Constraints: penalties and the augmented Lagrangian, two ways of making a limit part of the goal.</li>
+              <li>Stalls and starting points: a fit can get stuck, and a different start can end lower.</li>
+            </ul>
+            <ul lang="zh">
+              <li>梯度：误差下降最快的方向。</li>
+              <li>两种选步长的方法：L-BFGS 和 Adam。</li>
+              <li>约束：罚函数和增广拉格朗日法，都是把“界限”并进目标里的办法。</li>
+              <li>停滞与初始点：拟合可能卡住，换一个起点也许能走到更低处。</li>
+            </ul>
+          </div>
+          <div class="decide">
+            <p class="label"><span lang="en">What it lets you decide</span><span lang="zh">它让你能判断什么</span></p>
+            <p lang="en">How to read a fit log: still improving, stalled, or in need of a new start, and so whether a long GPU run is worth launching. On 26 November a split table reached 79 mHa where the control reached 54 mHa at the same budget, and the idea was dropped on that number.</p>
+            <p lang="zh">怎样读拟合日志：还在下降、已经停滞，还是需要换起点；也就能判断一次很长的 GPU 运行值不值得启动。11 月 26 日，在相同的计算预算下，把表拆小的方案只到 79 mHa，对照组到了 54 mHa，这个想法就凭这个数字被放弃了。</p>
+          </div>
+          <p class="see"><span lang="en">Learn it in:</span><span lang="zh">在这里学：</span>
+            <a href="quantum_computing_study_notes.html#optim"><span lang="en">Study notes 26 · numerical optimization</span><span lang="zh">学习笔记 26 · 数值优化</span></a>
+            <a href="study-path.html#dfthcsos"><span lang="en">Study path · dfthcsos</span><span lang="zh">学习路线 · dfthcsos</span></a>
+            <span title="本地竞赛项目：../lab/dfthcsos/BRIEF.md"><span lang="en">dfthcsos brief</span><span lang="zh">dfthcsos 任务简报</span></span>
+          </p>
+        </div>
+      </article>
+
+      <article class="item" id="dft-3">
+        <div>
+          <span class="idx">F3</span>
+          <h3><span lang="en">Quantization</span><span lang="zh">量化</span></h3>
+          <span class="aka" lang="en">中文 · 量化、取整</span>
+          <span class="aka" lang="zh">English · Quantization, rounding</span>
+        </div>
+        <div class="notes">
+          <div class="idea">
+            <p class="label"><span lang="en">In plain words</span><span lang="zh">用大白话说</span></p>
+            <p lang="en">Each angle is stored as a whole number of a few bits, so it has to be rounded to the nearest allowed value. Rounding adds noise. Fewer bits mean fewer qubits and cheaper loaders, but more noise.</p>
+            <p lang="zh">每个角都存成只有几位的整数，所以必须取整到最近的允许值。取整会带来噪声。位数越少，量子比特越少、加载线路越便宜，但噪声越大。</p>
+          </div>
+          <div class="idea">
+            <p class="label"><span lang="en">What to study inside it</span><span lang="zh">里面该学什么</span></p>
+            <ul lang="en">
+              <li>Step size: 7 bits give 128 evenly spaced angles, 8 bits give 256.</li>
+              <li>Errors add in squares: fit error² + rounding noise² must stay under 20² = 400 mHa².</li>
+              <li>Rounding and fitting together: round some angles, refit the rest, and repeat; or search the round-up and round-down choices directly.</li>
+              <li>Cliffs: the qubit count jumps at certain bit widths, so 8 bits and 9 bits are priced very differently.</li>
+            </ul>
+            <ul lang="zh">
+              <li>步长：7 位有 128 个等间隔的角，8 位有 256 个。</li>
+              <li>误差按平方相加：拟合误差² + 取整噪声² 必须不超过 20² = 400 mHa²。</li>
+              <li>取整和拟合一起做：先固定一部分角，重新拟合其余的，如此反复；或者直接搜索每个角“向上取还是向下取”。</li>
+              <li>悬崖：到某些位数时，量子比特数会突然跳变，所以 8 位和 9 位的价格差别很大。</li>
+            </ul>
+          </div>
+          <div class="decide">
+            <p class="label"><span lang="en">What it lets you decide</span><span lang="zh">它让你能判断什么</span></p>
+            <p lang="en">Whether a fit leaves enough budget for rounding. A fit at 15 mHa leaves √(400 − 225) ≈ 13.2 mHa for rounding noise. The submitted set uses 7 bits. Our own tables pass at 8, and our attempts at 7 have all failed so far.</p>
+            <p lang="zh">一次拟合有没有给取整留够预算。拟合到 15 mHa，留给取整噪声的就是 √(400 − 225) ≈ 13.2 mHa。提交的这一组用 7 位；我们自己的表在 8 位能通过，7 位的尝试到目前为止都失败了。</p>
+          </div>
+          <p class="see"><span lang="en">Learn it in:</span><span lang="zh">在这里学：</span>
+            <a href="quantum_computing_study_notes.html#quant"><span lang="en">Study notes 27 · quantization and rounding</span><span lang="zh">学习笔记 27 · 量化与取整</span></a>
+            <a href="study-path.html#dfthcsos"><span lang="en">Study path · dfthcsos</span><span lang="zh">学习路线 · dfthcsos</span></a>
+          </p>
+        </div>
+      </article>
+
+      <article class="item" id="dft-4">
+        <div>
+          <span class="idx">F4</span>
+          <h3><span lang="en">Boolean function synthesis</span><span lang="zh">布尔函数的逻辑综合</span></h3>
+          <span class="aka" lang="en">中文 · 逻辑综合、布尔函数</span>
+          <span class="aka" lang="zh">English · Logic synthesis, Boolean functions</span>
+        </div>
+        <div class="notes">
+          <div class="idea">
+            <p class="label"><span lang="en">In plain words</span><span lang="zh">用大白话说</span></p>
+            <p lang="en">A loader is a lookup circuit: an address goes in, a few angle words come out. Every output bit is a yes-or-no function of the address bits. Logic synthesis is the craft of building such functions from as few AND gates as possible, because each AND is a Toffoli.</p>
+            <p lang="zh">加载线路是一个查表线路：输入一个地址，输出几个“角度字”。输出的每一位，都是地址各位的一个“是或否”函数。逻辑综合这门手艺，就是用尽量少的“与”门搭出这样的函数，因为每个“与”就是一个 Toffoli。</p>
+          </div>
+          <div class="idea">
+            <p class="label"><span lang="en">What to study inside it</span><span lang="zh">里面该学什么</span></p>
+            <ul lang="en">
+              <li>The plain lookup (QROM): about one Toffoli per address.</li>
+              <li>Algebraic normal form: write each output bit as an XOR of ANDs of address bits.</li>
+              <li>Sharing: one AND can serve many output bits and several circuits.</li>
+              <li>Don’t-cares: an address that is never read may output anything, which leaves freedom to pick a cheaper circuit.</li>
+            </ul>
+            <ul lang="zh">
+              <li>普通查表（QROM）：每个地址约 1 个 Toffoli。</li>
+              <li>代数范式（ANF）：把每个输出位写成若干“地址位的与”再异或起来。</li>
+              <li>共享：同一个“与”可以供很多输出位、甚至几个线路共用。</li>
+              <li>无关项：永远不会被读到的地址，输出什么都行，于是可以挑更便宜的线路。</li>
+            </ul>
+          </div>
+          <div class="decide">
+            <p class="label"><span lang="en">What it lets you decide</span><span lang="zh">它让你能判断什么</span></p>
+            <p lang="en">How far the loaders can still go. The public loaders use about 221 Toffolis per circuit for 1,219 addresses, which is 0.18 per address. Our own compiler reaches about 254.</p>
+            <p lang="zh">加载线路还能省多少。公开的加载线路给 1,219 个地址只用每个线路约 221 个 Toffoli，平均每个地址 0.18 个；我们自己的生成器做到约 254 个。</p>
+          </div>
+          <p class="see"><span lang="en">Learn it in:</span><span lang="zh">在这里学：</span>
+            <a href="quantum_computing_study_notes.html#logic"><span lang="en">Study notes 28 · logic synthesis</span><span lang="zh">学习笔记 28 · 逻辑综合</span></a>
+            <a href="quantum_computing_study_notes.html#qrom"><span lang="en">Study notes 11 · QROM</span><span lang="zh">学习笔记 11 · QROM</span></a>
+            <a href="study-path.html#dfthcsos"><span lang="en">Study path · dfthcsos</span><span lang="zh">学习路线 · dfthcsos</span></a>
+            <a href="field-guide.html#c-qrom"><span lang="en">Field guide · table lookup</span><span lang="zh">图解指南 · 查表</span></a>
+          </p>
+        </div>
+      </article>
+
+      <article class="item" id="dft-5">
+        <div>
+          <span class="idx">F5</span>
+          <h3><span lang="en">Block encoding and qubitization</span><span lang="zh">块编码与量子比特化</span></h3>
+          <span class="aka" lang="en">中文 · 块编码、量子比特化、相位估计</span>
+          <span class="aka" lang="zh">English · Block encoding, qubitization, phase estimation</span>
+          <span class="only"><span lang="en">vocabulary only</span><span lang="zh">只需认识词汇</span></span>
+        </div>
+        <div class="notes">
+          <div class="idea">
+            <p class="label"><span lang="en">In plain words</span><span lang="zh">用大白话说</span></p>
+            <p lang="en">These are the quantum algorithms that would use the loaded table to measure the molecule’s energy. You do not build them in this task. They explain the cost formula: the algorithm repeats one step about λ times, each step costs T Toffolis, and the machine needs Q qubits.</p>
+            <p lang="zh">这些量子算法会利用加载好的表来测出分子的能量。在这个任务里你并不需要搭它们。它们的作用是解释成本公式：算法要把同一个步骤重复大约 λ 次，每一步花 T 个 Toffoli，机器需要 Q 个量子比特。</p>
+          </div>
+          <div class="idea">
+            <p class="label"><span lang="en">What to study inside it</span><span lang="zh">里面该学什么</span></p>
+            <ul lang="en">
+              <li>Hamiltonian: the rule that gives the energy.</li>
+              <li>Block encoding: a circuit that carries a scaled-down copy of the table inside it.</li>
+              <li>Phase estimation: reads the energy from how fast a phase turns.</li>
+              <li>λ<sub>eff</sub>: the number that sets how often the step is repeated.</li>
+            </ul>
+            <ul lang="zh">
+              <li>哈密顿量：给出能量的那条规则。</li>
+              <li>块编码：内部带着这张表的一个缩小副本的线路。</li>
+              <li>相位估计：从相位转得多快读出能量。</li>
+              <li>λ<sub>eff</sub>：决定这个步骤要重复多少次的数。</li>
+            </ul>
+          </div>
+          <div class="decide">
+            <p class="label"><span lang="en">What it lets you decide</span><span lang="zh">它让你能判断什么</span></p>
+            <p lang="en">What cannot be improved. Two terms of λ are fixed by the rules, so λ<sub>eff</sub> cannot go below 46.786. The submitted set is at 46.92, only 0.3% above that floor, so what is left to gain is in T and Q.</p>
+            <p lang="zh">哪些地方已经没法再改进。λ 里有两项被规则固定，所以 λ<sub>eff</sub> 不可能低于 46.786。提交的这一组是 46.92，只比下限高 0.3%，所以剩下的空间都在 T 和 Q 上。</p>
+          </div>
+          <p class="see"><span lang="en">Learn it in:</span><span lang="zh">在这里学：</span>
+            <a href="quantum_computing_study_notes.html#hamiltonian"><span lang="en">Study notes 14 · Hamiltonian, energy and phase</span><span lang="zh">学习笔记 14 · Hamiltonian、能量与相位</span></a>
+            <a href="quantum_computing_study_notes.html#block-qpe"><span lang="en">Study notes 15 · block encoding, qubitization, QPE</span><span lang="zh">学习笔记 15 · Block Encoding、Qubitization 与 QPE</span></a>
+            <a href="field-guide.html#t-qpe"><span lang="en">Field guide · phase estimation</span><span lang="zh">图解指南 · 相位估计</span></a>
+            <a href="field-guide.html#t-block"><span lang="en">Field guide · block encoding</span><span lang="zh">图解指南 · 块编码</span></a>
+            <a href="field-guide.html#t-walk"><span lang="en">Field guide · qubitization</span><span lang="zh">图解指南 · 量子比特化</span></a>
+          </p>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- ===================== Order ===================== -->
+  <section id="order">
+    <header>
+      <h2><span lang="en">How deep, and in what order</span><span lang="zh">学多深，按什么顺序</span></h2>
+      <p class="lead" lang="en">A suggested order. The hours are rough estimates, the same ones the study path uses.</p>
+      <p class="lead" lang="zh">建议的顺序。小时数是粗略估计，和学习路线里用的是同一套。</p>
+    </header>
+    <ol class="route">
+      <li class="s1">
+        <span class="when"><span lang="en">First · about 12 hours</span><span lang="zh">先学 · 约 12 小时</span></span>
+        <h3><span lang="en">The shared core</span><span lang="zh">共同核心</span></h3>
+        <p lang="en">Almost everything the agent brings you is a trade between qubits, Toffolis and safety margin. The core is what lets you price it, for all three tasks at once. Your study notes already hold its base: chapters 03, 07, 09, 11, 12 and 13. Chapters 18 to 28 open each task’s subjects.</p>
+        <p lang="zh">智能体交给你的几乎每件事，都是在量子比特、Toffoli 和安全余量之间做交换。学了核心，三个任务里的这类交换你都能定价。它的基础，你的学习笔记里已经有了：第 03、07、09、11、12、13 章。第 18–28 章则是各任务学科的入门。</p>
+      </li>
+      <li class="s2">
+        <span class="when"><span lang="en">Then · 12 to 20 hours per task</span><span lang="zh">然后 · 每个任务 12 到 20 小时</span></span>
+        <h3><span lang="en">One task at a time</span><span lang="zh">一次学一个任务</span></h3>
+        <p lang="en">The 26 November design round found no idea priced above about 0.24% of one task’s cost, so no task is clearly the best place to start. Pick by interest: invsqrt is about 12 hours, dqi about 15, and dfthcsos about 20 because it spreads over more subjects.</p>
+        <p lang="zh">11 月 26 日的设计轮里，没有任何一个想法的估价超过单个任务成本的约 0.24%，所以并没有哪个任务明显更该先学。按兴趣选就好：invsqrt 约 12 小时，dqi 约 15 小时，dfthcsos 涉及的学科更多，约 20 小时。</p>
+      </li>
+      <li class="s3">
+        <span class="when"><span lang="en">All along</span><span lang="zh">自始至终</span></span>
+        <h3><span lang="en">Reading level, not proof level</span><span lang="zh">读得懂就行，不必会证明</span></h3>
+        <p lang="en">For each field, stop when you can follow the task brief and redo the arithmetic in a report. Derivations and proofs are not needed to direct the loop.</p>
+        <p lang="zh">每门学科学到这个程度就可以停：能跟着读完任务简报，能把报告里的算术重新算一遍。指挥智能体循环不需要会推导和证明。</p>
+      </li>
+    </ol>
+    <p class="note" lang="en">The step-by-step version, with worked examples and self-check questions for each of these, is the <a href="study-path.html">study path</a>.</p>
+    <p class="note" lang="zh">带算例和自测题的分步版本，见<a href="study-path.html">学习路线</a>。</p>
+  </section>
+
+  <!-- ===================== Claims ===================== -->
+  <section id="claims">
+    <header>
+      <h2><span lang="en">Checking a claim</span><span lang="zh">检验一个声称的改进</span></h2>
+      <p class="lead" lang="en">This is a habit, not a field, and it is where the fields pay off most. Ask these six questions of any gain the agent reports.</p>
+      <p class="lead" lang="zh">这不是一门学科，而是一种习惯；前面那些学科，在这里最能派上用场。智能体每报告一项改进，都按下面六个问题问一遍。</p>
+    </header>
+    <ol class="steps">
+      <li>
+        <h3><span lang="en">Which rung did it reach?</span><span lang="zh">到了哪一级阶梯？</span></h3>
+        <p lang="en">“It should save 3%” is an estimate, the lowest rung. A real result has passed the official verifier under the empty salt and a fresh one, from a build that can be reproduced.</p>
+        <p lang="zh">“应该能省 3%”只是估计，是最低的一级。真正的结果要在空盐值和一个新盐值下都通过官方验证器，而且构建过程可以复现。</p>
+      </li>
+      <li>
+        <h3><span lang="en">Does the cost add up?</span><span lang="zh">成本算得对吗？</span></h3>
+        <p lang="en">Multiply the parts yourself. For dqi, 1.1913 × 900² × 316,123 should give 3.050 × 10¹¹.</p>
+        <p lang="zh">自己把各项乘一遍。例如 dqi：1.1913 × 900² × 316,123 应该等于 3.050 × 10¹¹。</p>
+      </li>
+      <li>
+        <h3><span lang="en">Is the trade worth it?</span><span lang="zh">这笔交换划算吗？</span></h3>
+        <p lang="en">Use the exchange rates. One extra qubit must save more than about 45 Toffolis in invsqrt, about 700 in dqi, and about 32 in dfthcsos.</p>
+        <p lang="zh">用汇率来判断。多用一个量子比特，在 invsqrt 里必须省下约 45 个以上的 Toffoli，在 dqi 里约 700 个以上，在 dfthcsos 里约 32 个以上。</p>
+      </li>
+      <li>
+        <h3><span lang="en">How much margin is left?</span><span lang="zh">还剩多少余量？</span></h3>
+        <p lang="en">A result that sits exactly on a limit can fail on another computer or under another random draw, and one rejected task rejects the whole submission.</p>
+        <p lang="zh">一个刚好压在界限上的结果，换一台电脑或换一组随机抽样就可能失败；而一个任务被拒，整个提交就被拒。</p>
+      </li>
+      <li>
+        <h3><span lang="en">Does it hold under a fresh salt?</span><span lang="zh">换一个新盐值还成立吗？</span></h3>
+        <p lang="en">Rare failures show only on some draws, and the leaderboard uses a secret one.</p>
+        <p lang="zh">罕见的失败只在某些抽样里出现，而排行榜用的盐值是保密的。</p>
+      </li>
+      <li>
+        <h3><span lang="en">What got worse?</span><span lang="zh">什么变差了？</span></h3>
+        <p lang="en">Most gains in one place cost something elsewhere. Ask for qubits, Toffolis, failures and margin, before and after, in one table.</p>
+        <p lang="zh">一处的改进往往要在别处付出代价。让它把改动前后的量子比特数、Toffoli 数、失败次数和余量列在同一张表里。</p>
+      </li>
+    </ol>
+    <p class="note" lang="en">The full version, with the verification ladder from L0 to L4: <a href="study-path.html#claims">Study path · how to check an agent’s claim</a>.</p>
+    <p class="note" lang="zh">完整版本（含 L0 到 L4 的验证阶梯）：<a href="study-path.html#claims">学习路线 · 如何检验智能体声称的改进</a>。</p>
+  </section>
+
+  <!-- ===================== Skip ===================== -->
+  <section id="skip">
+    <header>
+      <h2><span lang="en">What to skip</span><span lang="zh">可以跳过的内容</span></h2>
+      <p class="lead" lang="en">These are standard in quantum computing courses. None of them changes a score here.</p>
+      <p class="lead" lang="zh">这些是量子计算课程的常规内容，但在这里都不影响分数。</p>
+    </header>
+    <ul class="skip">
+      <li>
+        <span class="what"><span lang="en">Hardware physics and the Schrödinger equation</span><span lang="zh">硬件物理与薛定谔方程</span></span>
+        <span class="why"><span lang="en">The competition never touches real hardware. <a href="quantum_computing_study_notes.html#hardware">Chapter 16 of your notes</a> is enough as background.</span><span lang="zh">竞赛完全不涉及真实硬件。<a href="quantum_computing_study_notes.html#hardware">笔记第 16 章</a>当背景看就够了。</span></span>
+      </li>
+      <li>
+        <span class="what"><span lang="en">Bloch-sphere geometry</span><span lang="zh">布洛赫球的几何</span></span>
+        <span class="why"><span lang="en">The picture in <a href="quantum_computing_study_notes.html#bloch">chapter 02 of your notes</a> is enough. The geometry is never used.</span><span lang="zh"><a href="quantum_computing_study_notes.html#bloch">笔记第 02 章</a>里的示意图就够了，几何计算从来用不到。</span></span>
+      </li>
+      <li>
+        <span class="what"><span lang="en">Derivations of Shor and Grover</span><span lang="zh">Shor、Grover 算法的推导</span></span>
+        <span class="why"><span lang="en">None of the submitted circuits needs them. <a href="quantum_computing_study_notes.html#grover">Chapter 10 of your notes</a> already gives the idea of Grover.</span><span lang="zh">提交的线路没有一个用到它们。Grover 的思路，<a href="quantum_computing_study_notes.html#grover">笔记第 10 章</a>已经讲了。</span></span>
+      </li>
+      <li>
+        <span class="what"><span lang="en">Quantum chemistry methods</span><span lang="zh">量子化学方法</span></span>
+        <span class="why"><span lang="en">Hartree–Fock and coupled cluster do not enter the dfthcsos score.</span><span lang="zh">Hartree–Fock、耦合簇等方法不进入 dfthcsos 的计分。</span></span>
+      </li>
+    </ul>
+  </section>
+
+  <!-- ===================== Books ===================== -->
+  <section id="books">
+    <header>
+      <h2><span lang="en">Going deeper: one book per field</span><span lang="zh">想学得更深：每门学科一本书</span></h2>
+      <p class="lead" lang="en">Optional. The study path and the task briefs are enough to direct the loop. If you want more in one field, these are standard textbooks; read the chapters on the topics named, not the whole book.</p>
+      <p class="lead" lang="zh">选读。要指挥智能体循环，学习路线和任务简报已经够用。如果想在某一门上再深入，下面都是公认的教科书；只读与所列主题有关的章节，不必读完整本。</p>
+    </header>
+    <div class="scroll">
+      <table class="books">
+        <thead>
+          <tr>
+            <th><span lang="en">Field</span><span lang="zh">学科</span></th>
+            <th><span lang="en">Book or paper</span><span lang="zh">书或论文</span></th>
+            <th><span lang="en">Read it for</span><span lang="zh">读它是为了</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="code mono">C2–C4</span> <span lang="en">Reversible logic and arithmetic circuits</span><span lang="zh">可逆逻辑与算术线路</span></td>
+            <td class="book"><a href="https://arxiv.org/abs/1709.06648" target="_blank" rel="noopener">Gidney 2018, “Halving the cost of quantum addition”</a> · <a href="https://arxiv.org/abs/1805.03662" target="_blank" rel="noopener">Babbush et al. 2018</a></td>
+            <td class="for"><span lang="en">The temporary AND and its removal by measurement; table lookup by unary iteration. Both are short papers already on the study path’s reading list.</span><span lang="zh">临时 AND 及其基于测量的消除；用一元迭代做查表。两篇都是短论文，已在学习路线的阅读清单里。</span></td>
+          </tr>
+          <tr>
+            <td><span class="code mono">I1</span> <span lang="en">Computer arithmetic</span><span lang="zh">计算机算术</span></td>
+            <td class="book">Behrooz Parhami, <i>Computer Arithmetic: Algorithms and Hardware Designs</i></td>
+            <td class="for"><span lang="en">Adders, shifters, multipliers, square root and division.</span><span lang="zh">加法器、移位器、乘法器、开平方与除法。</span></td>
+          </tr>
+          <tr>
+            <td><span class="code mono">I3</span> <span lang="en">Function approximation</span><span lang="zh">函数逼近</span></td>
+            <td class="book">Jean-Michel Muller, <i>Elementary Functions: Algorithms and Implementation</i></td>
+            <td class="for"><span lang="en">Polynomial and table methods, minimax fits.</span><span lang="zh">多项式法与查表法，极小化极大拟合。</span></td>
+          </tr>
+          <tr>
+            <td><span class="code mono">D1–D2</span> <span lang="en">Finite fields and Reed–Solomon decoding</span><span lang="zh">有限域与 Reed–Solomon 译码</span></td>
+            <td class="book">Todd K. Moon, <i>Error Correction Coding: Mathematical Methods and Algorithms</i></td>
+            <td class="for"><span lang="en">Field arithmetic, the key equation, Berlekamp–Massey, Chien search and Forney’s formula.</span><span lang="zh">有限域运算、关键方程、Berlekamp–Massey、Chien 搜索和 Forney 公式。</span></td>
+          </tr>
+          <tr>
+            <td><span class="code mono">F1</span> <span lang="en">Linear algebra</span><span lang="zh">线性代数</span></td>
+            <td class="book">Gilbert Strang, <i>Introduction to Linear Algebra</i></td>
+            <td class="for"><span lang="en">Orthogonal matrices and the singular value decomposition, which is the low-rank idea.</span><span lang="zh">正交矩阵与奇异值分解（也就是“低秩”的思想）。</span></td>
+          </tr>
+          <tr>
+            <td><span class="code mono">F2</span> <span lang="en">Numerical optimization</span><span lang="zh">数值优化</span></td>
+            <td class="book">Jorge Nocedal and Stephen J. Wright, <i>Numerical Optimization</i></td>
+            <td class="for"><span lang="en">L-BFGS, penalty methods and the augmented Lagrangian.</span><span lang="zh">L-BFGS、罚函数法和增广拉格朗日法。</span></td>
+          </tr>
+          <tr>
+            <td><span class="code mono">F4</span> <span lang="en">Logic synthesis</span><span lang="zh">逻辑综合</span></td>
+            <td class="book">Tsutomu Sasao, <i>Switching Theory for Logic Synthesis</i></td>
+            <td class="for"><span lang="en">AND–XOR expressions and don’t-cares.</span><span lang="zh">“与–异或”表达式和无关项。</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note" lang="en">The other fields (C1, I2, I4, D3, D4, F3, F5) need no book: your study notes, the study path, the field guide and the task briefs cover what you need.</p>
+    <p class="note" lang="zh">其余几门（C1、I2、I4、D3、D4、F3、F5）不需要专门的书：你的学习笔记、学习路线、图解指南和任务简报已经覆盖了需要的内容。</p>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p lang="en">Made 27 November 2026 from the three task briefs, <code>experiment-progress.md</code>, the study path and your study notes. The numbers are those of version 30 (25 November). Other pages: <a href="quantum_computing_study_notes.html">Study notes</a> · <a href="study-path.html">Study path</a> · <a href="field-guide.html">Field guide</a> · <a href="experiment-intro.html">Introduction</a> · <a href="agent-loop.html">Agent loop</a>.</p>
+    <p lang="zh">2026 年 11 月 27 日整理。资料来源：三份任务简报、<code>experiment-progress.md</code>、学习路线和你的学习笔记。数字均为第 30 版（11 月 25 日）的数字。其他页面：<a href="quantum_computing_study_notes.html">学习笔记</a> · <a href="study-path.html">学习路线</a> · <a href="field-guide.html">图解指南</a> · <a href="experiment-intro.html">简介</a> · <a href="agent-loop.html">智能体循环</a>。</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var LANGS = ['en', 'zh'];
+  var TITLES = { en: 'VQCC Field Map', zh: 'VQCC 学科地图' };
+  function pick() {
+    try { var q = new URLSearchParams(location.search).get('lang'); if (LANGS.indexOf(q) >= 0) return q; } catch (e) {}
+    try { var s = localStorage.getItem('qfg-lang'); if (LANGS.indexOf(s) >= 0) return s; } catch (e) {}
+    return (navigator.language || '').toLowerCase().indexOf('zh') === 0 ? 'zh' : 'en';
+  }
+  function setLang(l, save) {
+    var root = document.documentElement;
+    root.setAttribute('data-lang', l);
+    root.setAttribute('lang', l === 'zh' ? 'zh-CN' : 'en');
+    document.title = TITLES[l];
+    document.querySelectorAll('.langs button').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-set') === l));
+    });
+    if (save) { try { localStorage.setItem('qfg-lang', l); } catch (e) {} }
+  }
+  document.querySelectorAll('.langs button').forEach(function (b) {
+    b.addEventListener('click', function () { setLang(b.getAttribute('data-set'), true); });
+  });
+  setLang(pick(), false);
+})();
+</script>
+</body>
+</html>

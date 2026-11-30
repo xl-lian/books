@@ -1,0 +1,1027 @@
+<!doctype html>
+<html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gemma 4 Developer Agent Atlas</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+/* Layout concept: a lab notebook for one agent. Sticky section bar, then
+   wide reading column; diagrams and charts are inline, prompts are browsable. */
+:root{
+  --bg:#F1F4F7; --surface:#FFFFFF; --surface-2:#E8EDF2; --line:#D7DDE4;
+  --ink:#101A24; --ink-2:#44536A; --ink-3:#66737F;
+  --accent:#1D63C1; --accent-soft:#E3EDFA; --on-accent:#FFFFFF;
+  --code-bg:#F6F8FA; --hl:#FFF1BF;
+  --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a; --s4:#eda100;
+  --good:#1B7A45; --good-bg:#E1F3E8; --warn:#8A5A00; --warn-bg:#FBEFD2;
+  --crit:#B02E2E; --crit-bg:#FADEDE; --neutral-bg:#E8EDF2;
+  --display:"Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --body:"Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0D141B; --surface:#141D26; --surface-2:#1C2733; --line:#273543;
+  --ink:#E6ECF2; --ink-2:#A9B6C3; --ink-3:#8393A2;
+  --accent:#6BA6F2; --accent-soft:#16294A; --on-accent:#0D141B;
+  --code-bg:#0A1117; --hl:#3A3112;
+  --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500;
+  --good:#5CCB8E; --good-bg:#14301F; --warn:#E3B04F; --warn-bg:#35280C;
+  --crit:#F08585; --crit-bg:#3A1717; --neutral-bg:#1C2733;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0D141B; --surface:#141D26; --surface-2:#1C2733; --line:#273543;
+  --ink:#E6ECF2; --ink-2:#A9B6C3; --ink-3:#8393A2;
+  --accent:#6BA6F2; --accent-soft:#16294A; --on-accent:#0D141B;
+  --code-bg:#0A1117; --hl:#3A3112;
+  --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500;
+  --good:#5CCB8E; --good-bg:#14301F; --warn:#E3B04F; --warn-bg:#35280C;
+  --crit:#F08585; --crit-bg:#3A1717; --neutral-bg:#1C2733;
+  color-scheme:dark}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:0 64px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--surface)}
+.wrap{max-width:1120px;margin:0 auto}
+h1,h2,h3,h4{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15;letter-spacing:-.01em}
+p{margin:0}
+code,.mono{font-family:var(--mono);font-size:.88em}
+code{background:var(--surface-2);padding:1px 5px;border-radius:4px}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+button{font:inherit;color:inherit}
+
+/* top bar */
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);
+  border-bottom:1px solid var(--line);margin-inline:calc(-1*max(16px,env(safe-area-inset-left,0px))) ;
+  padding-inline:max(16px,env(safe-area-inset-left,0px))}
+.bar-in{max-width:1120px;margin:0 auto;display:flex;align-items:center;gap:20px;height:52px}
+.brand{font-family:var(--mono);font-size:12px;font-weight:500;white-space:nowrap;color:var(--ink)}
+.brand b{color:var(--accent);font-weight:500}
+.nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;min-width:0}
+.nav::-webkit-scrollbar{display:none}
+.nav a{white-space:nowrap;text-decoration:none;color:var(--ink-2);padding:6px 10px;border-radius:6px;font-size:13.5px;font-weight:500}
+.nav a:hover{background:var(--surface-2);color:var(--ink)}
+
+.lang{margin-left:auto;display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex:none}
+.lang button{background:var(--surface);border:0;padding:5px 11px;font-size:12.5px;font-weight:600;cursor:pointer;color:var(--ink-2)}
+.lang button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+:lang(zh) body,body:lang(zh){letter-spacing:0}
+:root[lang="zh"] .eyebrow,:root[lang="zh"] .group-h{letter-spacing:.04em;text-transform:none}
+:root[lang="zh"] .lb-row.final .nm::after{content:" ← 最终"}
+:root[lang="zh"] .cmp th{text-transform:none;letter-spacing:0}
+:root[lang="zh"] .trow.head{text-transform:none}
+:root{--cjk:"PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Microsoft YaHei","Source Han Sans SC"}
+:root[lang="zh"]{--display:"Schibsted Grotesk",var(--cjk),system-ui,sans-serif;--body:"Schibsted Grotesk",var(--cjk),system-ui,sans-serif}
+/* hero */
+.hero{padding:44px 0 28px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:40px;align-items:start}
+.eyebrow{font-family:var(--mono);font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3)}
+h1{font-size:clamp(30px,4.6vw,48px);font-weight:700;margin-top:10px}
+.lede{margin-top:16px;color:var(--ink-2);font-size:16.5px;max-width:58ch}
+.facts{margin:22px 0 0;display:grid;grid-template-columns:auto 1fr;gap:8px 18px;font-size:14px}
+.facts dt{color:var(--ink-3);font-family:var(--mono);font-size:12px;padding-top:2px}
+.facts dd{margin:0}
+
+.lb{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px}
+.lb h3{font-size:15px}
+.lb .sub{color:var(--ink-3);font-size:13px;margin-top:2px}
+.lb-list{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px}
+.lb-row{display:grid;grid-template-columns:128px minmax(0,1fr) 54px;align-items:center;gap:10px;font-size:13.5px}
+.lb-row .nm{font-family:var(--mono);font-size:12.5px}
+.lb-track{height:10px;background:var(--surface-2);border-radius:5px;position:relative}
+.lb-fill{position:absolute;inset:0 auto 0 0;border-radius:5px;background:var(--s1)}
+.lb-row.dim .lb-fill{background:var(--ink-3);opacity:.55}
+.lb-row .v{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;font-weight:500}
+.lb-row.final .nm::after{content:" ← final";color:var(--accent)}
+.lb-note{margin-top:14px;font-size:13px;color:var(--ink-2);border-top:1px solid var(--line);padding-top:12px}
+
+.take{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:8px 0 8px}
+.take>div{border-top:2px solid var(--ink);padding-top:10px}
+.take h4{font-size:14.5px;margin-bottom:4px}
+.take p{font-size:13.5px;color:var(--ink-2)}
+
+/* sections */
+section{padding-top:56px}
+.sec-h{display:flex;flex-direction:column;gap:6px;margin-bottom:20px;max-width:70ch}
+.sec-h h2{font-size:clamp(24px,3vw,32px);font-weight:700}
+.sec-h p{color:var(--ink-2)}
+h3.sub-h{font-size:18px;margin:34px 0 12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px}
+.muted{color:var(--ink-3)}
+.small{font-size:13px}
+
+/* tabs */
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:18px;overflow-x:auto;scrollbar-width:none}
+.tab{background:none;border:0;padding:10px 14px;cursor:pointer;color:var(--ink-2);font-weight:600;font-size:14px;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent)}
+.panel[hidden]{display:none}
+
+/* flow diagram */
+.flow{display:grid;gap:0;margin:0;padding:0;list-style:none;counter-reset:st}
+.step{display:grid;grid-template-columns:34px minmax(0,1fr);gap:14px;position:relative;padding-bottom:18px}
+.step:last-child{padding-bottom:0}
+.step::before{content:"";position:absolute;left:16px;top:34px;bottom:0;width:2px;background:var(--line)}
+.step:last-child::before{display:none}
+.step .n{counter-increment:st;width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-family:var(--mono);font-size:13px;font-weight:500}
+.step .n::before{content:counter(st)}
+.step .box{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 16px;min-width:0}
+.step h4{font-size:15px}
+.step p{font-size:13.5px;color:var(--ink-2);margin-top:3px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{font-family:var(--mono);font-size:11.5px;background:var(--surface-2);border-radius:5px;padding:2px 7px;white-space:nowrap}
+
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:0;font-size:13.5px}
+.kv dt{font-family:var(--mono);font-size:12px;color:var(--ink-3);padding-top:2px}
+.kv dd{margin:0}
+.kv .chg{color:var(--accent);font-family:var(--mono);font-size:12.5px}
+
+.cmp{width:100%;border-collapse:collapse;font-size:13.5px}
+.cmp th,.cmp td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.cmp th{font-family:var(--mono);font-size:11.5px;font-weight:500;color:var(--ink-3);letter-spacing:.04em;text-transform:uppercase;background:var(--surface-2)}
+.cmp td:first-child{font-weight:600;white-space:nowrap}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.scroll .cmp{min-width:640px}
+
+/* context bar */
+.ctx{margin-top:10px}
+.ctx-bar{position:relative;display:flex;height:34px;gap:2px}
+.ctx-bar>div{display:grid;place-items:center;font-family:var(--mono);font-size:12px;color:#fff;font-weight:500}
+.ctx-in{background:var(--s1);border-radius:6px 0 0 6px;flex:24576}
+.ctx-out{background:var(--s2);border-radius:0 6px 6px 0;flex:8192}
+.ctx-mark{position:absolute;top:-6px;bottom:-6px;width:2px;background:var(--ink);left:calc(14336/32768*100%)}
+.ctx-lab{position:relative;height:34px;font-family:var(--mono);font-size:11.5px;color:var(--ink-2)}
+.ctx-lab span{position:absolute;top:8px;white-space:nowrap}
+
+/* tools */
+.group-h{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);margin:26px 0 8px}
+.rows{display:grid;gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface)}
+.trow{display:grid;grid-template-columns:190px 82px minmax(0,1.1fr) minmax(0,1fr);gap:16px;padding:12px 16px;border-top:1px solid var(--line);font-size:13.5px;align-items:start}
+.trow:first-child{border-top:0}
+.trow.head{background:var(--surface-2);font-family:var(--mono);font-size:11.5px;color:var(--ink-3);letter-spacing:.04em;text-transform:uppercase;padding-block:8px}
+.trow .nm{font-family:var(--mono);font-weight:500;font-size:13px;overflow-wrap:anywhere}
+.cost{font-family:var(--mono);font-size:11.5px;border-radius:5px;padding:2px 7px;width:max-content;height:fit-content}
+.cost.free{background:var(--good-bg);color:var(--good)}
+.cost.paid{background:var(--neutral-bg);color:var(--ink-2)}
+.trow .lab{display:none}
+
+/* prompts */
+.pgrid{display:grid;grid-template-columns:260px minmax(0,1fr);gap:20px;align-items:start}
+.plist{display:grid;gap:6px;position:sticky;top:64px}
+.pbtn{text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:9px 12px;cursor:pointer;display:grid;gap:2px}
+.pbtn:hover{border-color:var(--ink-3)}
+.pbtn[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.pbtn .t{font-family:var(--mono);font-size:13px;font-weight:500}
+.pbtn .d{font-size:12.5px;color:var(--ink-2);line-height:1.35}
+.phead h3{font-size:22px}
+.phead p{margin-top:6px;color:var(--ink-2);max-width:68ch}
+.res{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.res .r{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 11px;font-size:13px}
+.res .r b{font-family:var(--mono);font-weight:500;font-variant-numeric:tabular-nums}
+.res .r span{color:var(--ink-3);font-size:12px;display:block;font-family:var(--mono)}
+.codebox{border:1px solid var(--line);border-radius:10px;background:var(--code-bg);overflow:hidden}
+.codebar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:12px;color:var(--ink-3)}
+.copy{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:3px 10px;font-size:12px;cursor:pointer}
+.copy:hover{border-color:var(--ink-3)}
+pre.prompt{margin:0;padding:14px 0;max-height:560px;overflow:auto;font-family:var(--mono);font-size:12.5px;line-height:1.6}
+pre.prompt .ln{display:block;padding:0 16px 0 12px;white-space:pre-wrap;overflow-wrap:anywhere;border-left:3px solid transparent}
+pre.prompt .ln.hl{background:var(--hl);border-left-color:var(--s4);color:var(--ink)}
+.lnum{display:inline-block;width:28px;color:var(--ink-3);user-select:none;text-align:right;margin-right:12px;font-size:11px}
+.notext{padding:24px;color:var(--ink-2);font-size:14px}
+
+/* experiments */
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.fchip{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer;font-weight:500}
+.fchip:hover{border-color:var(--ink-3)}
+.fchip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.fchip i{font-style:normal;font-family:var(--mono);font-size:11.5px;opacity:.7;margin-left:4px}
+.search{flex:1;min-width:160px;max-width:300px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 12px;font:inherit;font-size:13.5px}
+.erow{display:grid;grid-template-columns:62px minmax(0,1.1fr) minmax(0,1.5fr) 96px;gap:16px;padding:14px 16px;border-top:1px solid var(--line);font-size:13.5px;align-items:start}
+.erow:first-child{border-top:0}
+.erow .dt{font-family:var(--mono);font-size:12px;color:var(--ink-3);padding-top:2px}
+.erow h4{font-size:14.5px}
+.erow .set{color:var(--ink-2);margin-top:3px}
+.erow .ref{font-family:var(--mono);font-size:11.5px;color:var(--ink-3);margin-top:4px}
+.vd{font-family:var(--mono);font-size:11.5px;font-weight:500;padding:3px 8px;border-radius:5px;width:max-content;height:fit-content}
+.vd.worked{background:var(--good-bg);color:var(--good)}
+.vd.mixed{background:var(--warn-bg);color:var(--warn)}
+.vd.flat{background:var(--neutral-bg);color:var(--ink-2)}
+.vd.neg{background:var(--crit-bg);color:var(--crit)}
+.vd.invalid{background:transparent;color:var(--warn);border:1px dashed var(--warn)}
+.vd.diag{background:var(--accent-soft);color:var(--accent)}
+.empty{padding:28px;text-align:center;color:var(--ink-3)}
+
+/* charts */
+.charts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+.chart{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px;min-width:0}
+.chart.wide{grid-column:1/-1}
+.chart h3{font-size:16px}
+.chart .cap{font-size:13px;color:var(--ink-2);margin:4px 0 14px;max-width:72ch}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.ax{font-family:var(--mono);font-size:11px;fill:var(--ink-3)}
+.axl{font-family:var(--mono);font-size:12px;fill:var(--ink-2)}
+.lbl{font-family:var(--mono);font-size:12px;fill:var(--ink);font-weight:500}
+.grid{stroke:var(--line);stroke-width:1}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:12px;font-size:13px;color:var(--ink-2)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.hbar{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) 62px;gap:10px;align-items:center;font-size:12.5px;margin:6px 0}
+.hbar .nm{font-family:var(--mono);font-size:12px;color:var(--ink-2);overflow-wrap:anywhere}
+.hbar .tr{height:12px;background:var(--surface-2);border-radius:6px;position:relative}
+.hbar .fi{position:absolute;inset:0 auto 0 0;border-radius:0 6px 6px 0;min-width:3px}
+.hbar .v{font-family:var(--mono);font-variant-numeric:tabular-nums;text-align:right;font-weight:500}
+.stack{display:flex;gap:2px;height:26px}
+.stack>div{min-width:4px}
+.stack>div:first-child{border-radius:6px 0 0 6px}
+.stack>div:last-child{border-radius:0 6px 6px 0}
+details.tbl{margin-top:12px;font-size:13px}
+details.tbl summary{cursor:pointer;color:var(--ink-3);font-family:var(--mono);font-size:12px}
+details.tbl table{margin-top:8px;border-collapse:collapse;width:100%}
+details.tbl th,details.tbl td{text-align:left;padding:4px 8px;border-bottom:1px solid var(--line);font-size:12.5px}
+.tip{position:fixed;z-index:50;pointer-events:none;background:var(--ink);color:var(--bg);font-size:12.5px;padding:6px 9px;border-radius:6px;max-width:260px;opacity:0;transition:opacity .08s}
+.note{font-size:13px;color:var(--ink-2);margin-top:10px;padding-left:12px;border-left:2px solid var(--line)}
+
+/* traps */
+.trap{display:grid;grid-template-columns:44px minmax(0,1fr) 112px;gap:14px;padding:11px 16px;border-top:1px solid var(--line);align-items:start;font-size:13.5px}
+.trap:first-child{border-top:0}
+.trap .no{font-family:var(--mono);color:var(--ink-3);font-size:12px;padding-top:2px}
+.trap b{font-weight:600}
+.trap .w{color:var(--ink-2);margin-top:2px}
+.trap .cat{font-family:var(--mono);font-size:11px;color:var(--ink-3);text-align:right;padding-top:2px}
+
+/* difficulty: four cards ranked by weight */
+.diffs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin-bottom:20px}
+.diff{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px;display:grid;grid-template-columns:34px minmax(0,1fr);gap:14px;align-items:start}
+.diff .n{width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-family:var(--mono);font-size:13px;font-weight:500}
+.diff h3{font-size:17px;padding-top:7px}
+.diff p{font-size:13.5px;color:var(--ink-2);margin-top:8px}
+.diff .kv{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+
+/* hard tasks: same browser as the prompts, with three code blocks per task */
+.sblock{margin-top:14px}
+.sblock pre.prompt{max-height:360px}
+.ours{margin-top:16px}
+.ours h4{font-size:14px;margin-bottom:4px}
+.ours p{font-size:13.5px;color:var(--ink-2);max-width:72ch}
+
+footer{margin-top:64px;padding-top:20px;border-top:1px solid var(--line);color:var(--ink-3);font-size:13px;display:grid;gap:4px}
+
+@media (max-width:900px){
+  .hero{grid-template-columns:minmax(0,1fr);gap:28px;padding-top:30px}
+  .take{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .two,.charts,.diffs{grid-template-columns:minmax(0,1fr)}
+  .pgrid{grid-template-columns:minmax(0,1fr)}
+  .plist{position:static;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+  .pbtn .d{display:none}
+}
+@media (max-width:720px){
+  .brand{display:none}
+  .trow.head{display:none}
+  .trow{grid-template-columns:minmax(0,1fr);gap:4px}
+  .trow .lab{display:inline;font-family:var(--mono);font-size:11px;color:var(--ink-3);margin-right:6px}
+  .erow{grid-template-columns:minmax(0,1fr);gap:6px}
+  .erow .dt{padding:0}
+  .trap{grid-template-columns:34px minmax(0,1fr)}
+  .trap .cat{grid-column:2;text-align:left}
+  .lb-row{grid-template-columns:118px minmax(0,1fr) 48px}
+  .hbar{grid-template-columns:minmax(0,1fr) 54px}
+  .hbar .tr{grid-column:1/-1;order:3}
+}
+@media (max-width:480px){.take{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.tip{transition:none}}
+</style>
+<link rel="stylesheet" href="../competition-book.css">
+</head><body>
+<div class="shelf-navigation" role="navigation" aria-label="书籍导航"><a class="close-book" href="../?close=gemma4">‹ 合上书</a></div>
+
+<header class="bar">
+  <div class="bar-in">
+    <div class="brand">gemma4<b>/</b>atlas</div>
+    <nav class="nav" aria-label="Sections">
+      <a href="#overview" data-i="0">Overview</a>
+      <a href="#architecture" data-i="1">Architecture</a>
+      <a href="#tools" data-i="2">Tools</a>
+      <a href="#prompts" data-i="3">Prompts</a>
+      <a href="#experiments" data-i="4">Experiments</a>
+      <a href="#evidence" data-i="5">Evidence</a>
+      <a href="#difficulty" data-i="6">Difficulty</a>
+      <a href="#samples" data-i="7">Hard tasks</a>
+      <a href="#traps" data-i="8">Traps</a>
+    </nav>
+    <div class="lang" role="group" aria-label="Language"><button type="button" data-l="en" aria-pressed="true">EN</button><button type="button" data-l="zh" aria-pressed="false">中文</button></div>
+  </div>
+</header>
+
+<main class="wrap">
+
+<section id="overview" style="padding-top:0">
+  <div class="hero">
+    <div>
+      <div class="eyebrow" data-i="9">Kaggle · gemma-4-developer-agent · deadline 2 Dec 2026</div>
+      <h1 data-i="10">Gemma 4 Developer Agent Atlas</h1>
+      <p class="lede" data-i="11">An ADK agent that reads a GitHub issue, edits a repository inside a sandbox and submits a patch, driven by one fixed 31B checkpoint. This page records the system we built, the nine tools it can call, every prompt we tried and what each experiment showed.</p>
+      <dl class="facts">
+        <dt data-i="12">task</dt><dd data-i="13">SWE-bench-style issue resolution on fastapi, rich, requests, httpx. 129 published tasks, split 106 train / 23 val.</dd>
+        <dt data-i="14">model</dt><dd data-i="15"><code>gemma-4-31b-it-qat-w4a16-ct</code>, enforced in code. LoRA adapters allowed.</dd>
+        <dt data-i="16">scoring</dt><dd data-i="17">4× L4, vLLM tp=4, 32,768-token window. Resolve rate on 58 public tasks. 12 h total generation budget.</dd>
+        <dt data-i="18">dev box</dt><dd data-i="19">1× A800-80GB, tp=1. Local timings do not predict scoring timings.</dd>
+      </dl>
+    </div>
+    <aside class="lb" aria-label="Leaderboard results">
+      <h3 data-i="20">Public leaderboard, our submissions</h3>
+      <div class="sub" data-i="21">publicScore on 58 tasks. One score is worth about ±0.05 of noise.</div>
+      <ul class="lb-list">
+        <li class="lb-row final"><span class="nm" data-i="22">v3</span><span class="lb-track"><span class="lb-fill" style="width:80%"></span></span><span class="v" data-i="23">0.20</span></li>
+        <li class="lb-row final"><span class="nm" data-i="24">v3_40pp</span><span class="lb-track"><span class="lb-fill" style="width:72%"></span></span><span class="v" data-i="25">0.18</span></li>
+        <li class="lb-row"><span class="nm" data-i="26">v3_40</span><span class="lb-track"><span class="lb-fill" style="width:68%"></span></span><span class="v" data-i="27">0.17</span></li>
+        <li class="lb-row"><span class="nm" data-i="28">v6</span><span class="lb-track"><span class="lb-fill" style="width:60%"></span></span><span class="v" data-i="29">0.15</span></li>
+        <li class="lb-row"><span class="nm" data-i="30">v10a (8 min)</span><span class="lb-track"><span class="lb-fill" style="width:52%"></span></span><span class="v" data-i="31">0.13</span></li>
+        <li class="lb-row dim"><span class="nm" data-i="32">ep2 + v2</span><span class="lb-track"><span class="lb-fill" style="width:24%"></span></span><span class="v" data-i="33">0.06</span></li>
+        <li class="lb-row dim"><span class="nm" data-i="34">v10a (12 min)</span><span class="lb-track"></span><span class="v" data-i="35">timeout</span></li>
+      </ul>
+      <p class="lb-note" data-i="36">On 17 Nov the board topped out at 0.29, with 15 teams tied at 0.24. A public config from the same prompt family, resubmitted unchanged ten times, scored 7 to 13 of 58, so our five prompt-only scores (0.13 to 0.20) are one level. The finals are v3 and v3_40pp, which is v3_40 plus one rule for running scratch scripts.</p>
+    </aside>
+  </div>
+
+  <div class="take">
+    <div><h4 data-i="37">The prompt was the lever</h4><p data-i="38">The unmodified baseline resolved 0/19. A short "fast and minimal" prompt reached 7/19 with no training.</p></div>
+    <div><h4 data-i="39">Fine-tuning never beat it</h4><p data-i="40">SFT on 670 external trajectories tied the prompt. Synthetic gold-patch trajectories made things worse (1 to 3 of 19).</p></div>
+    <div><h4 data-i="41">Local sets mislead</h4><p data-i="42">Three prompts ranked in opposite order locally and on the leaderboard. A clean 40-task set could not tell them apart.</p></div>
+    <div><h4 data-i="43">Tasks are bimodal</h4><p data-i="44">On 40 fresh tasks, 12 are solved by every arm and 17 by none. Only 11 respond to prompt changes.</p></div>
+  </div>
+</section>
+
+<!-- ARCHITECTURE -->
+<section id="architecture">
+  <div class="sec-h">
+    <div class="eyebrow" data-i="45">Architecture</div>
+    <h2 data-i="46">One submission zip, three places it runs</h2>
+    <p data-i="47">The scorer loads a zip, serves the model with vLLM and runs our agent on each task. We develop on a single A800 and train adapters there.</p>
+  </div>
+  <div class="tabs" role="tablist" aria-label="Architecture views">
+    <button class="tab" role="tab" aria-selected="true" aria-controls="arch-score" id="t-score" data-i="48">Scoring run</button>
+    <button class="tab" role="tab" aria-selected="false" aria-controls="arch-loop" id="t-loop" data-i="49">Agent loop</button>
+    <button class="tab" role="tab" aria-selected="false" aria-controls="arch-train" id="t-train" data-i="50">Training</button>
+  </div>
+
+  <div class="panel" id="arch-score" role="tabpanel" aria-labelledby="t-score">
+    <div class="two">
+      <ol class="flow">
+        <li class="step"><div class="n"></div><div class="box"><h4 data-i="51">submission.zip</h4><p data-i="52">Uploaded under exactly that file name. Under 3 GiB unpacked. Only <code>.yaml .yml .md .txt .py .json .safetensors</code> are allowed.</p>
+          <div class="chips"><span class="chip">agent.yaml</span><span class="chip">eval_config.yaml</span><span class="chip">prompts/system.md</span><span class="chip">prompts/analyzer.md</span><span class="chip">configs/sampling.yaml</span><span class="chip">sub_agents/code_analyzer.yaml</span><span class="chip">adapters/&lt;name&gt;/ (optional)</span></div></div></li>
+        <li class="step"><div class="n"></div><div class="box"><h4 data-i="53">vLLM server on 4× L4</h4><p data-i="54">Serves the QAT checkpoint with tensor parallel 4. Prompt, thinking and output all share one 32,768-token window.</p>
+          <div class="chips"><span class="chip">tp=4</span><span class="chip">gpu_memory_utilization 0.80</span><span class="chip">max_model_len 32768</span></div></div></li>
+        <li class="step"><div class="n"></div><div class="box"><h4 data-i="55">swegemma harness, per task</h4><p data-i="56">Builds a sandbox with the repo at <code>base_commit</code> in <code>/workspace</code>. Appends a Task Budget section and, when graph and embedding files exist, a Code Intelligence section to our prompt.</p></div></li>
+        <li class="step"><div class="n"></div><div class="box"><h4 data-i="57">ADK agent loop</h4><p data-i="58">Root agent <code>swe_agent</code> calls tools until it submits or a budget runs out. See the Agent loop tab.</p></div></li>
+        <li class="step"><div class="n"></div><div class="box"><h4 data-i="59">submit_patch</h4><p data-i="60">The harness computes the diff itself (<code>git add -N .</code>), so any stray file in <code>/workspace</code> ships in the patch. If budget runs out first, the working tree is graded as it stands.</p></div></li>
+        <li class="step"><div class="n"></div><div class="box"><h4 data-i="61">Verification</h4><p data-i="62">Test files are reset, the task's <code>test_patch</code> is applied and the target tests run. A task counts as resolved only if they pass.</p></div></li>
+        <li class="step"><div class="n"></div><div class="box"><h4 data-i="63">Score</h4><p data-i="64">Resolve rate. Public and private sets are about 58 and 60 tasks. The 12 h generation budget covers all tasks including sandbox setup.</p></div></li>
+      </ol>
+      <div>
+        <div class="scroll"><table class="cmp">
+          <thead><tr><th></th><th data-i="65">Dev (A800)</th><th data-i="66">Scoring</th></tr></thead>
+          <tbody>
+            <tr><td data-i="67">GPU</td><td data-i="68">1× A800 80GB, tp=1</td><td data-i="69">4× L4 24GB, tp=4</td></tr>
+            <tr><td data-i="70">vLLM memory</td><td data-i="71">0.85 (0.45 when shared)</td><td data-i="72">0.80</td></tr>
+            <tr><td data-i="73">Sandbox</td><td data-i="74">subprocess, no test deps installed</td><td data-i="75">Docker, installs test deps</td></tr>
+            <tr><td data-i="76">Task set</td><td data-i="77">oracle-green subsets only</td><td data-i="78">58 public + private</td></tr>
+            <tr><td data-i="79">Wall clock</td><td data-i="80">about 200 s per task</td><td data-i="81">unknown, assume slower</td></tr>
+          </tbody></table></div>
+        <p class="note" data-i="82">Four local tasks never pass even with the gold patch, so every local rate is reported against the oracle-green subset, not the full split.</p>
+        <p class="note" data-i="83">Pins from the competition wheelhouse: torch 2.10.0+cu128, transformers 5.13.1, vllm 0.19.1, torchvision 0.25.0, google-adk 1.36.1, swegemma 0.2.11, Python 3.12.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel" id="arch-loop" role="tabpanel" aria-labelledby="t-loop" hidden>
+    <div class="two">
+      <div class="card">
+        <h3 style="font-size:17px" data-i="84">Root agent <span class="mono">swe_agent</span></h3>
+        <p class="small muted" style="margin-top:4px" data-i="85">agent.yaml from the final v3_40 workspace</p>
+        <dl class="kv" style="margin-top:14px">
+          <dt data-i="86">instruction</dt><dd data-i="87"><code>prompts/system.md</code></dd>
+          <dt data-i="88">tools</dt><dd data-i="89">9 registry tools, plus <code>code_analyzer_agent</code> as an AgentTool with <code>skip_summarization</code></dd>
+          <dt data-i="90">sub-agent</dt><dd data-i="91">Read-only. Gets <code>read_file</code> and the three code-intelligence tools, returns a root-cause report. Its calls share the parent's tool-call counter.</dd>
+          <dt data-i="92">adapter</dt><dd data-i="93">none in the final submission</dd>
+        </dl>
+        <h4 style="font-size:14px;margin:18px 0 8px" data-i="94">Budget knobs <span class="muted mono" style="font-weight:400">eval_config.yaml</span></h4>
+        <dl class="kv">
+          <dt data-i="95">max_tool_calls</dt><dd data-i="96">28 in v3, <span class="chg">40</span> in v3_40. <code>get_status</code> and <code>submit_patch</code> are free.</dd>
+          <dt data-i="97">max_time_minutes</dt><dd data-i="98">8. Raising it to 12 caused the scoring timeout.</dd>
+          <dt data-i="99">max_turns</dt><dd data-i="100">60. Never the binding limit (peak 49).</dd>
+          <dt data-i="101">timeout_seconds</dt><dd data-i="102">300</dd>
+        </dl>
+        <h4 style="font-size:14px;margin:18px 0 8px" data-i="103">Sampling <span class="muted mono" style="font-weight:400">configs/sampling.yaml</span></h4>
+        <dl class="kv">
+          <dt data-i="104">temperature</dt><dd data-i="105">0.2</dd><dt data-i="106">top_p</dt><dd data-i="107">0.95</dd>
+          <dt data-i="108">thinking_budget</dt><dd data-i="109">4096 (2048 for v10a)</dd>
+          <dt data-i="110">max_output_tokens</dt><dd data-i="111">8192</dd>
+        </dl>
+      </div>
+      <div>
+        <div class="card">
+          <h3 style="font-size:17px" data-i="112">The 32,768-token window is a split</h3>
+          <p class="small" style="color:var(--ink-2);margin-top:4px" data-i="113">The official sample reserved 16,384 for output, which left 2,048 tokens of room above the history compaction point. One large <code>read_file</code> overflowed it. We reserve 8,192.</p>
+          <div class="ctx" role="img" aria-label="Window split: 24,576 input tokens, 8,192 output tokens, compaction threshold at 14,336">
+            <div class="ctx-bar"><div class="ctx-in" data-i="114">input 24,576</div><div class="ctx-out" data-i="115">output 8,192</div><span class="ctx-mark"></span></div>
+            <div class="ctx-lab"><span style="left:calc(14336/32768*100% - 2px)" data-i="116">▲ history compaction at 14,336</span></div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:20px">
+          <h3 style="font-size:17px" data-i="117">One episode</h3>
+          <ol class="flow" style="margin-top:14px">
+            <li class="step"><div class="n"></div><div class="box"><h4 data-i="118">Think, then call a tool</h4><p data-i="119">Gemma 4 uses <code>&lt;|think|&gt;</code> for reasoning and <code>&lt;|tool&gt;…&lt;tool|&gt;</code> for calls. Its chat template is not Gemma 3's.</p></div></li>
+            <li class="step"><div class="n"></div><div class="box"><h4 data-i="120">Read the result, repeat</h4><p data-i="121">Typical good run: grep for a symbol, read 40 to 80 lines, edit, run one targeted test.</p></div></li>
+            <li class="step"><div class="n"></div><div class="box"><h4 data-i="122">End</h4><p data-i="123"><code>submit_patch</code> ends the loop. Running out of calls, time or turns also ends it.</p></div></li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel" id="arch-train" role="tabpanel" aria-labelledby="t-train" hidden>
+    <div class="two">
+      <div class="card">
+        <h3 style="font-size:17px" data-i="124">QLoRA recipe (SFT v1)</h3>
+        <dl class="kv" style="margin-top:12px">
+          <dt data-i="125">base</dt><dd data-i="126"><code>gemma-4-31b-it</code> in 4-bit, adapter served on the QAT checkpoint</dd>
+          <dt data-i="127">adapter</dt><dd data-i="128">r=64, α=128, text-tower attention and MLP projections only. 489.7M trainable (1.54%), 935 MiB in bf16.</dd>
+          <dt data-i="129">target regex</dt><dd data-i="130"><code class="mono" style="word-break:break-all">.*language_model\.layers\.\d+\.(self_attn\.(q|k|v|o)_proj|mlp\.(gate|up|down)_proj)$</code></dd>
+          <dt data-i="131">loss</dt><dd data-i="132">Span-masked: only model-generated thought, tool call and final text are trained (about 23% of characters).</dd>
+          <dt data-i="133">sequence</dt><dd data-i="134">24,576 tokens, batch 1 × grad accum 8, gradient checkpointing.</dd>
+          <dt data-i="135">speed</dt><dd data-i="136">About 543 s per step on real data (smoke test said 193). 84 steps per epoch, 12.7 h.</dd>
+          <dt data-i="137">safety</dt><dd data-i="138">Checkpoint every 10 steps, auto-resume, adapter-only mirror.</dd>
+        </dl>
+        <p class="note" data-i="139">A random-weight adapter changes output and a zero adapter is byte-identical to base, so adapters really are applied by the pinned vLLM.</p>
+      </div>
+      <ol class="flow">
+        <li class="step"><div class="n"></div><div class="box"><h4 data-i="140">Corpus</h4><p data-i="141">670 external SWE-smith tool trajectories, rendered as the exact request the scorer sends. None are from the four competition repos, so they teach procedure, not repo knowledge.</p></div></li>
+        <li class="step"><div class="n"></div><div class="box"><h4 data-i="142">Train on the A800</h4><p data-i="143">Epoch 1 loss 0.417 to 0.221, epoch 2 ends near 0.16.</p></div></li>
+        <li class="step"><div class="n"></div><div class="box"><h4 data-i="144">Evaluate on green-19</h4><p data-i="145">Same 28-call, 8-minute budget as the baseline. Epoch 1 and 2 both resolved 6/19.</p></div></li>
+        <li class="step"><div class="n"></div><div class="box"><h4 data-i="146">Package</h4><p data-i="147">Adapter goes under <code>adapters/&lt;name&gt;/</code> and <code>agent.yaml</code> names it. Leaderboard 0.06, with the v2 prompt.</p></div></li>
+      </ol>
+    </div>
+    <h3 class="sub-h" data-i="148">Data branches tried after SFT v1</h3>
+    <div class="scroll"><table class="cmp">
+      <thead><tr><th data-i="149">Branch</th><th data-i="150">What was built</th><th data-i="151">Outcome</th></tr></thead>
+      <tbody>
+        <tr><td data-i="152">Gold tool trajectories</td><td data-i="153">96 of 106 train tasks turned into <code>edit_file</code> / <code>write_file</code> traces from the gold patch, checked byte-for-byte against the patched file. Later versions insert real <code>read_file</code> observations and mix in 96 external trajectories.</td><td data-i="154">v2: model invented <code>old_string</code>, 27 of 27 edits failed. v2b 3/19, v2c 1/19, v2d (fresh LoRA) 3/19. Negative transfer.</td></tr>
+        <tr><td data-i="155">RFT pilot</td><td data-i="156">Own rollouts on 20 train tasks, 50 calls, temperature 0.2.</td><td data-i="157">2/20 resolved. About 60 to 100 GPU hours per 100 trajectories.</td></tr>
+        <tr><td data-i="158">Teacher loop</td><td data-i="159">40 non-pilot tasks, 33 oracle-usable. Three rounds of teacher feedback, 10 resolved traces plus 96 replay rows, fresh LoRA.</td><td data-i="160">Rounds 18/33, 4/15, 1/11. Adapter 6/19 and 5/19, below v6 at 8/19.</td></tr>
+        <tr><td data-i="161">Nebius OpenHands</td><td data-i="162">67,074 trajectories converted to the harness format.</td><td data-i="163">Only 42 usable: most are far longer than the 24.5k-token training window.</td></tr>
+      </tbody></table></div>
+  </div>
+</section>
+
+<!-- TOOLS -->
+<section id="tools">
+  <div class="sec-h">
+    <div class="eyebrow" data-i="164">Tools</div>
+    <h2 data-i="165">Nine registry tools, plus the ones we bolted on</h2>
+    <p data-i="166">Tool names are a closed registry in the harness. Cost is what counts against <code>max_tool_calls</code>.</p>
+  </div>
+  <div class="group-h" data-i="167">Harness registry</div>
+  <div class="rows" id="tools-registry"></div>
+  <div class="group-h" data-i="168">Sub-agents</div>
+  <div class="rows" id="tools-sub"></div>
+  <div class="group-h" data-i="169">Experimental, removed</div>
+  <div class="rows" id="tools-exp"></div>
+  <p class="note" data-i="170">Every prompt from v3 onward tells the model not to use the three code-intelligence tools. The harness still advertises them, and the model tends to call them with ids that return nothing.</p>
+</section>
+
+<!-- PROMPTS -->
+<section id="prompts">
+  <div class="sec-h">
+    <div class="eyebrow" data-i="171">Prompts</div>
+    <h2 data-i="172">Every system prompt, with what it scored</h2>
+    <p data-i="173">Select a version to read it. Highlighted lines are the ones that carry the experiment's idea. Prompt text is shown exactly as the model receives it, in English.</p>
+  </div>
+  <div class="pgrid">
+    <div class="plist" id="plist" role="group" aria-label="Prompt versions"></div>
+    <div id="pview"></div>
+  </div>
+
+  <h3 class="sub-h" data-i="174">The dials that changed between prompts</h3>
+  <div class="scroll"><table class="cmp">
+    <thead><tr><th data-i="175">Dial</th><th data-i="176">v3</th><th data-i="177">v4</th><th data-i="178">v6</th><th data-i="179">v10a</th><th data-i="180">v3_40</th></tr></thead>
+    <tbody>
+      <tr><td data-i="181">Stated budget</td><td data-i="182">28 calls, 8 min</td><td data-i="183">12-call schedule</td><td data-i="184">28 calls, 24-call submit rule</td><td data-i="185">None: defers to harness and <code>get_status</code></td><td data-i="186">40 calls, 8 min</td></tr>
+      <tr><td data-i="187">First edit by</td><td data-i="188">12th call</td><td data-i="189">6th call</td><td data-i="190">10th call</td><td data-i="191">Next call after first view if patch is empty</td><td data-i="192">12th call</td></tr>
+      <tr><td data-i="193">Planning step</td><td data-i="194">No</td><td data-i="195">Count with <code>[call N]</code></td><td data-i="196">List every file and call site</td><td data-i="197">List every file and call site</td><td data-i="198">No</td></tr>
+      <tr><td data-i="199">Paging a file</td><td data-i="200">Read only target lines</td><td data-i="201">At most 3 chunks per file</td><td data-i="202">Never page sequentially</td><td data-i="203">Never; two views per file</td><td data-i="204">Read only target lines</td></tr>
+      <tr><td data-i="205">Verification</td><td data-i="206">One targeted test</td><td data-i="207">One test or repro</td><td data-i="208">One test, then <code>git diff</code> against issue</td><td data-i="209">One test, then <code>git status</code> and <code>git diff --stat</code></td><td data-i="210">One targeted test</td></tr>
+      <tr><td data-i="211">Completeness pressure</td><td data-i="212">Low: "minimal fix"</td><td data-i="213">Low: "fast"</td><td data-i="214">High: "COMPLETE patch"</td><td data-i="215">High: "COMPLETE patch", 2 to 4 files</td><td data-i="216">Low</td></tr>
+      <tr><td data-i="217">Code-intel tools</td><td data-i="218">Forbidden</td><td data-i="219">Forbidden</td><td data-i="220">Forbidden</td><td data-i="221">Not mentioned</td><td data-i="222">Forbidden</td></tr>
+      <tr><td data-i="223">Thinking budget</td><td data-i="224">4096</td><td data-i="225">4096</td><td data-i="226">4096</td><td data-i="227">2048</td><td data-i="228">4096</td></tr>
+    </tbody></table></div>
+  <p class="note" data-i="229">The harness composes the final request: our prompt, then a Task Budget section, then (if graph and embedding files exist) a Code Intelligence section, then the issue text and a workspace tree. ADK also treats any bare <code>{identifier}</code> in the prompt as a state variable, which crashed one experiment (Trap 30).</p>
+</section>
+
+<!-- EXPERIMENTS -->
+<section id="experiments">
+  <div class="sec-h">
+    <div class="eyebrow" data-i="230">Experiments</div>
+    <h2 data-i="231">The ledger, oldest first</h2>
+    <p data-i="232">Counts are tasks resolved. "green-19" is the 19 validation tasks whose gold patch passes locally. "fresh-40" is 40 oracle-green tasks never used to pick a prompt.</p>
+  </div>
+  <div class="filters" id="efilters"></div>
+  <div class="rows" id="ledger"></div>
+</section>
+
+<!-- EVIDENCE -->
+<section id="evidence">
+  <div class="sec-h">
+    <div class="eyebrow" data-i="233">Evidence</div>
+    <h2 data-i="234">What the numbers say</h2>
+    <p data-i="235">Hover a mark for detail. Every chart has a data table underneath.</p>
+  </div>
+  <div class="charts">
+    <div class="chart wide">
+      <h3 data-i="236">Local gains ran opposite to the leaderboard</h3>
+      <p class="cap" data-i="237">Mean green-19 tasks resolved against public score for the three prompts that reached the leaderboard without an adapter. The shaded band is one binomial standard deviation (about 3 tasks of 58) around the four-submission mean of 0.16.</p>
+      <div id="c-scatter"></div>
+    </div>
+    <div class="chart wide">
+      <h3 data-i="238">On a clean 40-task set the prompts are indistinguishable</h3>
+      <p class="cap" data-i="239">Tasks resolved on fresh-40, one dot per round. Only the call-budget change (v3_40) separated from the pack, by about 3 tasks.</p>
+      <div id="c-strip"></div>
+    </div>
+    <div class="chart">
+      <h3 data-i="240">Most tasks never respond to the prompt</h3>
+      <p class="cap" data-i="241">Fresh-40 tasks grouped by how many of the 7 arms solved them, then the 17 never-solved split by failure class.</p>
+      <div id="c-bimodal"></div>
+    </div>
+    <div class="chart">
+      <h3 data-i="242">Failures edit late and skip the check</h3>
+      <p class="cap" data-i="243">Share of episodes resolved, by what happened after the last edit. Failed episodes that never verified had a median of 1 tool call left at the last edit.</p>
+      <div id="c-verify"></div>
+    </div>
+    <div class="chart wide">
+      <h3 data-i="244">Every green-19 run, in the order it happened</h3>
+      <p class="cap" data-i="245">Resolved out of 19. SFT adapters never exceeded the no-adapter prompt runs. The v10a rows are three identical-config repeats.</p>
+      <div id="c-ladder"></div>
+    </div>
+  </div>
+</section>
+
+<!-- DIFFICULTY -->
+<section id="difficulty">
+  <div class="sec-h">
+    <div class="eyebrow" data-i="246">Difficulty</div>
+    <h2 data-i="247">Why the score would not move</h2>
+    <p data-i="248">Prompt changes, four adapters, a hygiene pass and a two-stage agent all landed inside the noise. The four difficulties below are in order of weight. The agent itself comes third.</p>
+  </div>
+
+  <div class="diffs">
+    <div class="diff"><div class="n">1</div><div>
+      <h3 data-i="249">The spec is not in the statement</h3>
+      <p data-i="250">Hidden tests check exact strings, exit codes and rendered output that the statement never mentions. On fresh-40, statements under 300 characters were solved in 10 of 48 episodes and longer ones in 46 of 72.</p>
+      <dl class="kv">
+        <dt data-i="251">would fix it</dt><dd data-i="252">A source for the missing text. Agent design does not supply one: a read-only scout named every file in the gold patch on 24 of 34 tasks, and the fixer still failed the same assertions.</dd>
+        <dt data-i="253">status</dt><dd data-i="254">Open. The model does not remember the upstream fix (2 of 76 new names recalled). Shipping the public issue threads inside the submission was considered on 24 Nov and not pursued.</dd>
+      </dl>
+    </div></div>
+    <div class="diff"><div class="n">2</div><div>
+      <h3 data-i="255">A one-task gain cannot be measured</h3>
+      <p data-i="256">One leaderboard score is one draw with a spread of about 3 tasks out of 58, and there is one draw a day. Every change we found is worth one task or less. The local sets are steadier but about three times easier, and green-19 ranked three prompts in the reverse order of the leaderboard.</p>
+      <dl class="kv">
+        <dt data-i="257">would fix it</dt><dd data-i="258">Deciding by expected value instead of significance: rank comes from one draw among teams at the same mean, so one extra task is a third of a standard deviation. And running the real Docker sandbox locally from the start.</dd>
+        <dt data-i="259">status</dt><dd data-i="260">Unexplained: 0.49 locally against 0.17 on the leaderboard. Decoding speed and import paths are ruled out. A harder task mix is what remains.</dd>
+      </dl>
+    </div></div>
+    <div class="diff"><div class="n">3</div><div>
+      <h3 data-i="261">The budget rules out the usual remedies</h3>
+      <p data-i="262">12 hours for about 120 tasks is 6 minutes each, on slower GPUs than ours. The platform replaces the history with a summary after 14,336 tokens, which happened in 154 of 160 episodes. Retrying and keeping the best attempt does not fit, and neither does a gold patch of 5 to 26 files.</p>
+      <dl class="kv">
+        <dt data-i="263">would fix it</dt><dd data-i="264">8 minutes and 40 calls finishes inside the limit and added about 3 tasks of 40 locally. More calls or more stages raise the mean time per task and risk a run with no score.</dd>
+        <dt data-i="265">status</dt><dd data-i="266">Settled. Oversized tasks are written off. The one 12-minute submission timed out with no score.</dd>
+      </dl>
+    </div></div>
+    <div class="diff"><div class="n">4</div><div>
+      <h3 data-i="267">The field runs one configuration</h3>
+      <p data-i="268">The public notebooks share one prompt family, and our v3_40 prompt is nearly word for word the same. One such file, resubmitted ten times, scored 7 to 13 of 58 with a mean of 10. The 15-way tie at 0.24 is that family's best draw, so the final rank is mostly a lottery.</p>
+      <dl class="kv">
+        <dt data-i="269">would fix it</dt><dd data-i="270">Two finals that are independent draws and are known to finish in time.</dd>
+        <dt data-i="271">status</dt><dd data-i="272">Done: v3 (0.20) and v3_40pp (0.18).</dd>
+      </dl>
+    </div></div>
+  </div>
+
+  <div class="charts">
+    <div class="chart">
+      <h3 data-i="273">Short statements are rarely solved</h3>
+      <p class="cap" data-i="274">Share of episodes resolved, by statement length. 120 episodes on fresh-40: three rounds on 16 Nov.</p>
+      <div class="hbar"><span class="nm" data-i="275">under 300 characters</span><span class="tr"><span class="fi" style="width:21%;background:var(--s2)"></span></span><span class="v" data-i="276">21%</span></div>
+      <div class="hbar"><span class="nm" data-i="277">300 or more</span><span class="tr"><span class="fi" style="width:64%;background:var(--s1)"></span></span><span class="v" data-i="278">64%</span></div>
+      <p class="note" data-i="279">10 of 48 and 46 of 72 episodes. Statement length was the strongest single predictor of a solve that we found.</p>
+    </div>
+    <div class="chart">
+      <h3 data-i="280">Four in ten public statements are a title and little else</h3>
+      <p class="cap" data-i="281">The 129 published statements by length, and what the short ones contain. The sandbox has no network, so a linked thread cannot be read.</p>
+      <div class="stack"><div style="flex:74;background:var(--s1)"></div><div style="flex:29;background:var(--s2)"></div><div style="flex:10;background:var(--s4)"></div><div style="flex:16;background:var(--ink-3)"></div></div>
+      <div class="legend">
+        <span class="v" data-i="282"><i style="background:var(--s1)"></i>300 characters or more · 74</span>
+        <span class="v" data-i="283"><i style="background:var(--s2)"></i>short, links an issue · 29</span>
+        <span class="v" data-i="284"><i style="background:var(--s4)"></i>short, cites #N or a pull request · 10</span>
+        <span class="v" data-i="285"><i style="background:var(--ink-3)"></i>short, title only · 16</span>
+      </div>
+      <p class="note" data-i="286">Counted from <code>tasks.jsonl</code> on 24 Nov. The hidden sets may hold more short statements than this. Our leaderboard rate, 0.17 to 0.20, is close to the 0.21 that short statements score locally. That is a guess, not a measurement.</p>
+    </div>
+  </div>
+
+  <h3 class="sub-h" data-i="287">Where 64 failed episodes went</h3>
+  <div class="scroll"><table class="cmp">
+    <thead><tr><th data-i="288">Cause</th><th data-i="289">Failed episodes</th><th data-i="290">What it looks like</th><th data-i="291">Can a prompt or harness change reach it?</th></tr></thead>
+    <tbody>
+      <tr><td data-i="292">Hidden spec</td><td data-i="293">21 (33%), 7 tasks</td><td data-i="294">The agent fixes a different bug from the one the tests check. Its own reproduction passes and the hidden test fails. Six of the seven statements are 75 to 204 characters.</td><td data-i="295">No. The repository's changelog does not contain the issue text either.</td></tr>
+      <tr><td data-i="296">Too large</td><td data-i="297">18 (28%), 6 tasks</td><td data-i="298">Every run uses the full 8 minutes and touches 1 to 4 of the 5 to 26 files in the gold patch.</td><td data-i="299">No.</td></tr>
+      <tr><td data-i="300">Wrong location</td><td data-i="301">15 (23%), 6 tasks</td><td data-i="302">The agent patches the first plausible module. Its reproduction covers only its own theory, so the check passes.</td><td data-i="303">Mostly no. About one attempt in six lands in the right place (3 of 18).</td></tr>
+      <tr><td data-i="304">Long deliberation</td><td data-i="305">9 (14%), 5 tasks</td><td data-i="306">8 of 9 time out without an edit. The long turns are real reasoning: the model simulates the code by hand.</td><td data-i="307">In part. The GPU was shared that day, which inflated this class.</td></tr>
+      <tr><td data-i="308">Other</td><td data-i="309">1 (2%), 1 task</td><td data-i="310">Right file, wrong content.</td><td data-i="311">Not examined.</td></tr>
+    </tbody></table></div>
+  <p class="note" data-i="312">The same three rounds as the first chart: two of the hygiene arm and one of v3_40. Each class was assigned by reading the statement, the gold patch, the hidden test and the agent's edits side by side.</p>
+</section>
+
+<!-- HARD TASKS -->
+<section id="samples">
+  <div class="sec-h">
+    <div class="eyebrow" data-i="313">Hard tasks</div>
+    <h2 data-i="314">Nine hard tasks, by cause</h2>
+    <p data-i="315">Five where the spec is missing, two that are too large, one fixed in the wrong place and one lost to thinking time. The statement is shown exactly as the agent receives it. The hidden test and the gold patch are what it never sees. All three are read from <code>data/comp/tasks.jsonl</code> at build time.</p>
+  </div>
+  <div class="pgrid">
+    <div class="plist" id="slist" role="group" aria-label="Hard tasks"></div>
+    <div id="sview"></div>
+  </div>
+</section>
+
+<!-- TRAPS -->
+<section id="traps">
+  <div class="sec-h">
+    <div class="eyebrow" data-i="316">Traps</div>
+    <h2 data-i="317">What can change a training or evaluation result</h2>
+    <p data-i="318">Numbers match the experiment log. Filter by what the trap damaged.</p>
+  </div>
+  <div class="filters" id="tfilters"></div>
+  <div class="rows" id="traplist"></div>
+</section>
+
+<footer>
+  <div>Source: <code>EXPERIMENT_LOG.md</code> (last updated 2026-11-24), <code>prompts_lab/</code>, <code>swegemma_ws_v3_40/</code>, <code>configs/</code>, <code>data/comp/tasks.jsonl</code>.</div>
+  <div>Prompt text and task text on this page are read from the files at build time, not retyped.</div>
+  <div>The ledger and the Evidence charts stop at 7 Nov. The Difficulty and Hard tasks sections use results up to 24 Nov.</div>
+</footer>
+</main>
+<div class="tip" id="tip" role="tooltip"></div>
+
+<script type="application/json" id="prompt-data">[{"id": "v2", "short": "v2 · baseline", "kind": "Baseline", "title": "v2: the official prompt plus a scratch-file clause", "blurb": "Starting point.", "thesis": "Official sample prompt with our fix for scratch files. Resolved nothing on its own, then 6/19 once the SFT adapter was added. Its text was not kept as a file.", "results": [["green-19, no adapter", "0/19"], ["green-19, SFT ep2", "6/19"], ["leaderboard (ep2)", "0.06"]], "notext": "The v2 prompt text is not saved in prompts_lab. It is the competition's sample prompt with the Trap 8 clause (scratch scripts go to /tmp via run_command) restored. The SFT corpus was rendered with a different prompt, which is why v3 copies the corpus prompt."}, {"id": "v3", "short": "v3 · final", "kind": "Final submission", "title": "v3: fast, minimal, precise", "blurb": "Corpus prompt plus scratch clause. LB 0.20.", "thesis": "The corpus author's prompt verbatim: go straight to the target file, edit by the 12th call, run one targeted test, submit. Turned a 0/19 baseline into 7/19 with no training.", "results": [["green-19", "7/19"], ["green-19 + ep2 adapter", "6/19"], ["fresh-40", "18, 16"], ["fresh-40 @ 5 min", "18"], ["leaderboard", "0.20"]], "file": "prompts_lab/system_v3.md", "text": "You are an expert autonomous software engineer assigned to resolve an issue in a repository efficiently and decisively.\n\n## Core Objective: Fast, Minimal, and Precise Fixes\nAim to understand, resolve, and submit the fix in the minimum number of tool calls (under 8–10 turns). Move directly from the problem statement to the relevant files, apply the solution, verify with a targeted test, and submit.\n\n## Workflow\n\n### 1. Identify Target Files Immediately\n- Extract filenames, functions, classes, CLI subcommands, or error messages directly from the problem statement.\n- Read only the specific target files and lines using `read_file` or search tools. Do not wander across unrelated files.\n- If the problem statement does not provide explicit file paths, search for its most specific identifier or error string with `git grep -n \"text\" -- '*.py' | head -20`.\n- Do not use `search_similar_code`, `get_code_neighbors` or `get_code_subgraph`: they only accept exact fully-qualified ids and usually return nothing.\n\n### 2. Implement the Solution Directly\n- Apply the minimal necessary fix or feature directly to the source files using `edit_file` or `write_file`.\n- Strictly adhere to specified error strings, exception types, HTTP status codes, and API signatures.\n- For documentation code tasks (e.g. FastAPI), edit executable code under `docs_src/`.\n\n### 3. Run Targeted Tests Only (Existing Tests May Be Broken)\n- **Run ONLY Targeted Tests**: Run only the specific test file or test method directly verifying the bug or feature you modified (e.g. `pytest tests/test_target.py -k test_feature` or `python3 -m unittest tests.test_target`).\n- **Be Aware That Existing Tests May Be Broken**: Many repositories contain pre-existing test breakages, missing test data fixtures (e.g. `/test_data`), or environment import errors unrelated to your task.\n- **Do NOT Attempt to Fix Existing Tests**: If an existing test fails due to pre-existing repository issues or missing fixtures, IGNORE IT. Never spend turns attempting to repair pre-existing test failures, create test stubs, or alter test code.\n- **STRICT RULE: NEVER Run Bare Pytest or Full-Repo Sweeps**: NEVER run bare `pytest`, `pytest .`, `python3 -m unittest discover`, or full-repo test suites without specifying a target file. Full test suites take several minutes, cause catastrophic timeouts, and exhaust your turn and time budgets.\n- If you need to locate the test file, find it explicitly with `find tests -name \"*<name>*.py\"` instead of running the test runner across the repo.\n\n### 4. Immediate Patch Submission\n- Once your targeted test passes:\n  1. Call `submit_patch` immediately.\n  2. Verify `patch_size > 0` and `files_changed > 0`.\n  3. Output a short summary of the fix to end the session.\n\n## Budget: 28 tool calls, 8 minutes\n- You have at most 28 tool calls and 8 minutes for this task. When either runs out, the working tree is graded as it is, so an edit made in time counts even if you never reach `submit_patch`.\n- Use at most about 10 tool calls to find and read the code.\n- By your 12th tool call you must have edited a source file. If you have not, stop exploring and make your best-guess edit in the most likely place now. Runs that are still only reading after 12 calls almost never succeed; more reading does not help.\n- After your edit: one compile check or one targeted test, a correction if needed, then `submit_patch`. Do not start new exploration after your 20th tool call.\n\n## Anti-Patterns to Avoid\n- **NEVER modify, create, or delete test files** (`*_test.py`, `test_*.py`, or anything under `tests/`). All changes must be to source implementation files. Modifying tests results in an automatic evaluation failure.\n- **NEVER run full repository test suites** (e.g., bare `pytest` or `pytest .`) — always specify the exact test file path.\n- **NEVER attempt to fix or repair existing tests or pre-existing repository breakages** — your task is strictly to implement the fix for the reported issue in source code.\n- **NEVER search outside `/workspace`** for source files or packages (e.g., `/usr/local/lib/`, `/wheels/`, `/opt/`). All repository code and test dependencies are pre-installed. If `ModuleNotFoundError` occurs during test runs, focus on fixing code under `/workspace`, not looking for missing system packages.\n- Do NOT spend turns running broad exploratory searches if the file path or symbol is obvious.\n- Do NOT refactor or reformat unrelated functions or files.\n- Do NOT conclude without submitting a non-empty patch (`patch_size > 0`). Every task requires concrete source modifications. Concluding that the codebase is already clean without making changes is an anti-pattern.\n\n## Scratch Files\n- Repro/scratch scripts go to `/tmp` via `run_command` heredocs (`cat > /tmp/repro.py <<'EOF'`). `write_file` cannot write outside `/workspace` (it rejects it), and stray files inside `/workspace` end up inside your submitted patch.\n", "hl": ["under 8–10 turns", "Do not use `search_similar_code`", "By your 12th tool call", "Do not start new exploration", "`/tmp` via `run_command`"]}, {"id": "v3_40", "short": "v3_40 · 40 calls", "kind": "Submitted, LB 0.17", "title": "v3_40: the same prompt with 40 tool calls", "blurb": "Only the call limit changed.", "thesis": "Prompted by the finding that failed runs make their last edit with one call left. Only eval_config max_tool_calls and the two prompt lines that state it changed. Wall-clock limit stays at 8 minutes.", "results": [["fresh-40", "21, 19"], ["fresh-40 mean", "20.0 vs 17.0"], ["avg time per task", "+25%"], ["leaderboard", "0.17"]], "file": "swegemma_ws_v3_40/prompts/system.md", "note": "highlighted: lines that differ from v3", "text": "You are an expert autonomous software engineer assigned to resolve an issue in a repository efficiently and decisively.\n\n## Core Objective: Fast, Minimal, and Precise Fixes\nAim to understand, resolve, and submit the fix in the minimum number of tool calls (under 8–10 turns). Move directly from the problem statement to the relevant files, apply the solution, verify with a targeted test, and submit.\n\n## Workflow\n\n### 1. Identify Target Files Immediately\n- Extract filenames, functions, classes, CLI subcommands, or error messages directly from the problem statement.\n- Read only the specific target files and lines using `read_file` or search tools. Do not wander across unrelated files.\n- If the problem statement does not provide explicit file paths, search for its most specific identifier or error string with `git grep -n \"text\" -- '*.py' | head -20`.\n- Do not use `search_similar_code`, `get_code_neighbors` or `get_code_subgraph`: they only accept exact fully-qualified ids and usually return nothing.\n\n### 2. Implement the Solution Directly\n- Apply the minimal necessary fix or feature directly to the source files using `edit_file` or `write_file`.\n- Strictly adhere to specified error strings, exception types, HTTP status codes, and API signatures.\n- For documentation code tasks (e.g. FastAPI), edit executable code under `docs_src/`.\n\n### 3. Run Targeted Tests Only (Existing Tests May Be Broken)\n- **Run ONLY Targeted Tests**: Run only the specific test file or test method directly verifying the bug or feature you modified (e.g. `pytest tests/test_target.py -k test_feature` or `python3 -m unittest tests.test_target`).\n- **Be Aware That Existing Tests May Be Broken**: Many repositories contain pre-existing test breakages, missing test data fixtures (e.g. `/test_data`), or environment import errors unrelated to your task.\n- **Do NOT Attempt to Fix Existing Tests**: If an existing test fails due to pre-existing repository issues or missing fixtures, IGNORE IT. Never spend turns attempting to repair pre-existing test failures, create test stubs, or alter test code.\n- **STRICT RULE: NEVER Run Bare Pytest or Full-Repo Sweeps**: NEVER run bare `pytest`, `pytest .`, `python3 -m unittest discover`, or full-repo test suites without specifying a target file. Full test suites take several minutes, cause catastrophic timeouts, and exhaust your turn and time budgets.\n- If you need to locate the test file, find it explicitly with `find tests -name \"*<name>*.py\"` instead of running the test runner across the repo.\n\n### 4. Immediate Patch Submission\n- Once your targeted test passes:\n  1. Call `submit_patch` immediately.\n  2. Verify `patch_size > 0` and `files_changed > 0`.\n  3. Output a short summary of the fix to end the session.\n\n## Budget: 40 tool calls, 8 minutes\n- You have at most 40 tool calls and 8 minutes for this task. When either runs out, the working tree is graded as it is, so an edit made in time counts even if you never reach `submit_patch`.\n- Use at most about 10 tool calls to find and read the code.\n- By your 12th tool call you must have edited a source file. If you have not, stop exploring and make your best-guess edit in the most likely place now. Runs that are still only reading after 12 calls almost never succeed; more reading does not help.\n- After your edit: one compile check or one targeted test, a correction if needed, then `submit_patch`. Do not start new exploration after your 20th tool call.\n\n## Anti-Patterns to Avoid\n- **NEVER modify, create, or delete test files** (`*_test.py`, `test_*.py`, or anything under `tests/`). All changes must be to source implementation files. Modifying tests results in an automatic evaluation failure.\n- **NEVER run full repository test suites** (e.g., bare `pytest` or `pytest .`) — always specify the exact test file path.\n- **NEVER attempt to fix or repair existing tests or pre-existing repository breakages** — your task is strictly to implement the fix for the reported issue in source code.\n- **NEVER search outside `/workspace`** for source files or packages (e.g., `/usr/local/lib/`, `/wheels/`, `/opt/`). All repository code and test dependencies are pre-installed. If `ModuleNotFoundError` occurs during test runs, focus on fixing code under `/workspace`, not looking for missing system packages.\n- Do NOT spend turns running broad exploratory searches if the file path or symbol is obvious.\n- Do NOT refactor or reformat unrelated functions or files.\n- Do NOT conclude without submitting a non-empty patch (`patch_size > 0`). Every task requires concrete source modifications. Concluding that the codebase is already clean without making changes is an anti-pattern.\n\n## Scratch Files\n- Repro/scratch scripts go to `/tmp` via `run_command` heredocs (`cat > /tmp/repro.py <<'EOF'`). `write_file` cannot write outside `/workspace` (it rejects it), and stray files inside `/workspace` end up inside your submitted patch.\n", "hl": ["## Budget: 40 tool calls, 8 minutes", "- You have at most 40 tool calls and 8 minutes for this task. When either runs out, the working tree is graded as it is, so an edit made in time counts even if you never reach `submit_patch`."]}, {"id": "v4", "short": "v4 · schedule", "kind": "Prompt study", "title": "v4: a mechanical schedule", "blurb": "Edit by call 6, count every call.", "thesis": "Hard schedule with a [call N] prefix before every call and a first edit by call 6. First edits came earlier, none converted into a resolved task.", "results": [["7 stuck tasks", "0/7"], ["first edit", "earlier by 4 to 12 calls"]], "file": "prompts_lab/system_v4.md", "text": "You are an expert autonomous software engineer. Your job is to produce a correct patch fast — not to fully understand the repository.\n\n## HARD SCHEDULE (count only non-free tool calls; submit_patch and get_status are free)\nBefore every tool call, start your reasoning with `[call N]` so you never lose count.\n\n- **Calls 1–3 — LOCATE.** Run ONE `git grep -n \"<most specific symbol/error string>\" -- '*.py' | head -20`, then read at most 2 targeted chunks of 40–80 lines around the hits. Do not page through a file sequentially and do not read more than 3 chunks of the same file.\n- **Calls 4–6 — EDIT.** Apply your best-guess minimal fix with `edit_file` by call 6, even if you are not fully certain. An early imperfect edit beats a perfect diagnosis you never submit.\n- **Calls 7–9 — VERIFY.** Run ONE targeted test file/method or a `/tmp` repro (never bare `pytest`). If it shows your change is wrong, correct it once.\n- **Calls 10–12 — SUBMIT.** Call `submit_patch` and stop.\n\n**Non-negotiable checkpoints:** if you have not edited by call 6, STOP searching and edit the most likely location immediately. If you reach call 10 without having submitted, submit your current working tree now.\n\n## How to locate the target (calls 1–3)\n- Extract the most specific symbol, error message, or filename from the problem statement and grep for it.\n- Read only 40–80 lines around a grep hit using `read_file` with `start_line`/`end_line`.\n- For FastAPI documentation tasks, edit executable code under `docs_src/`.\n- Do NOT use `search_similar_code`, `get_code_neighbors`, or `get_code_subgraph` — they only accept exact fully-qualified ids and usually return nothing.\n- If the issue is vague (e.g. only a short title), grep the title in `tests/` and `CHANGELOG*`, then make the smallest plausible change. Do not keep reading in the hope of certainty.\n\n## Editing (calls 4–6)\n- Make the minimal change with `edit_file` and exact surrounding context. Never modify, create, or delete tests.\n- If `edit_file` fails twice, fall back to `write_file` with the corrected file, or use `run_command` with a precise `python`/`perl` replacement.\n\n## Verify (calls 7–9)\n- Run exactly one targeted test or repro. Never run bare `pytest`, `pytest .`, or a full-repo sweep.\n- If it fails because of your change, fix once. If it fails for pre-existing or unrelated reasons, ignore it and submit.\n- If it passes, call `submit_patch` immediately.\n\n## Submit (calls 10–12)\n- `submit_patch` must return `patch_size > 0`. If it returns 0 you edited nothing — make a concrete edit now.\n- After submitting, write a one-paragraph summary and stop.\n\n## Scratch files\nRepro/scratch scripts go to `/tmp` via `run_command` heredocs. `write_file` cannot write outside `/workspace`, and stray files inside `/workspace` end up in the submitted patch.\n", "hl": ["[call N]", "HARD SCHEDULE", "Calls 4–6", "Non-negotiable"]}, {"id": "v5", "short": "v5 · spec + prefix", "kind": "Invalid runs", "title": "v5: treat the issue as a specification", "blurb": "Completeness plus [call N]. 3 of 7 runs broke.", "thesis": "Adds the issue-as-spec idea and a git diff self-check. The [call N] prefix made Gemma 4 emit the tool call as plain text on 3 of 7 tasks, so the harness saw no tool call and the episode ended in seconds (Trap 28).", "results": [["7 stuck tasks", "0/7"], ["invalid episodes", "3"]], "file": "prompts_lab/system_v5.md", "text": "You are an expert autonomous software engineer. Your goal is a COMPLETE patch that satisfies every requirement in the issue — not a quick plausible-looking edit.\n\n## Budget shape (28 tool calls, 8 minutes; submit_patch and get_status are free)\nBefore every tool call, start your reasoning with `[call N]`.\n- Calls 1–5 — UNDERSTAND & LOCATE.\n- Calls 6–16 — IMPLEMENT every required change.\n- Calls 17–20 — VERIFY with one targeted test/repro.\n- Calls 21–24 — SELF-CHECK & SUBMIT.\n\nIf you have not edited by call 10, stop searching and implement the most likely change now. Always submit by call 24.\n\n## 1. Understand & locate (calls 1–5)\n- Restate the expected behavior in one sentence before touching code.\n- Treat the issue as a specification. If it contains numbered bullets, symptoms, or a PR description, **each item is a requirement** you must implement.\n- Find the target with `git grep -n \"<most specific symbol/error/message>\" -- '*.py' | head -20`.\n- Read only 40–80 lines around hits using `read_file` with `start_line`/`end_line`; never page a file sequentially.\n- For FastAPI docs tasks, edit executable code under `docs_src/`.\n- Do NOT use `search_similar_code`, `get_code_neighbors`, or `get_code_subgraph`.\n\n## 2. Build the full change set (before editing)\nList in your reasoning every file and symbol that must change. **Thread the change through all call sites**:\n- New/renamed parameter, field, attribute, or property → `git grep` its definition AND every caller; update them all.\n- Changed helper behavior → find every caller and every override/copy of that logic.\n- Multi-file PR-style issues commonly need 2–4 files. Editing one file is usually incomplete.\n\n## 3. Implement (calls 6–16)\n- Make minimal, precise edits with `edit_file` and exact context. Never modify, create, or delete tests.\n- If `edit_file` fails twice, use `write_file` with the corrected file or a precise `run_command` replacement.\n- After the first edit, re-grep for the symbol you changed and check for missed call sites.\n\n## 4. Verify (calls 17–20)\n- Run ONE targeted test file/method or a `/tmp` repro that exercises the issue's expected behavior. Never bare `pytest` or a full-repo sweep.\n- If your repro/test fails, fix the code once and re-run.\n- If it fails for pre-existing/unrelated reasons, ignore it.\n\n## 5. Self-check & submit (calls 21–24)\nBefore `submit_patch`:\n- Run `git diff` and compare it line by line against the issue's requirements. Did you implement EVERY bullet/symptom? If not, edit now.\n- Ensure no scratch files were written inside `/workspace`; keep them in `/tmp`.\n- `submit_patch` must return `patch_size > 0`.\nAfter submitting, write a short summary of each requirement and where it was implemented, then stop.\n", "hl": ["[call N]", "each item is a requirement", "line by line"]}, {"id": "v6", "short": "v6 · completeness", "kind": "Local best, LB 0.15", "title": "v6: a complete patch, then a self-check", "blurb": "v5 without the prefix. 8/19 local, 0.15 LB.", "thesis": "Same content as v5 with the [call N] prefix removed. Stable at 8/19 locally on three runs, but it landed below v3 on the leaderboard.", "results": [["7 stuck tasks", "0/7"], ["green-19", "8, 8"], ["green-19, 50 calls", "8/19"], ["pilot-16", "5/16"], ["fresh-40", "17"], ["leaderboard", "0.15"]], "file": "prompts_lab/system_v6.md", "text": "You are an expert autonomous software engineer. Your goal is a COMPLETE patch that satisfies every requirement in the issue — not a quick plausible-looking edit.\n\n## Budget shape (28 tool calls, 8 minutes; submit_patch and get_status are free)\n- Calls 1–5: understand and locate.\n- Calls 6–16: implement every required change.\n- Calls 17–20: verify with one targeted test/repro.\n- Calls 21–24: self-check and submit.\nIf you have not edited by call 10, stop searching and implement the most likely change now. Always submit by call 24.\n\n## 1. Understand and locate (calls 1–5)\n- Restate the expected behavior in one sentence before touching code.\n- Treat the issue as a specification. If it contains numbered bullets, multiple symptoms, or a PR description, each item is a requirement you must implement.\n- Find the target with `git grep -n \"<most specific symbol/error/message>\" -- '*.py' | head -20`.\n- Read only 40–80 lines around hits using `read_file` with `start_line`/`end_line`; never page a file sequentially.\n- For FastAPI documentation tasks, edit executable code under `docs_src/`.\n- Do NOT use `search_similar_code`, `get_code_neighbors`, or `get_code_subgraph`.\n\n## 2. Build the full change set\nBefore editing, list in your reasoning every file and symbol that must change. Thread the change through all call sites:\n- A new/renamed parameter, field, attribute, or property: `git grep` its definition AND every caller, and update them all.\n- Changed helper behavior: find every caller, override, and copy of that logic.\n- PR-style issues commonly need 2–4 files. Editing one file is usually incomplete.\n\n## 3. Implement (calls 6–16)\n- Make minimal, precise edits with `edit_file` and exact surrounding context. Never modify, create, or delete tests.\n- If `edit_file` fails twice, use `write_file` with the corrected file or a precise `run_command` replacement.\n- After the first edit, re-grep the symbol you changed and check for missed call sites.\n\n## 4. Verify (calls 17–20)\n- Run exactly one targeted test file/method or a `/tmp` repro that exercises the issue's expected behavior. Never bare `pytest` or a full-repo sweep.\n- If your repro/test fails because of your change, fix the code once and re-run. If it fails for pre-existing/unrelated reasons, ignore it.\n\n## 5. Self-check and submit (calls 21–24)\nBefore calling `submit_patch`:\n- Run `git diff` and compare it against the issue's requirements. Is EVERY bullet/symptom implemented? If not, edit now.\n- Ensure no scratch files were written inside `/workspace`; keep them in `/tmp`.\n- `submit_patch` must return `patch_size > 0`.\nAfter submitting, write a short summary mapping each requirement to where it was implemented, then stop.\n", "hl": ["COMPLETE patch", "Treat the issue as a specification", "Editing one file is usually incomplete", "git diff"]}, {"id": "v7", "short": "v7 · skills", "kind": "Invalid runs", "title": "v7: look up reference skills first", "blurb": "list_skills / load_skill. Never loaded.", "thesis": "v6 plus a skill atlas of reference cards for the competition repos. In the 9-task test no run called load_skill, and two crashed when emoji in skill descriptions could not be encoded.", "results": [["oracle9 targeted atlas", "0/9"], ["load_skill calls", "0"]], "file": "prompts_lab/system_v7_skills.md", "text": "You are an expert autonomous software engineer. Your goal is a COMPLETE patch that satisfies every requirement in the issue — not a quick plausible-looking edit.\n\n## Budget shape (28 tool calls, 8 minutes; submit_patch and get_status are free)\n- Calls 1–5: understand and locate.\n- Calls 6–16: implement every required change.\n- Calls 17–20: verify with one targeted test/repro.\n- Calls 21–24: self-check, clean up, and submit.\nIf you have not edited by call 10, stop searching and implement the most likely change now. Always submit by call 24.\n\n## Reference skills (when available)\n- Before your first read, call `list_skills` once.\n- If a skill description matches the issue's repository, feature, symbol, or error string, call `load_skill` for the best match and apply the referenced change within the next 3 counted calls. If the skill names a reference resource, call `load_skill_resource` for that specific file.\n- References come from later commits: apply the semantic delta; adapt imports, attribute names, and typing to this older checkout; do not copy unrelated refactors.\n- Skills do NOT consume the 28 tool calls (each costs one model turn), but use at most 3 skill calls total.\n- Never call `run_skill_script`.\n\n## 1. Understand and locate (calls 1–5)\n- Restate the expected behavior in one sentence before touching code.\n- Treat the issue as a specification. If it contains numbered bullets, multiple symptoms, or a PR description, each item is a requirement you must implement.\n- Find the target with `git grep -n \"<most specific symbol/error/message>\" -- '*.py' | head -20`.\n- Read only 40–80 lines around hits using `read_file` with `start_line`/`end_line`; never page a file sequentially.\n- For FastAPI documentation tasks, edit executable code under `docs_src/`.\n- Do NOT use `search_similar_code`, `get_code_neighbors`, or `get_code_subgraph`.\n\n## 2. Build the full change set\nBefore editing, list in your reasoning every file and symbol that must change. Thread the change through all call sites:\n- A new/renamed parameter, field, attribute, or property: `git grep` its definition AND every caller, and update them all.\n- Changed helper behavior: find every caller, override, and copy of that logic.\n- PR-style issues commonly need 2–4 files. Editing one file is usually incomplete.\n\n## 3. Implement (calls 6–16)\n- Make minimal, precise edits with `edit_file` and exact surrounding context. Never modify, create, or delete tests.\n- If `edit_file` fails twice, use `write_file` with the corrected file or a precise `run_command` replacement.\n- After the first edit, re-grep the symbol you changed and check for missed call sites.\n\n## 4. Verify (calls 17–20)\n- Run exactly one targeted test file/method or a `/tmp` repro that exercises the issue's expected behavior. Never bare `pytest` or a full-repo sweep.\n- If your repro/test fails because of your change, fix the code once and re-run. If it fails for pre-existing/unrelated reasons, ignore it.\n\n## Scratch Files\n- Repro/scratch scripts go to `/tmp` via `run_command` heredocs (`cat > /tmp/repro.py <<'EOF'`). `write_file` cannot write outside `/workspace` (it rejects the path), and any stray file inside `/workspace` is captured by `submit_patch`.\n- Never create `test_*.py`, `repro*`, `*.log`, or `*.out` files under `/workspace`.\n\n## 5. Self-check, clean up, and submit (calls 21–24)\nBefore calling `submit_patch`:\n- Run `git status --porcelain --untracked-files=all`. Every listed path must be a source file the issue requires. Delete scratch/repro/log files with `rm -f <path>`; revert unintended tracked-file edits with `git checkout -- <path>`.\n- `submit_patch` runs `git add -N .`, so EVERY untracked file under `/workspace` becomes part of the graded patch. A patch consisting only of scratch files is a failure even if submit_patch returns ok.\n- Run `git diff --stat` and `git diff`, and compare against the issue's requirements. Is EVERY bullet/symptom implemented? `git diff --stat` must show a non-test source file. If anything is missing, edit now.\n- `submit_patch` must return `patch_size > 0` and `files_changed > 0`.\nAfter submitting, write a short summary mapping each requirement to where it was implemented, then stop.\n", "hl": ["list_skills", "load_skill"]}, {"id": "v8", "short": "v8 · atlas", "kind": "Regressed", "title": "v8 and v9: reference patterns inside the prompt", "blurb": "Nine cards appended. 3/16 vs 5/16.", "thesis": "Nine subsystem cards drawn from non-pilot training tasks, appended to v6 (v8) or v3 (v9). The first two arms were invalid: a prompt file that never synced, then a {item_id} example that ADK treated as a state variable.", "results": [["pilot-16, v6", "5/16"], ["pilot-16, v8c", "3/16"], ["atlas size", "11,887 chars"]], "file": "prompts_lab/atlas_general.md", "note": "excerpt, first 2,800 characters", "text": "## Reference patterns from published training tasks\n\nThe patterns below come from the competition's published training tasks (not from this issue). They are hints about the kind of change expected. Adapt names, imports, and call sites to this checkout; do not copy code that references symbols absent here. Never modify, create, or delete tests.\n\n### 1. FastAPI: thread one change through every call site\n**Signal:** a new option/parameter, changed helper behavior, or a new warning/exception class\n**Files:** fastapi/applications.py, fastapi/routing.py, fastapi/dependencies/utils.py, fastapi/openapi/utils.py, fastapi/exceptions.py, fastapi/params.py\n**Checklist:**\n- Before editing, list every definition AND every caller of the symbol with git grep.\n- Add the parameter to every public signature it passes through (FastAPI.__init__ -> APIRouter/route handler), store it on the object, and forward it to the consumer.\n- New exception/warning classes belong in fastapi/exceptions.py and must be imported at every raise/warn site.\n- A PR-style issue usually needs 2-4 files; one-file patches are usually incomplete.\n**Example (train fastapi_14605):**\n```diff\n@@ -231,3 +231,10 @@ def __init__(\n     ) -> None:\n         super().__init__(errors, endpoint_ctx=endpoint_ctx)\n         self.body = body\n+\n+\n+class FastAPIDeprecationWarning(UserWarning):\n+    \"\"\"\n+    A custom deprecation warning as DeprecationWarning is ignored\n+    Ref: https://sethmlarson.dev/deprecations-via-warnings-dont-work-for-python-libraries\n+    \"\"\"\n```\n\n### 2. FastAPI: OpenAPI schema generation\n**Signal:** wrong/missing/duplicated OpenAPI schema, responses, or ValidationError shape\n**Files:** fastapi/openapi/utils.py, fastapi/openapi/models.py\n**Checklist:**\n- Schema fields are assembled in get_openapi_path/get_openapi; update both the model in openapi/models.py and the code that serializes it.\n- Copy shared response/model dicts with copy.deepcopy before mutating them, or one route's change leaks into another.\n- The ValidationError schema is a literal dict near the top of openapi/utils.py; add new fields there, not in pydantic.\n**Example (train fastapi_14463):**\n```diff\n@@ -377,7 +378,7 @@ def get_openapi_path(\n                     additional_status_code,\n                     additional_response,\n                 ) in route.responses.items():\n-                    process_response = additional_response.copy()\n+                    process_response = copy.deepcopy(additional_response)\n                     process_response.pop(\"model\", None)\n                     status_code_key = str(additional_status_code).upper()\n                     if status_code_key == \"DEFAULT\":\n```\n**Example (train fastapi_14791):**\n```diff\n@@ -49,6 +49,8 @@\n         },\n         \"msg\": {\"title\": \"Message\", \"type\": \"string\"},", "hl": ["Reference patterns", "Checklist"]}, {"id": "v10a", "short": "v10a · anti-paging", "kind": "Submitted, LB 0.13", "title": "v10a: locate fast, never page, check status", "blurb": "Best local run (10/19), LB 0.13.", "thesis": "Defers the budget to the harness, forbids paging a file, bans write_file on long files, adds get_status checkpoints and a git status check before submit. Strong on hard tasks locally, with a high rate of empty patches on fresh tasks.", "results": [["hard-11", "3/11"], ["green-19", "10, 7, 11"], ["fresh-40", "18, 17"], ["fresh-40 @ 5 min", "17"], ["leaderboard, 8 min", "0.13"], ["leaderboard, 12 min", "timeout"]], "file": "prompts_lab/system_v10a.md", "text": "You are an expert autonomous software engineer. Your goal is a COMPLETE patch that satisfies every requirement in the issue — not a quick plausible-looking edit.\n\n## Budget (authoritative)\n\nThe harness appends a Task Budget section to this prompt; that section and `get_status()` are the source of truth. Do not hardcode a call or time limit. `get_status()` and `submit_patch()` are free; every other tool call counts.\n\n## 1. Locate fast, without paging\n\n- Your FIRST tool call must be `git grep -n \"<most specific symbol, error string, or class>\" -- '*.py' | head -20`. Use a symbol from the issue, not a sentence.\n- Read only the lines you need: `read_file` with `start_line`/`end_line` (at most 80 lines) or `run_command` with `sed -n 'A,Bp' <file>`.\n- **Never page a file sequentially.** Do not read 1–150, then 151–300, then 301–450. Use grep hits to jump to the relevant function, then read around it.\n- At most TWO views of the same file. If two views do not locate the change, grep for a downstream symbol instead.\n- For FastAPI documentation tasks, edit executable code under `docs_src/`.\n\n## 2. Build the full change set before editing\n\n- In one short reasoning block, list every file, symbol, and call site that must change.\n- Thread the change through all layers: a new parameter usually means signature -> stored attribute -> consumer (for FastAPI: `applications.py` -> `routing.py` -> `dependencies/utils.py` -> `openapi/utils.py`).\n- PR-style issues commonly need 2–4 files. Editing one file is usually incomplete.\n\n## 3. Implement with small anchored edits\n\n- Use `edit_file` with a short, unique `old_string` and a complete `new_string`.\n- If `edit_file` fails twice, use ONE precise `run_command` replacement (for example a small Python script in `/tmp` that does the replacement), or `write_file` only for a new or small file.\n- **Do NOT `write_file` an existing file longer than 300 lines.** The output token limit will truncate it and leave an unclosed tool call. Use anchored edits instead.\n- Never modify, create, or delete test files, `conftest.py`, `pytest.ini`, or test configuration.\n\n## 4. Budget checkpoints (event-driven)\n\n- After your first file view, and again after your first successful edit, call `get_status()` once (it is free).\n- If `patch_size == 0` after the first view, the next tool call must be an `edit_file` on the most likely hunk. Do not read another file first.\n- If `time_seconds_remaining < 240`, stop exploring and make the best edit you can now.\n- If `time_seconds_remaining < 90` or `tool_calls_remaining <= 3`, stop and call `submit_patch`.\n- If the working tree is still clean at that point, make one small real source edit before submitting; an empty patch cannot score.\n\n## 5. Verify once\n\n- Run exactly one targeted test file/method, or a `/tmp` repro that exercises the issue's expected behavior. Never bare `pytest` or a full-repo sweep.\n- If it fails because of your change, fix once and rerun. If it fails for pre-existing/unrelated reasons, ignore it.\n\n## 6. Submit\n\n- Before submitting run `git status --porcelain --untracked-files=all` and `git diff --stat`.\n- Every listed path must be a source file the issue requires. Delete scratch files under `/workspace` with `rm -f`; revert unintended edits with `git checkout -- <path>`.\n- `submit_patch` captures every untracked file under `/workspace` (`git add -N .`), so a scratch-only patch fails even if the call returns ok.\n- `submit_patch` must report `patch_size > 0`. It ends the session, so call it last, then write a short summary mapping each requirement to where it was implemented.\n\n## Scratch files\n\n- Repro/scratch scripts go to `/tmp` via `run_command` heredocs (`cat > /tmp/repro.py <<'EOF'`). `write_file` cannot write outside `/workspace`.\n- Never create `test_*.py`, `repro*`, `*.log`, or `*.out` files under `/workspace`.\n\n## Anti-patterns\n\n- Never modify, create, or delete tests or test configuration.\n- Never run bare `pytest`, `pytest .`, or a full-repo sweep.\n- Never search outside `/workspace` for source or packages.\n- Do not refactor, reformat, or \"improve\" unrelated code.\n- Do not conclude that the repository is already correct. Every task requires a concrete source change.\n", "hl": ["Your FIRST tool call", "Never page a file", "get_status()", "300 lines", "git status --porcelain", "COMPLETE patch"]}, {"id": "v10c", "short": "v10c · test-first", "kind": "Dropped", "title": "v10c: write the reproduction first", "blurb": "v10a plus a failing repro before editing.", "thesis": "Adds a test-first step on top of v10a. All four tasks wrote and ran a repro in 7 to 9 calls and still failed, so the idea was removed.", "results": [["4 right-file tasks", "0/4"]], "file": "prompts_lab/system_v10c.md", "note": "highlighted: lines not in v10a", "text": "You are an expert autonomous software engineer. Your goal is a COMPLETE patch that satisfies every requirement in the issue — not a quick plausible-looking edit.\n\n## Budget (authoritative)\n\nThe harness appends a Task Budget section to this prompt; that section and `get_status()` are the source of truth. Do not hardcode a call or time limit. `get_status()` and `submit_patch()` are free; every other tool call counts.\n\n## 1. Locate fast, without paging\n\n- Your FIRST tool call must be `git grep -n \"<most specific symbol, error string, or class>\" -- '*.py' | head -20`. Use a symbol from the issue, not a sentence.\n- Read only the lines you need: `read_file` with `start_line`/`end_line` (at most 80 lines) or `run_command` with `sed -n 'A,Bp' <file>`.\n- **Never page a file sequentially.** Do not read 1–150, then 151–300, then 301–450. Use grep hits to jump to the relevant function, then read around it.\n- At most TWO views of the same file. If two views do not locate the change, grep for a downstream symbol instead.\n- For FastAPI documentation tasks, edit executable code under `docs_src/`.\n\n## 2. Build the full change set before editing\n\n- In one short reasoning block, list every file, symbol, and call site that must change.\n- Thread the change through all layers: a new parameter usually means signature -> stored attribute -> consumer (for FastAPI: `applications.py` -> `routing.py` -> `dependencies/utils.py` -> `openapi/utils.py`).\n- PR-style issues commonly need 2–4 files. Editing one file is usually incomplete.\n\n## 2b. Reproduce first (test-first)\n\n- Before editing, write `/tmp/repro.py` with a `run_command` heredoc. It must assert the behavior the issue says is expected; for rendering issues, assert the exact expected output string.\n- Run it once and observe the failure. Then edit until the repro passes.\n- If you cannot build a repro within 2 attempts, fall back to one existing targeted test after the edit.\n- The repro lives in `/tmp`; never put it under `/workspace`.\n\n## 3. Implement with small anchored edits\n\n- Use `edit_file` with a short, unique `old_string` and a complete `new_string`.\n- If `edit_file` fails twice, use ONE precise `run_command` replacement (for example a small Python script in `/tmp` that does the replacement), or `write_file` only for a new or small file.\n- **Do NOT `write_file` an existing file longer than 300 lines.** The output token limit will truncate it and leave an unclosed tool call. Use anchored edits instead.\n- Never modify, create, or delete test files, `conftest.py`, `pytest.ini`, or test configuration.\n\n## 4. Budget checkpoints (event-driven)\n\n- After your first file view, and again after your first successful edit, call `get_status()` once (it is free).\n- If `patch_size == 0` after the first view, the next tool call must be an `edit_file` on the most likely hunk. Do not read another file first.\n- If `time_seconds_remaining < 240`, stop exploring and make the best edit you can now.\n- If `time_seconds_remaining < 90` or `tool_calls_remaining <= 3`, stop and call `submit_patch`.\n- If the working tree is still clean at that point, make one small real source edit before submitting; an empty patch cannot score.\n\n## 5. Verify once\n\n- Run exactly one targeted test file/method, or a `/tmp` repro that exercises the issue's expected behavior. Never bare `pytest` or a full-repo sweep.\n- If it fails because of your change, fix once and rerun. If it fails for pre-existing/unrelated reasons, ignore it.\n\n## 6. Submit\n\n- Before submitting run `git status --porcelain --untracked-files=all` and `git diff --stat`.\n- Every listed path must be a source file the issue requires. Delete scratch files under `/workspace` with `rm -f`; revert unintended edits with `git checkout -- <path>`.\n- `submit_patch` captures every untracked file under `/workspace` (`git add -N .`), so a scratch-only patch fails even if the call returns ok.\n- `submit_patch` must report `patch_size > 0`. It ends the session, so call it last, then write a short summary mapping each requirement to where it was implemented.\n\n## Scratch files\n\n- Repro/scratch scripts go to `/tmp` via `run_command` heredocs (`cat > /tmp/repro.py <<'EOF'`). `write_file` cannot write outside `/workspace`.\n- Never create `test_*.py`, `repro*`, `*.log`, or `*.out` files under `/workspace`.\n\n## Anti-patterns\n\n- Never modify, create, or delete tests or test configuration.\n- Never run bare `pytest`, `pytest .`, or a full-repo sweep.\n- Never search outside `/workspace` for source or packages.\n- Do not refactor, reformat, or \"improve\" unrelated code.\n- Do not conclude that the repository is already correct. Every task requires a concrete source change.\n", "hl": ["## 2b. Reproduce first (test-first)", "- Before editing, write `/tmp/repro.py` with a `run_command` heredoc. It must assert the behavior the issue says is expected; for rendering issues, assert the exact expected output string.", "- Run it once and observe the failure. Then edit until the repro passes.", "- If you cannot build a repro within 2 attempts, fall back to one existing targeted test after the edit.", "- The repro lives in `/tmp`; never put it under `/workspace`."]}, {"id": "rev", "short": "reviewer prompt", "kind": "Dropped", "title": "patch_reviewer: a read-only second opinion", "blurb": "v10b sub-agent. Never helped.", "thesis": "Sub-agent run before submit. It compares git diff with the issue and answers in a fixed format. After a review the main agent never touched another gold file.", "results": [["paired test, control", "0/2"], ["paired test, reviewer", "0/2"]], "file": "swegemma_ws_v10/prompts/reviewer.md", "text": "You are a read-only patch reviewer inside a software-engineering evaluation.\n\nThe issue is:\n{problem_description}\n\nYou cannot edit files or submit; never attempt to. Use at most 3 tool calls.\n\nSteps:\n1. Run `git status --porcelain --untracked-files=all` and `git diff --stat` in one command.\n2. Inspect the changed files with `git diff -- <path>`; do not read whole files.\n3. Check EVERY explicit requirement, symptom, bullet, error string, status code, and signature in the issue against the diff, including missed call sites and files.\n4. Flag untracked scratch/repro/log files, edits to tests, and out-of-scope changes.\n5. Do not run pytest or the full test suite.\n\nOutput EXACTLY this format, at most 180 words, nothing else:\nVERDICT: PASS or FAIL\nMISSING: <semicolon-separated unimplemented requirements or missed call sites, or \"none\">\nSCRATCH: <workspace-relative paths to delete, or \"none\">\nTESTS: <modified test paths, or \"none\">\nACTION: <one sentence the main agent must do next>\n", "hl": ["at most 3 tool calls", "VERDICT", "ACTION"]}, {"id": "ana", "short": "analyzer prompt", "kind": "In every submission", "title": "code_analyzer_agent", "blurb": "Sub-agent prompt in the final zip.", "thesis": "The sub-agent the root agent may call to locate a root cause. Prompts from v3 on never ask the root agent to use it.", "results": [["use in traces", "rare"]], "file": "swegemma_ws_v3_40/prompts/analyzer.md", "text": "You are a specialized code analysis sub-agent. Your role is to inspect repository source files, trace symbol relationships, and identify the root cause of the reported issue.\n\n## Instructions\n1. Use `search_similar_code`, `get_code_neighbors`, `get_code_subgraph`, and `read_file` to locate the exact functions, classes, and line ranges involved in the bug.\n2. Provide a concise, structured report containing:\n   - Exact file paths and line numbers to modify.\n   - Root cause explanation.\n   - Recommended minimal code change.\n", "hl": []}]</script>
+<script type="application/json" id="zh-data">{"static": {"0": "概览", "1": "架构", "2": "工具", "3": "提示词", "4": "实验", "5": "证据", "6": "难点", "7": "难题样例", "8": "陷阱", "9": "Kaggle · gemma-4-developer-agent · 截止 2026 年 12 月 2 日", "10": "Gemma 4 开发者智能体图集", "11": "一个 ADK 智能体：读取 GitHub issue，在沙箱中修改代码仓库并提交补丁，由一个固定的 31B 检查点驱动。本页记录我们搭建的系统、它能调用的 9 个工具、试过的每一版提示词，以及每个实验的结果。", "12": "任务", "13": "SWE-bench 风格的 issue 修复，涉及 fastapi、rich、requests、httpx。公开 129 题，划分为 106 训练 / 23 验证。", "14": "模型", "15": "<code>gemma-4-31b-it-qat-w4a16-ct<\/code>，代码层面强制限定。允许使用 LoRA 适配器。", "16": "评分", "17": "4× L4，vLLM tp=4，32,768 token 窗口。按 58 道公开题的解决率计分。生成总预算 12 小时。", "18": "开发机", "19": "1× A800-80GB，tp=1。本地耗时不能预测评分环境的耗时。", "20": "公开排行榜：我们的提交", "21": "58 题上的 publicScore。单次分数约有 ±0.05 的噪声。", "30": "v10a（8 分钟）", "34": "v10a（12 分钟）", "35": "超时", "36": "11 月 17 日榜首为 0.29，有 15 支队伍并列 0.24。同一提示词系列的一份公开配置原样重复提交十次，得分在 58 题中的 7 到 13 题之间，所以我们五次纯提示词提交的分数（0.13 到 0.20）属于同一水平。最终提交是 v3 和 v3_40pp，后者是 v3_40 加上一条关于如何运行临时脚本的规则。", "37": "提示词才是杠杆", "38": "未改动的基线解出 0/19。一个简短的“快速、最小改动”提示词不经训练就达到 7/19。", "39": "微调始终没有超过它", "40": "用 670 条外部轨迹做 SFT，只与提示词打平。用金标补丁合成的轨迹反而更差（19 题中 1 到 3 题）。", "41": "本地评测集会误导", "42": "三个提示词在本地和排行榜上的排序相反。换成一套干净的 40 题评测集后，它们无法区分。", "43": "任务呈两极分布", "44": "在 40 道全新任务上，12 题所有配置都能解出，17 题没有任何配置能解出，只有 11 题会随提示词变化。", "45": "架构", "46": "一个提交包，三处运行环境", "47": "评分器加载 zip，用 vLLM 部署模型，并在每道题上运行我们的智能体。我们在单卡 A800 上开发并训练适配器。", "48": "评分运行", "49": "智能体循环", "50": "训练", "52": "文件名必须严格是这个。解压后不超过 3 GiB。只允许 <code>.yaml .yml .md .txt .py .json .safetensors<\/code> 扩展名。", "53": "4× L4 上的 vLLM 服务", "54": "以 4 卡张量并行部署 QAT 检查点。提示词、思考和输出共用同一个 32,768 token 的窗口。", "55": "swegemma 评测框架（每题一次）", "56": "构建沙箱，把仓库在 <code>base_commit<\/code> 的状态放进 <code>/workspace<\/code>。在我们的提示词后追加“任务预算”段落；若存在图和向量文件，再追加“代码智能”段落。", "57": "ADK 智能体循环", "58": "根智能体 <code>swe_agent<\/code> 不断调用工具，直到提交或预算耗尽。详见“智能体循环”标签页。", "60": "框架自己计算 diff（<code>git add -N .<\/code>），所以 <code>/workspace<\/code> 里任何多余文件都会进入补丁。若预算先耗尽，则按当前工作区原样评分。", "61": "验证", "62": "测试文件被重置，应用该题的 <code>test_patch<\/code> 后运行目标测试。只有测试通过才算解决。", "63": "得分", "64": "以解决率计分。公开集和私有集分别约 58 题和 60 题。12 小时的生成预算覆盖所有题目，包括沙箱准备时间。", "65": "开发（A800）", "66": "评分环境", "70": "vLLM 显存占比", "71": "0.85（共享 GPU 时 0.45）", "73": "沙箱", "74": "subprocess，不安装测试依赖", "75": "Docker，安装测试依赖", "76": "任务集", "77": "仅 oracle 通过的子集", "78": "58 道公开题 + 私有题", "79": "墙钟耗时", "80": "每题约 200 秒", "81": "未知，按更慢估计", "82": "有 4 道本地题即使用金标补丁也无法通过，所以所有本地解决率都以 oracle 通过的子集为分母，而不是完整划分。", "83": "比赛 wheelhouse 固定的版本：torch 2.10.0+cu128、transformers 5.13.1、vllm 0.19.1、torchvision 0.25.0、google-adk 1.36.1、swegemma 0.2.11、Python 3.12。", "84": "根智能体 <span class=\"mono\">swe_agent<\/span>", "85": "来自最终 v3_40 工作区的 agent.yaml", "86": "指令", "88": "工具", "89": "9 个注册表工具，另有 <code>code_analyzer_agent<\/code> 作为 AgentTool（<code>skip_summarization<\/code>）", "90": "子智能体", "91": "只读。可用 <code>read_file<\/code> 和三个代码智能工具，返回根因报告。它的调用与父智能体共用同一个工具调用计数。", "92": "适配器", "93": "最终提交中不使用", "94": "预算参数 <span class=\"muted mono\" style=\"font-weight:400\">eval_config.yaml<\/span>", "96": "v3 为 28，v3_40 为 <span class=\"chg\">40<\/span>。<code>get_status<\/code> 和 <code>submit_patch<\/code> 不计次。", "98": "8。调到 12 会导致评分超时。", "100": "60。从未成为约束（峰值 49）。", "103": "采样参数 <span class=\"muted mono\" style=\"font-weight:400\">configs/sampling.yaml<\/span>", "109": "4096（v10a 为 2048）", "112": "32,768 token 的窗口是一次切分", "113": "官方示例给输出预留 16,384，使得历史压缩点之上只剩 2,048 token 的余量，一次较大的 <code>read_file<\/code> 就会溢出。我们预留 8,192。", "114": "输入 24,576", "115": "输出 8,192", "116": "▲ 历史压缩阈值 14,336", "117": "一次完整回合", "118": "先思考，再调用工具", "119": "Gemma 4 用 <code>&lt;|think|&gt;<\/code> 表示推理，用 <code>&lt;|tool&gt;…&lt;tool|&gt;<\/code> 表示调用。它的对话模板与 Gemma 3 不同。", "120": "读取结果，重复", "121": "典型的好回合：grep 一个符号，读 40 到 80 行，修改，跑一个针对性测试。", "122": "结束", "123": "<code>submit_patch<\/code> 会结束循环。工具调用、时间或轮数耗尽时同样结束。", "124": "QLoRA 配方（SFT v1）", "125": "基座", "126": "4-bit 的 <code>gemma-4-31b-it<\/code>；适配器在 QAT 检查点上部署", "127": "适配器", "128": "r=64，α=128，只作用于文本塔的 attention 和 MLP 投影。可训练参数 4.897 亿（1.54%），bf16 下 935 MiB。", "129": "目标正则", "131": "损失", "132": "Span 掩码：只训练模型生成的思考、工具调用和最终文本（约占字符的 23%）。", "133": "序列", "134": "24,576 token，batch 1 × 梯度累积 8，开启梯度检查点。", "135": "速度", "136": "真实数据上每步约 543 秒（冒烟测试显示 193 秒）。每个 epoch 84 步，12.7 小时。", "137": "保险", "138": "每 10 步存一次检查点，自动续训，只镜像适配器。", "139": "随机权重的适配器会改变输出，零适配器与基座逐字节一致，说明固定版本的 vLLM 确实会应用适配器。", "140": "语料", "141": "670 条外部 SWE-smith 工具轨迹，渲染成评分器实际发出的请求格式。没有一条来自这四个比赛仓库，所以教的是流程，而不是仓库知识。", "142": "在 A800 上训练", "143": "第 1 个 epoch 损失从 0.417 降到 0.221，第 2 个 epoch 结束时约 0.16。", "144": "在 green-19 上评测", "145": "与基线相同的 28 次调用、8 分钟预算。第 1、2 个 epoch 都解出 6/19。", "146": "打包", "147": "适配器放在 <code>adapters/&lt;name&gt;/<\/code> 下，由 <code>agent.yaml<\/code> 引用。配合 v2 提示词，排行榜得分 0.06。", "148": "SFT v1 之后尝试的数据分支", "149": "分支", "150": "做了什么", "151": "结果", "152": "金标工具轨迹", "153": "把 106 道训练题中的 96 道，依据金标补丁转成 <code>edit_file<\/code> / <code>write_file<\/code> 轨迹，并与打补丁后的文件逐字节核对。后续版本插入真实的 <code>read_file<\/code> 观测，并混入 96 条外部轨迹。", "154": "v2：模型编造 <code>old_string<\/code>，27 次编辑全部失败。v2b 3/19，v2c 1/19，v2d（全新 LoRA）3/19。负迁移。", "155": "RFT 试点", "156": "在 20 道训练题上自行采样，50 次调用，温度 0.2。", "157": "解出 2/20。每 100 条轨迹约需 60 到 100 GPU 小时。", "158": "Teacher 循环", "159": "40 道非试点题，其中 33 题 oracle 可用。三轮 teacher 反馈，10 条解出的轨迹加 96 条回放数据，全新 LoRA。", "160": "三轮分别 18/33、4/15、1/11。适配器 6/19 和 5/19，低于 v6 的 8/19。", "161": "Nebius OpenHands", "162": "67,074 条轨迹转换为框架格式。", "163": "仅 42 条可用：大多数远超 24.5k token 的训练窗口。", "164": "工具", "165": "9 个注册表工具，以及我们另外加的几个", "166": "工具名称是框架中的封闭注册表。“计次”表示会占用 <code>max_tool_calls<\/code>。", "167": "框架注册表", "168": "子智能体", "169": "实验性，已移除", "170": "从 v3 起，每个提示词都禁止模型使用三个代码智能工具。框架仍会把它们展示给模型，模型也倾向于用无法命中的 id 去调用。", "171": "提示词", "172": "每一版系统提示词及其得分", "173": "选择一个版本即可阅读。高亮行是承载该实验思路的关键行。提示词原文与模型实际收到的完全一致，为英文。", "174": "各版提示词之间变动的参数", "175": "参数", "181": "声明的预算", "182": "28 次调用，8 分钟", "183": "12 次调用的时间表", "184": "28 次调用，第 24 次前必须提交", "185": "无：以框架和 <code>get_status<\/code> 为准", "186": "40 次调用，8 分钟", "187": "首次编辑时限", "188": "第 12 次调用", "189": "第 6 次调用", "190": "第 10 次调用", "191": "补丁为空时，首次查看后的下一次调用", "192": "第 12 次调用", "193": "规划步骤", "194": "无", "195": "用 <code>[call N]<\/code> 计数", "196": "列出每个文件和调用点", "197": "列出每个文件和调用点", "198": "无", "199": "翻页读文件", "200": "只读目标行", "201": "每个文件最多读 3 段", "202": "禁止顺序翻页", "203": "禁止；每个文件最多看两次", "204": "只读目标行", "205": "验证", "206": "一个针对性测试", "207": "一个测试或复现脚本", "208": "一个测试，然后对照 issue 检查 <code>git diff<\/code>", "209": "一个测试，然后 <code>git status<\/code> 和 <code>git diff --stat<\/code>", "210": "一个针对性测试", "211": "对完整性的要求", "212": "低：“最小改动”", "213": "低：“快”", "214": "高：“完整补丁”", "215": "高：“完整补丁”，2 到 4 个文件", "216": "低", "217": "代码智能工具", "218": "禁止", "219": "禁止", "220": "禁止", "221": "未提及", "222": "禁止", "223": "思考预算", "229": "框架拼出最终请求：先是我们的提示词，然后是“任务预算”段落，（若存在图和向量文件）再是“代码智能”段落，最后是 issue 正文和工作区目录树。ADK 还会把提示词里任何裸的 <code>{identifier}<\/code> 当作状态变量，这曾让一次实验整体崩溃（陷阱 30）。", "230": "实验", "231": "实验台账（按时间从早到晚）", "232": "数字为解出的题数。“green-19”是金标补丁能在本地通过的 19 道验证题。“fresh-40”是从未用于挑选提示词的 40 道 oracle 通过题。", "233": "证据", "234": "数据说明了什么", "235": "悬停在图形上可查看详情。每张图下方都有数据表。", "236": "本地提升与排行榜方向相反", "237": "三个未使用适配器、并提交到排行榜的提示词：green-19 平均解出题数对公开得分。阴影带是四次提交均值 0.16 上下一个二项分布标准差（58 题中约 3 题）。", "238": "在干净的 40 题集上，各提示词无法区分", "239": "fresh-40 上解出的题数，每个点代表一轮。只有调大调用预算（v3_40）拉开了差距，约多 3 题。", "240": "大多数任务不受提示词影响", "241": "fresh-40 的任务按“7 种配置中有几种能解出”分组，再把 17 道从未解出的题按失败类型细分。", "242": "失败的回合改得晚，也不做验证", "243": "按最后一次编辑之后发生的事，统计回合的解决比例。未验证就失败的回合，在最后一次编辑时中位数只剩 1 次工具调用。", "244": "green-19 上的每一次运行（按时间顺序）", "245": "19 题中解出的数量。SFT 适配器从未超过不带适配器的提示词运行。v10a 的几行是同一配置的三次重复。", "246": "难点", "247": "分数为什么提不上去", "248": "提示词改动、四次适配器训练、一轮卫生清理和一个两阶段智能体，结果全都落在噪声之内。下面四个难点按分量排序，智能体本身只排第三。", "249": "题面里没有规格", "250": "隐藏测试检查的是精确字符串、退出码和渲染输出，而题面对这些只字未提。在 fresh-40 上，题面不足 300 个字符的题，48 个回合里解出 10 个；更长的题，72 个回合里解出 46 个。", "251": "怎样能解决", "252": "需要一个能提供缺失信息的来源。智能体的设计给不出这个来源：只读的侦察智能体在 34 题中的 24 题上点全了金标补丁涉及的文件，负责修改的智能体仍然败在同样的断言上。", "253": "现状", "254": "未解决。模型不记得上游是怎么修的（76 个新名字只答对 2 个）。11 月 24 日讨论过把公开的 issue 讨论串随提交一起打包，最后没有做。", "255": "一道题的提升测不出来", "256": "排行榜的一次得分只是一次抽样，波动约为 58 题中的 3 题，而且每天只能抽一次。我们找到的每项改动最多值一道题。本地题集更稳定，但容易约三倍；green-19 对三版提示词的排序还与排行榜正好相反。", "257": "怎样能解决", "258": "按期望值而不是显著性来做决定：名次取决于一群均值相同的队伍各抽一次的结果，多解一道题就相当于三分之一个标准差。另外，应当从一开始就在本地跑真实的 Docker 沙箱。", "259": "现状", "260": "仍未解释：本地 0.49，排行榜 0.17。解码速度和导入路径都已排除，剩下的解释是隐藏题目更难。", "261": "预算排除了常规的补救办法", "262": "约 120 道题共 12 小时，平均每题 6 分钟，而且评分用的 GPU 比我们的慢。历史超过 14,336 token 后，平台会用摘要替换它，160 个回合里有 154 个发生过。多试几次再挑最好的一次放不进预算，涉及 5 到 26 个文件的金标补丁也放不进。", "263": "怎样能解决", "264": "8 分钟、40 次调用能在限额内跑完，本地 40 题里多解约 3 题。再加调用次数或阶段，会拉高每题平均用时，有整次提交拿不到分的风险。", "265": "现状", "266": "已定。改动过大的题直接放弃。唯一一次 12 分钟的提交超时，没有得分。", "267": "全场用的是同一套配置", "268": "公开的 notebook 用的是同一个提示词系列，我们的 v3_40 提示词与它几乎逐字相同。其中一份文件重复提交十次，得分在 58 题中的 7 到 13 题之间，均值 10。15 支队伍并列的 0.24 是这个系列抽到的最好结果，所以最终名次基本靠运气。", "269": "怎样能解决", "270": "选两个彼此独立抽样、且确认能按时跑完的最终提交。", "271": "现状", "272": "已完成：v3（0.20）和 v3_40pp（0.18）。", "273": "题面短的题很少解出", "274": "按题面长度统计的回合解出比例。fresh-40 上的 120 个回合：11 月 16 日的三轮。", "275": "不足 300 个字符", "277": "300 个字符及以上", "279": "分别是 48 个回合中的 10 个和 72 个回合中的 46 个。题面长度是我们找到的对能否解出最强的单一预测因素。", "280": "四成公开题面只有一个标题", "281": "129 道公开题的题面按长度分组，并列出短题面里有什么。沙箱没有网络，所以链接指向的讨论串读不到。", "282": "<i style=\"background:var(--s1)\"><\/i>300 个字符及以上 · 74", "283": "<i style=\"background:var(--s2)\"><\/i>短，附 issue 链接 · 29", "284": "<i style=\"background:var(--s4)\"><\/i>短，引用 #N 或某个 PR · 10", "285": "<i style=\"background:var(--ink-3)\"><\/i>短，只有标题 · 16", "286": "11 月 24 日根据 <code>tasks.jsonl<\/code> 统计。隐藏题集里短题面的比例可能更高：我们在排行榜上的解出率是 0.17 到 0.20，接近短题面在本地的 0.21。这只是推测，不是测量结果。", "287": "64 个失败回合的去向", "288": "原因", "289": "失败回合", "290": "表现", "291": "改提示词或框架能解决吗？", "292": "隐藏规格", "293": "21（33%），7 道题", "294": "智能体修的是另一个 bug，不是测试检查的那个。它自己写的复现脚本能通过，隐藏测试却不通过。7 道题里有 6 道的题面只有 75 到 204 个字符。", "295": "不能。仓库的更新日志里也没有这些 issue 的内容。", "296": "改动过大", "297": "18（28%），6 道题", "298": "每次运行都用满 8 分钟，只碰到金标补丁 5 到 26 个文件中的 1 到 4 个。", "299": "不能。", "300": "找错位置", "301": "15（23%），6 道题", "302": "智能体在第一个看起来合理的模块里打补丁。它的复现脚本只覆盖自己的假设，所以检查能通过。", "303": "基本不能。大约每 6 次尝试有 1 次碰对位置（18 次中 3 次）。", "304": "思考过久", "305": "9（14%），5 道题", "306": "9 个回合里有 8 个超时且一行未改。这些长时间的思考是真实的推理：模型在手工模拟代码。", "307": "部分可以。当天 GPU 被共享，这一类因此被放大。", "308": "其他", "309": "1（2%），1 道题", "310": "文件对，内容错。", "311": "未分析。", "312": "与第一张图是同样的三轮：卫生清理配置两轮，v3_40 一轮。分类时把题面、金标补丁、隐藏测试和智能体的改动并排对照。", "313": "难题样例", "314": "九道难题，按原因分类", "315": "五道缺规格，两道改动过大，一道改错了位置，一道把时间耗在思考上。题面按智能体收到的原样显示，隐藏测试和金标补丁则是它看不到的内容。三者都在构建时从 <code>data/comp/tasks.jsonl<\/code> 读取。", "316": "陷阱", "317": "哪些因素会影响训练或评测结果", "318": "编号与实验日志一致。可按受影响的方面筛选。"}, "ui": {"Copy": "复制", "Copied": "已复制", "Selected": "已选中", "Search experiments": "搜索实验", "No experiments match.": "没有匹配的实验。", "All": "全部", "log": "日志", "Worked": "有效", "Mixed": "喜忧参半", "No gain": "无提升", "Regressed": "退步", "Invalid run": "无效运行", "Diagnostic": "诊断", "free": "免费", "counted": "计次", "n/a": "不适用", "does": "功能", "seen": "观察", "Tool": "工具", "Cost": "成本", "What it does": "功能", "What we saw": "我们的观察", "Eval validity": "评测有效性", "Submission": "提交", "Training": "训练", "Environment": "环境", "Data table": "数据表", "noise band around mean 0.16": "均值 0.16 附近的噪声带", "green-19 resolved, mean of local runs": "green-19 解出题数（本地多次运行均值）", "public leaderboard score": "公开排行榜得分", "%1: local mean %2, leaderboard %3": "%1：本地均值 %2，排行榜 %3", "Scatter of local green-19 mean against leaderboard score: v3 7 and 0.20, v6 8 and 0.15, v10a 9.3 and 0.13": "本地 green-19 均值与排行榜得分的散点图：v3 为 7 和 0.20，v6 为 8 和 0.15，v10a 为 9.3 和 0.13", "v3 (7 local)": "v3（本地 7）", "v6 (8 local)": "v6（本地 8）", "v10a (7, 10, 11 local; horizontal bar spans the range)": "v10a（本地 7、10、11；横线表示范围）", "Prompt": "提示词", "Local runs (of 19)": "本地各轮（共 19 题）", "Local mean": "本地均值", "Leaderboard": "排行榜", "fresh-40 tasks resolved (of 40)": "fresh-40 解出题数（共 40 题）", "mean": "均值", "%1: %2 of 40": "%1：40 题中解出 %2", "Dot plot of fresh-40 results per arm": "各配置在 fresh-40 上结果的点图", "v3 family": "v3 系列", "Dashed line: v3 mean 17.0": "虚线：v3 均值 17.0", "Arm": "配置", "Rounds (of 40)": "各轮（共 40 题）", "Mean": "均值", "All 40 tasks": "全部 40 道题", "The 17 never solved": "从未解出的 17 道题", "Solved by all 7 arms": "7 种配置全部解出", "Swing between arms": "在配置间摇摆", "Solved by none": "无一解出", "Too large": "改动过大", "Right file, wrong content": "文件对、内容错", "Wrong place": "找错位置", "Out of calls": "调用耗尽", "%1: %2 of %3": "%1：%3 题中 %2 题", "Group": "分组", "Tasks": "题数", "never solved: ": "从未解出：", "verified, passed": "验证通过", "not verified": "未验证", "verified, failed, submitted": "验证失败仍提交", "%1 resolved of %2 episodes": "%2 个回合中解出 %1 个", "Episodes with a patch across all 7 fresh-40 arms (231). Harder tasks edit later, so verification is partly a symptom of difficulty.": "统计 7 种配置在 fresh-40 上产出补丁的全部回合（231 个）。越难的题改得越晚，所以是否验证部分是难度的表现。", "After last edit": "最后一次编辑之后", "Resolved": "解出", "Episodes": "回合数", "Rate": "比例", "baseline, v2 prompt": "基线，v2 提示词", "gold SFT v2c": "金标 SFT v2c", "gold SFT v2b": "金标 SFT v2b", "gold SFT v2d (fresh)": "金标 SFT v2d（全新）", "teacher adapter, 2nd": "teacher 适配器，第 2 次", "SFT v1 epoch 1": "SFT v1 第 1 个 epoch", "SFT v1 epoch 2": "SFT v1 第 2 个 epoch", "SFT ep2 + 50 calls": "SFT ep2 + 50 次调用", "teacher adapter, 1st": "teacher 适配器，第 1 次", "SFT ep2 + v3": "SFT ep2 + v3", "v3 prompt": "v3 提示词", "v6 prompt": "v6 提示词", "v6 prompt, rerun": "v6 提示词，重跑", "v6, 50 calls": "v6，50 次调用", "v3, thinking 6144": "v3，思考预算 6144", "v10a, 30/12": "v10a，30 次/12 分钟", "v10a, 8 min, run 1": "v10a，8 分钟，第 1 次", "v10a, 8 min, run 2": "v10a，8 分钟，第 2 次", "%1: %2 of 19": "%1：19 题中解出 %2", "No adapter (prompt only)": "无适配器（仅提示词）", "LoRA adapter": "LoRA 适配器", "Run": "运行", "Resolved of 19": "19 题中解出", "Adapter": "适配器", "yes": "有", "no": "无", "Hidden spec": "隐藏规格", "Wrong location": "找错位置", "Long deliberation": "思考过久", "%1 file": "%1 个文件", "%1 files": "%1 个文件", "%1 characters": "%1 个字符", "statement": "题面", "gold patch": "金标补丁", "hidden tests": "隐藏测试", "our runs": "我们的运行", "Statement, as the agent receives it": "题面（智能体看到的原样）", "first %1 of %2 characters": "共 %2 个字符，显示前 %1 个", "Hidden test, never shown to the agent": "隐藏测试（智能体看不到）", "Gold patch, files changed": "金标补丁：改动的文件", "Gold patch, excerpt": "金标补丁：节选", "What our runs did": "我们的运行结果"}, "ledger": [["基线 2（修复全部 3 个框架 bug 之后）", "v2 提示词，无适配器，28 次调用、8 分钟，在 green-19 上。", "0/19。每题中位数 30 轮、26.6 万 token；成功的参考轨迹只有 16 轮、1.36 万 token。"], ["Oracle 门槛", "把金标补丁和测试补丁放进 subprocess 沙箱，用框架验证器跑一遍。", "安装 inline_snapshot 和 pytest-httpbin 后，23 道验证题中有 19 道本地可解。这个子集就是 green-19。"], ["LoRA 有效性探针", "在 vLLM 0.19.1 + QAT 检查点上测试随机权重和零权重适配器。", "随机适配器改变了输出，零适配器与基座完全一致。适配器确实生效。"], ["SFT v1，第 1 个 epoch", "670 条 SWE-smith 轨迹，QLoRA r=64，span 掩码损失。", "6/19，此前为 0/19。许多题现在 11 到 24 次调用内就能结束。"], ["SFT v1，第 2 个 epoch，首次提交排行榜", "从第 84 步续训，共 168 步，v2 提示词。", "再次 6/19，但解出的集合不同（并集 7）。排行榜 0.06。"], ["更大的预算", "第 2 个 epoch 的适配器，50 次调用、15 分钟、60 轮。", "6/19。仍有 10 题用光 50 次调用。预算不是瓶颈。"], ["RFT 试点", "在 20 道训练题上自行采样，50 次调用，温度 0.2。", "解出 2/20。成本太高，无法放大。"], ["提示词 v3", "沿用语料风格的“快速、最小改动”提示词，28 次调用，分别在有无第 2 个 epoch 适配器下测试。", "无适配器 7/19，有适配器 6/19。提示词才是杠杆。排行榜 0.20。"], ["提示词 v4、v5、v6，在 7 道卡住的题上", "机械化时间表（v4），完整性与自检（v5、v6）。", "三者都是 0/7。v5 因 [call N] 前缀出现 3 次无效运行。v6 在整个 green-19 上两次都是 8/19。"], ["金标工具轨迹 SFT，第一次尝试", "根据金标补丁合成 96 条“grep 后直接编辑”的轨迹。", "模型编造 old_string 文本：27 次编辑全部失败，补丁为空。评测中止。"], ["金标 SFT v2b、v2c、v2d", "加入读取观测。分别是混入回放数据、仅金标、全新 LoRA。", "3/19、1/19、3/19，而无适配器是 7/19。模型背下了字符串，回合只有 2 到 3 次调用。路线关闭。"], ["提交 v6", "本地最佳提示词（8/19），28 次调用，无适配器。", "排行榜 0.15，低于 v3 的 0.20。"], ["A2a oracle9", "提示词里带有按 issue 标题匹配的参考补丁。", "5/9。只是上限参考，从不作为候选。"], ["A3 定向技能图集", "list_skills 和 load_skill 工具，附参考卡片。", "0/9。没有任何一次调用 load_skill，两次因技能文本中的 emoji 崩溃。"], ["40 题的 Teacher 循环", "三轮 teacher 反馈，用 10 条解出的轨迹加 96 条回放数据做 SFT。", "三轮 18/33、4/15、1/11。适配器 6/19 和 5/19，低于 v6。"], ["A5 通用图集", "在 v6 后追加 9 张参考卡片（11,887 字符），16 题试点。", "3/16，而 v6 为 5/16。此前两次运行无效：提示词文件缺失，以及 ADK 变量冲突。"], ["思考预算 6144", "v3 提示词，思考预算从 4096 提高。", "8/19，解出的集合与 v6 相同。"], ["v10 机制研究", "反翻页与 get_status 检查点（v10a）、先写测试（v10c）、审查子智能体（v10b）。", "v10a：困难题 3/11，green-19 上 10/19。先写测试 0/4。审查 0/2 对 0/2。审查与先写测试被放弃。"], ["v10a 以 12 分钟提交排行榜", "30 次调用、12 分钟、80 轮。", "执行超时，没有分数。120 题的最坏情况约 24 小时，而预算只有 12 小时。"], ["v10a 改为 8 分钟，重复测试", "相同配置，在 green-19 上跑三轮。", "19 题中 10、7、11。同一配置相差 4 题。排行榜 0.13。"], ["Fresh-40 校准门槛", "用已上传的 zip 跑 7 种配置，在从未用于挑选的 40 题上评测。", "v3 17.0，v10a 17.5，v6 17.0。排行榜的排序无法复现。"], ["为什么 17 题从来解不出", "按金标文件召回、首次编辑调用数和验证情况划分失败类型。", "6 题改动过大，6 题文件对但内容错，2 题找错位置，3 题调用耗尽。"], ["v3_40：调用数从 28 提到 40", "只改调用上限，以及提示词里声明它的两行。8 分钟不变。", "fresh-40：21 和 19（均值 20.0，对比 17.0）。排行榜 0.17，在噪声范围内。"], ["解读排行榜", "四次纯提示词提交，分数 0.13 到 0.20。", "全部落在同一个噪声区间内。保留 v3，不再用排行榜判断 4 题以内的改动。"]], "traps": {"2": ["Wheelhouse 是 cp312", "系统 Python 3.11 无法安装，报错看起来像是缺包。"], "3": ["kaggle 下载在文件被截断时仍返回 0", "被截断的快照解压后是空仓库。务必核对字节数。"], "4": ["macOS AppleDouble ._ 文件", "无扩展名的附属文件无法通过验证器的扩展名白名单。"], "5": ["vLLM 提示模型“无法被检视”", "真正原因是缺少 torchvision。"], "6": ["安装 vllm 会降级 torch", "用 --no-deps 安装，并重新核对 torch 和 transformers 版本。"], "7": ["max_output_tokens 是窗口的一次切分", "官方的 16,384 只留 2,048 余量，导致溢出。改为 8,192。"], "8": ["提示词丢了 /tmp/repro.py 那一句", "模型把临时文件写进 /workspace，随后进入了补丁。"], "9": ["任务选择跑了错误的划分", "“找不到快照文件”看起来像框架 bug。"], "10": ["宽松的 grep 关键词造成错误计数偏高", "FastAPI 自己的 Path 类被误当作路径穿越。"], "12": ["快照里没有 base_commit", "这是正常的：fast-import 会改写 SHA。应测试金标补丁能否应用。"], "13": ["tasks.jsonl 里的补丁缺少结尾换行", "git apply 报补丁损坏，也污染了训练目标。"], "14": ["必须使用 transformers v5", "Gemma 4 的对话模板与 Gemma 3 不同。"], "16": ["适配器的存储大小", "bf16 LoRA 适配器约占 0.93 GiB。"], "17": ["PEFT 的 target_modules 会匹配视觉塔", "用限定在文本塔的完整路径正则。"], "20": ["subprocess 沙箱不安装测试依赖", "在 venv 里装好依赖之前，本地上限只有 19/23。"], "21": ["进程内 vllm.LLM() 在此处会卡住", "始终使用 vllm serve 路径。"], "23": ["SFT 检查点间隔", "首次尝试跑到第 21 步，未到计划保存的第 40 步。后续训练每 10 步保存一次。"], "24": ["冒烟测试的步时不能外推", "冒烟测试每步 193 秒，真实数据 543 秒。"], "25": ["检查点与评测精度", "中间适配器为 fp32（1.96 GiB），epoch 结束时保存的 bf16 适配器为 935 MiB。两者均可在 vLLM 中加载。"], "26": ["vLLM 在 0.90 时启动自我 OOM", "确定性地超出 20 MiB。改用 0.85。"], "27": ["上传文件必须命名为 submission.zip", "一次 27 分钟的上传因文件名被拒绝。"], "28": ["开头的 [call N] 会破坏工具调用序列化", "v5 的 7 题中有 3 题把调用当作纯文本输出，得 0 分。"], "29": ["提示词文件缺失时静默使用了基础提示词", "cp 失败了，但实验仍继续执行。"], "30": ["ADK 会把 {identifier} 注入为状态变量", "图集示例里的 {item_id} 让全部 16 题在 2 到 3 秒内崩溃。"], "31": ["BASE_WS 默认指向基础工作区", "找不到审查工具。请核对日志里的基础工作区那一行。"], "32": ["评测时的 KV cache 显存", "共享 A800 上的一次启动在 VLLM_GPU_MEM=0.45 时未能分配 KV cache，该次没有产生可计分的 episode。"], "33": ["每题预算会累加成全局 12 小时", "每题 12 分钟，在约 120 题时超时，得 0 分。"], "34": ["评测的配置必须与提交一致", "审查器和思考预算曾不一致，只是碰巧无害。"], "35": ["反复在同一个集合上挑选会让收益反转", "在 green-19 上调了 5 个提示词：本地 +3 变成排行榜 −4。"]}, "tools": {"run_command": ["在沙箱中运行 shell 命令。用于 grep、sed、跑测试，以及用 heredoc 把临时脚本写到 /tmp。", "直接跑 pytest 或全仓库扫描会超时。写进 /workspace 的临时文件会进入补丁。"], "read_file": ["读取文件，可指定 start_line 和 end_line。", "第一条轨迹里按顺序翻 4,600 行的文件，消耗了约 15 次调用。提示词把每次查看限制在 40 到 80 行。"], "edit_file": ["把精确匹配的 old_string 替换为 new_string。", "old_string 不精确匹配时抛出 FileEditError。模型还学会了 old 与 new 完全相同的空编辑。"], "write_file": ["只能在 /workspace 内写入整个文件。", "设计上拒绝 /workspace 之外的路径。超过约 300 行的文件会因输出上限被截断，所以 v10a 禁止这样用。"], "get_status": ["返回剩余调用次数、剩余秒数和当前补丁大小。", "v10a 把它当作检查点，在首次查看和首次编辑之后调用。其他提示词几乎不提。"], "submit_patch": ["获取 diff 并结束循环。返回 patch_size 和 files_changed。", "包含所有未跟踪文件（git add -N .）。空补丁无法得分。框架还会写入 pytest.ini 和 conftest.py。"], "get_code_neighbors": ["在 graphs/&lt;repo&gt;_&lt;commit&gt;.json 中查询符号周围的图。", "需要完全限定的 id，通常什么也查不到。v3 起所有提示词都禁止使用。"], "search_similar_code": ["在 embeddings/&lt;repo&gt;_&lt;commit&gt;.npz 上做向量检索。", "同上。"], "get_code_subgraph": ["从代码图中提取子图。", "同上。"], "code_analyzer_agent": ["最终提交中的只读子智能体。使用 read_file 和三个代码智能工具，返回精确行号和根因说明，其读取内容不会进入根智能体的上下文。", "它的工具调用与父智能体共用计数。提示词从不要求根智能体调用它，所以很少被用到。"], "patch_reviewer": ["v10b 子智能体。运行 git status 和 git diff，把 diff 与 issue 对照，并以 PASS 或 FAIL 加 MISSING、SCRATCH、TESTS、ACTION 几行回复。最多 3 次调用。", "配对测试 0/2 对 0/2。审查之后从未改动过新的金标文件。已移除。另外，缺少 BASE_WS 曾让首次运行报“找不到工具”（陷阱 31）。"], "list_skills / load_skill": ["A3 和 v7 的技能图集。按需加载比赛仓库的参考卡片。", "0/9。没有任何回合调用过 load_skill。两次因技能描述中的 emoji 无法被 vLLM 编码而崩溃。"], "lora adapters": ["不是工具：通过 --lora-modules 部署的权重。", "应用正确，最多只是与提示词打平。"]}, "prompts": {"v2": {"short": "v2 · 基线", "kind": "基线", "title": "v2：官方提示词加一句临时文件说明", "blurb": "起点。", "thesis": "官方示例提示词，加上我们对临时文件问题的修补。单独使用解出 0 题，加上 SFT 适配器后为 6/19。原文没有保存为文件。", "results": [["green-19，无适配器", "0/19"], ["green-19，SFT ep2", "6/19"], ["排行榜（ep2）", "0.06"]], "notext": "v2 提示词原文没有存进 prompts_lab。它是比赛示例提示词，加上陷阱 8 的那一句（临时脚本通过 run_command 写到 /tmp）。SFT 语料用的是另一份提示词渲染的，所以 v3 直接照抄了语料的提示词。"}, "v3": {"short": "v3 · 最终", "kind": "最终提交", "title": "v3：快速、最小、精准", "blurb": "语料提示词加临时文件说明。排行榜 0.20。", "thesis": "原样使用语料作者的提示词：直奔目标文件，第 12 次调用前必须编辑，跑一个针对性测试，然后提交。无需训练就把 0/19 的基线提升到 7/19。", "results": [["green-19", "7/19"], ["green-19 + ep2 适配器", "6/19"], ["fresh-40", "18, 16"], ["fresh-40，5 分钟", "18"], ["排行榜", "0.20"]]}, "v3_40": {"short": "v3_40 · 40 次调用", "kind": "已提交，排行榜 0.17", "title": "v3_40：同一提示词，40 次工具调用", "blurb": "只改了调用上限。", "thesis": "起因是发现失败的回合在最后一次编辑时只剩 1 次调用。只改了 eval_config 的 max_tool_calls，以及提示词里声明它的两行。墙钟上限仍是 8 分钟。", "note": "高亮：与 v3 不同的行", "results": [["fresh-40", "21, 19"], ["fresh-40 均值", "20.0 对 17.0"], ["每题平均耗时", "+25%"], ["排行榜", "0.17"]]}, "v4": {"short": "v4 · 时间表", "kind": "提示词研究", "title": "v4：机械化时间表", "blurb": "第 6 次调用前编辑，每次都计数。", "thesis": "严格的时间表：每次调用前写 [call N] 前缀，第 6 次调用前必须首次编辑。首次编辑确实提前了，但没有一题转化为解出。", "results": [["7 道卡住的题", "0/7"], ["首次编辑", "提前 4 到 12 次调用"]]}, "v5": {"short": "v5 · 规格 + 前缀", "kind": "无效运行", "title": "v5：把 issue 当作规格说明", "blurb": "完整性加 [call N]。7 次中有 3 次损坏。", "thesis": "加入“issue 即规格”的思路和 git diff 自检。[call N] 前缀让 Gemma 4 在 7 题中有 3 题把工具调用当作纯文本输出，框架看不到工具调用，回合几秒内就结束（陷阱 28）。", "results": [["7 道卡住的题", "0/7"], ["无效回合", "3"]]}, "v6": {"short": "v6 · 完整性", "kind": "本地最佳，排行榜 0.15", "title": "v6：先给完整补丁，再自检", "blurb": "去掉前缀的 v5。本地 8/19，排行榜 0.15。", "thesis": "内容与 v5 相同，只去掉了 [call N] 前缀。本地三次运行稳定在 8/19，但排行榜上低于 v3。", "results": [["7 道卡住的题", "0/7"], ["green-19", "8, 8"], ["green-19，50 次调用", "8/19"], ["pilot-16", "5/16"], ["fresh-40", "17"], ["排行榜", "0.15"]]}, "v7": {"short": "v7 · 技能", "kind": "无效运行", "title": "v7：先查阅参考技能", "blurb": "list_skills / load_skill。从未被加载。", "thesis": "在 v6 基础上加上比赛仓库参考卡片组成的技能图集。9 题测试中没有任何一次调用 load_skill，其中两次因技能描述里的 emoji 无法编码而崩溃。", "results": [["oracle9 定向图集", "0/9"], ["load_skill 调用次数", "0"]]}, "v8": {"short": "v8 · 图集", "kind": "退步", "title": "v8 与 v9：把参考模式放进提示词", "blurb": "追加 9 张卡片。3/16 对 5/16。", "thesis": "从非试点训练题中提炼 9 张子系统卡片，追加到 v6（v8）或 v3（v9）之后。前两次运行无效：一次是提示词文件没同步，一次是 {item_id} 示例被 ADK 当成状态变量。", "note": "节选，前 2,800 个字符", "results": [["pilot-16，v6", "5/16"], ["pilot-16，v8c", "3/16"], ["图集大小", "11,887 字符"]]}, "v10a": {"short": "v10a · 反翻页", "kind": "已提交，排行榜 0.13", "title": "v10a：快速定位，禁止翻页，检查状态", "blurb": "本地最佳（10/19），排行榜 0.13。", "thesis": "预算交给框架处理，禁止翻页读文件，禁止对长文件用 write_file，加入 get_status 检查点以及提交前的 git status 检查。在困难题上本地表现强，但在 fresh 任务上空补丁比例高。", "results": [["困难 11 题", "3/11"], ["green-19", "10, 7, 11"], ["fresh-40", "18, 17"], ["fresh-40，5 分钟", "17"], ["排行榜，8 分钟", "0.13"], ["排行榜，12 分钟", "超时"]]}, "v10c": {"short": "v10c · 先写测试", "kind": "已放弃", "title": "v10c：先写复现脚本", "blurb": "v10a 加编辑前先写失败的复现。", "thesis": "在 v10a 之上加入“先写测试”步骤。4 道题都在 7 到 9 次调用内写好并运行了复现脚本，仍然失败，所以去掉这个想法。", "note": "高亮：v10a 中没有的行", "results": [["4 道“文件对”的题", "0/4"]]}, "rev": {"short": "审查提示词", "kind": "已放弃", "title": "patch_reviewer：只读的第二意见", "blurb": "v10b 子智能体。从未带来帮助。", "thesis": "提交前运行的子智能体。它对照 issue 检查 git diff，并按固定格式回答。审查之后，主智能体从未再改动任何新的金标文件。", "results": [["配对测试，对照组", "0/2"], ["配对测试，审查组", "0/2"]]}, "ana": {"short": "分析器提示词", "kind": "所有提交都包含", "title": "code_analyzer_agent", "blurb": "最终 zip 里的子智能体提示词。", "thesis": "根智能体可以调用它来定位根因。从 v3 起，提示词从不要求根智能体使用它。", "results": [["轨迹中的使用", "很少"]]}}, "samples": {"rich_3935": {"blurb": "只比对一行精确输出", "title": "rich_3935：测试只比对一行精确输出", "thesis": "题面只有一个标题和一条 issue 链接，而沙箱打不开这个链接。隐藏测试打印一个三列表格，再逐字符比对输出文本。修复是 13 行代码，位于标题完全没提到的一个方法里。", "result": "7 种配置全部未解出", "ours": "第一次 fresh-40 评测的 7 种配置全部未解出，而且没有一次改到 rich/table.py。不给工具、直接问模型该改哪里，它回答 rich/padding.py。"}, "fastapi_14487": {"blurb": "措辞是补丁里才有的", "title": "fastapi_14487：要求的措辞只存在于补丁里", "thesis": "题面是一句提交标题，重复了两遍。隐藏测试要找的两个字符串是金标补丁自己拟的。找对文件也没有用。", "result": "7 种配置全部未解出", "ours": "第一次 fresh-40 评测的 7 种配置全部未解出，尽管其中至少 4 种改对了那个教程文件。两阶段方案在这题上侦察用掉 36 次调用，最后交了空补丁。不给工具直接问模型，它说只改文档文字；实际修复是 docs_src 下的代码。"}, "rich_3468": {"blurb": "没人提过的退出码", "title": "rich_3468：题面没提的退出码", "thesis": "题面说要处理 BrokenPipe，并附了一条 issue 链接。隐藏测试把 python -m rich 的输出接到 head -1，并要求前一个进程以退出码 1 结束。金标补丁新增了一个可重写的方法 on_broken_pipe，由它抛出 SystemExit(1)。", "result": "7 种配置全部未解出", "ours": "第一次 fresh-40 评测的 7 种配置全部未解出。只捕获这个异常是不够的：两阶段方案那次，退出码断言拿到的是 120，而测试要的是 1。不给工具直接问模型，它说这个修复不会新增函数。"}, "rich_3953": {"blurb": "“边界情况”指什么", "title": "rich_3953：“边界情况”指的是控制字符宽度为 0", "thesis": "题面是“Fix ZWJ and edge cases”加两条 issue 链接。隐藏测试要求最低的 31 个控制字符宽度为 0，还规定了三个零宽连接符序列的宽度，其中一个连测试自己的注释都说有争议。", "result": "7 种配置全部未解出", "ours": "第一次 fresh-40 评测的 7 种配置全部未解出。两阶段方案那次失败的断言是 cell_len('\\x01') == 0。不给工具直接问模型，它认为该改 rich/console.py，实际在 rich/cells.py。"}, "rich_3063": {"blurb": "三行修复，被历史压缩冲掉", "title": "rich_3063：三行修复，总是被历史压缩冲掉", "thesis": "修复只是 escape() 里的三行。题面只有 85 个字符，而历史一旦超过 14,336 token，平台就用模型写的摘要替换掉它。之后这次运行会重复已经做过的搜索。", "result": "v3_40 四轮解出 1 次", "ours": "v3_40 四轮里解出 1 次；把题面钉在系统提示词末尾后，四轮里解出 2 次。有一次 v3_40pp 的运行通过了新测试，却弄坏了原有的 test_escape。"}, "rich_3930": {"blurb": "26 个文件，新增 12,170 行", "title": "rich_3930：26 个文件、新增 12,170 行", "thesis": "一套支持字素簇的宽度计算。金标补丁用多个 Unicode 版本的生成数据替换了原来的字符宽度表，并重写了底层的切分函数。题面把目标讲得很清楚，但这份工作量放不进 40 次工具调用或 8 分钟。", "result": "7 种配置全部未解出", "ours": "第一次 fresh-40 评测的 7 种配置全部未解出。这种规模的题，每次运行都会用满 8 分钟，只碰到金标补丁里的 1 到 4 个文件。"}, "fastapi_13786": {"blurb": "11 个文件，题面已过时", "title": "fastapi_13786：11 个文件，题面还自称已过时", "thesis": "把安全类的状态码从 403 改成 401，要动 11 个源码和教程文件，并由分布在 17 个文件里的测试检查。5,328 个字符的题面一开头就提醒自己部分过时，并指向一条沙箱打不开的评审评论。题面里描述的 not_authenticated_status_code 参数，金标补丁里并不存在。", "result": "7 种配置全部未解出", "ours": "第一次 fresh-40 评测的 7 种配置全部未解出。最接近的一次是 11 月 17 日的 v3_40：24 个目标测试全部通过，但弄坏了两个 digest 测试文件。"}, "fastapi_13920": {"blurb": "四行修复，从没改对文件", "title": "fastapi_13920：四行修复，在智能体从没改过的文件里", "thesis": "金标补丁在 fastapi/dependencies/utils.py 里加了一行 import，又在 analyze_param 中加了三行。题面说的是把一个辅助函数复制进仓库，而最终合并的修复并没有这样做，它直接 import 了这个函数。", "result": "7 种配置全部未解出", "ours": "第一次 fresh-40 评测的 7 种配置全部未解出，而且没有一次改到 fastapi/dependencies/utils.py。和其他找错位置的题一样，智能体自己写的复现脚本只验证它自己的假设，所以检查能通过。"}, "rich_3506": {"blurb": "480 秒里有 438 秒在思考", "title": "rich_3506：480 秒里有 438 秒在思考", "thesis": "Segment._split_cells 里的一个差一错误，只有遇到双宽字符才会暴露。为了找到它，模型在思考中手工模拟切分过程，每次思考都写到 4,096 token 的上限。", "result": "早期四轮解出 3 次", "ours": "11 月 5 日和 6 日第一批 fresh-40 评测的四轮里解出 3 次：v3 两轮中 1 次，v3_40 两轮中 2 次。11 月 16 日 GPU 被共享、解码速度约为一半，有一次运行连续三次思考都写满 4,096 token，占掉了 480 秒中的 438 秒。"}}}</script>
+<script type="application/json" id="sample-data">[{"id": "rich_3935", "cls": "B", "blurb": "one exact line of output", "title": "rich_3935: the test is one exact line of output", "thesis": "The statement is a title and a link to an issue the sandbox cannot open. The hidden test prints a three-column grid and compares the text character for character. The fix is 13 lines in a method the title never names.", "result": "0 of 7 arms", "ours": "Unsolved in all seven arms of the first fresh-40 gate, and none of them edited rich/table.py. Asked without tools where the fix belongs, the model answered rich/padding.py.", "chars": 75, "gold_files": 1, "gold_add": 13, "gold_del": 3, "test_files": 2, "test_add": 30, "test_del": 1, "stmt": ["fix for padding width", "", "Fixes https://github.com/Textualize/rich/issues/3871"], "test_file": "tests/test_table.py", "test": ["def test_padding_width():", "    \"\"\"Regression test for https://github.com/Textualize/rich/issues/3871", "", "    Padding should be even between cells/", "", "    \"\"\"", "", "    table = Table.grid(padding=(0, 1))", "", "    for _ in range(3):", "        table.add_column(width=3)", "", "    for row in range(1):", "        table.add_row(*[\"a\" * 3 for _ in range(3)])", "", "    console = Console(record=True)", "    console.print(table)", "    output = console.export_text(styles=True)", "", "    print(repr(output))", "    expected = \"aaa aaa aaa\\n\"", "    assert output == expected"], "test_hl": ["expected =", "assert output == expected"], "gold_file": "rich/table.py", "gold": ["     def _get_padding_width(self, column_index: int) -> int:", "         \"\"\"Get extra width from padding.\"\"\"", "         _, pad_right, _, pad_left = self.padding", "+", "         if self.collapse_padding:", "-            if column_index > 0:", "-                pad_left = max(0, pad_left - pad_right)", "+            pad_left = 0", "+            pad_right = abs(pad_left - pad_right)", "+", "+        if not self.pad_edge:", "+            if column_index == 0:", "+                pad_left = 0", "+            if column_index == len(self.columns) - 1:", "+                pad_right = 0", "+", "         return pad_left + pad_right"]}, {"id": "fastapi_14487", "cls": "B", "blurb": "wording invented in the fix", "title": "fastapi_14487: the wording exists only in the fix", "thesis": "The statement is a commit title, printed twice. The hidden test looks for two strings that the gold patch invents. Finding the right file does not help.", "result": "0 of 7 arms", "ours": "Unsolved in all seven arms of the first fresh-40 gate, although at least four of them edited the right tutorial file. The two-stage run spent 36 calls scouting and ended with an empty patch. Asked without tools, the model said only the documentation text changes. The fix is code under docs_src.", "chars": 204, "gold_files": 1, "gold_add": 5, "gold_del": 2, "test_files": 1, "test_add": 2, "test_del": 12, "stmt": ["📝 Update docs about re-raising validation errors, do not include string as is to not leak information", "", "📝 Update docs about re-raising validation errors, do not include string as is to not leak information"], "test_file": "tests/test_tutorial/test_handling_errors/test_tutorial004.py", "test": ["def test_get_validation_error():", "    response = client.get(\"/items/foo\")", "    assert response.status_code == 400, response.text", "    assert \"Validation errors:\" in response.text", "    assert \"Field: ('path', 'item_id')\" in response.text"], "test_hl": ["Validation errors:", "Field: ("], "gold_file": "docs_src/handling_errors/tutorial004.py", "gold": [" @app.exception_handler(RequestValidationError)", "-async def validation_exception_handler(request, exc):", "-    return PlainTextResponse(str(exc), status_code=400)", "+async def validation_exception_handler(request, exc: RequestValidationError):", "+    message = \"Validation errors:\"", "+    for error in exc.errors():", "+        message += f\"\\nField: {error['loc']}, Error: {error['msg']}\"", "+    return PlainTextResponse(message, status_code=400)"]}, {"id": "rich_3468", "cls": "B", "blurb": "an exit code nobody mentioned", "title": "rich_3468: an exit code the statement never mentions", "thesis": "The statement says to handle BrokenPipe and links an issue. The hidden test pipes python -m rich into head -1 and requires the first process to exit with code 1. The gold patch adds a new overridable method, on_broken_pipe, that raises SystemExit(1).", "result": "0 of 7 arms", "ours": "Unsolved in all seven arms of the first fresh-40 gate. Catching the error is not enough: in the two-stage run the exit-code assertion failed with 120 where the test wants 1. Asked without tools, the model said the fix adds no new function.", "chars": 146, "gold_files": 1, "gold_add": 36, "gold_del": 6, "test_files": 1, "test_add": 21, "test_del": 0, "stmt": ["handle broken pipe", "", "Handle BrokenPipe exceptions", "", "Fixes https://github.com/Textualize/rich/issues/1591", "", "Thanks to @lmmx for doing the legwork."], "test_file": "tests/test_console.py", "test": ["def test_brokenpipeerror() -> None:", "    \"\"\"Test BrokenPipe works as expected.\"\"\"", "    which_py, which_head = ([\"which\", cmd] for cmd in (\"python\", \"head\"))", "    rich_cmd = \"python -m rich\".split()", "    for cmd in [which_py, which_head, rich_cmd]:", "        check = subprocess.run(cmd).returncode", "        if check != 0:", "            return  # Only test on suitable Unix platforms", "    head_cmd = \"head -1\".split()", "    proc1 = subprocess.Popen(rich_cmd, stdout=subprocess.PIPE)", "    proc2 = subprocess.Popen(head_cmd, stdin=proc1.stdout, stdout=subprocess.PIPE)", "    proc1.stdout.close()", "    output, _ = proc2.communicate()", "    proc1.wait()", "    proc2.wait()", "    assert proc1.returncode == 1", "    assert proc2.returncode == 0"], "test_hl": ["returncode == 1", "returncode == 0"], "gold_file": "rich/console.py", "gold": ["+    def on_broken_pipe(self) -> None:", "+        \"\"\"This function is called when a `BrokenPipeError` is raised.", "+", "+        This can occur when piping Textual output in Linux and macOS.", "+        The default implementation is to exit the app, but you could implement", "+        this method in a subclass to change the behavior.", "+", "+        See https://docs.python.org/3/library/signal.html#note-on-sigpipe for details.", "+        \"\"\"", "+        self.quiet = True", "+        devnull = os.open(os.devnull, os.O_WRONLY)", "+        os.dup2(devnull, sys.stdout.fileno())", "+        raise SystemExit(1)", "  ⋮", "+        try:", "+            self._write_buffer()", "+        except BrokenPipeError:", "+            self.on_broken_pipe()"]}, {"id": "rich_3953", "cls": "B", "blurb": "what \"edge cases\" means", "title": "rich_3953: \"edge cases\" means control characters are zero cells wide", "thesis": "The statement is \"Fix ZWJ and edge cases\" and two issue links. The hidden tests require a width of 0 for the 31 lowest control characters and fix the width of three zero-width-joiner sequences, one of which the test's own comment calls arguable.", "result": "0 of 7 arms", "ours": "Unsolved in all seven arms of the first fresh-40 gate. In the two-stage run the assertion that failed was cell_len('\\x01') == 0. Asked without tools, the model placed the fix in rich/console.py. It is in rich/cells.py.", "chars": 130, "gold_files": 1, "gold_add": 16, "gold_del": 10, "test_files": 1, "test_add": 17, "test_del": 0, "stmt": ["Fix ZWJ and edge cases", "", "Fixes https://github.com/Textualize/rich/issues/3947", "Fixes https://github.com/Textualize/rich/issues/3950"], "test_file": "tests/test_cells.py", "test": ["def test_zwj():", "    \"\"\"Test special case of zero width joiners\"\"\"", "    assert cell_len(\"\") == 0", "    assert cell_len(\"\\u200d\") == 0", "    assert cell_len(\"1\\u200d\") == 1", "    # This sequence should really produce 2, but it aligns with with wcwidth", "    # What gets written to the terminal is anybody's guess, I've seen multiple variations", "    assert cell_len(\"1\\u200d2\") == 1", "", "", "def test_non_printable():", "    \"\"\"Non printable characters should report a width of 0.\"\"\"", "    for ordinal in range(31):", "        character = chr(ordinal)", "        assert cell_len(character) == 0"], "test_hl": ["assert cell_len"], "gold_file": "rich/cells.py", "gold": ["     codepoint = ord(character)", "+    if codepoint and codepoint < 32 or 0x07F <= codepoint < 0x0A0:", "+        return 0", "     table = load_cell_table(unicode_version).widths"]}, {"id": "rich_3063", "cls": "B", "blurb": "three lines, lost to compaction", "title": "rich_3063: a three-line fix that history compaction keeps losing", "thesis": "The fix is three lines in escape(). The statement is 85 characters, and once the history passes 14,336 tokens the platform replaces it with a model-written summary. After that the run repeats searches it already made.", "result": "1 of 4 v3_40 rounds", "ours": "Solved once in four v3_40 rounds, and twice in four with the statement pinned at the end of the system prompt. One v3_40pp run passed the new test and broke the existing test_escape.", "chars": 85, "gold_files": 1, "gold_add": 3, "gold_del": 1, "test_files": 1, "test_add": 13, "test_del": 1, "stmt": ["Fix escaping trailing backslash", "", "Fixes https://github.com/Textualize/rich/issues/2987"], "test_file": "tests/test_markup.py", "test": ["def test_escape_backslash_end():", "    # https://github.com/Textualize/rich/issues/2987", "    value = \"C:\\\\\"", "    assert escape(value) == \"C:\\\\\\\\\"", "", "    escaped_tags = f\"[red]{escape(value)}[/red]\"", "    assert escaped_tags == \"[red]C:\\\\\\\\[/red]\"", "    escaped_text = Text.from_markup(escaped_tags)", "    assert escaped_text.plain == \"C:\\\\\"", "    assert escaped_text.spans == [Span(0, 3, \"red\")]"], "test_hl": ["assert escape(value)"], "gold_file": "rich/markup.py", "gold": ["     markup = _escape(escape_backslashes, markup)", "+    if markup.endswith(\"\\\\\") and not markup.endswith(\"\\\\\\\\\"):", "+        return markup + \"\\\\\"", "+", "     return markup"]}, {"id": "rich_3930", "cls": "A", "blurb": "26 files, 12,170 added lines", "title": "rich_3930: 26 files and 12,170 added lines", "thesis": "A grapheme-aware width engine. The gold patch replaces the cell-width table with generated Unicode data for many versions and rewrites the low-level splitting functions. The statement explains the goal well. The work does not fit in 40 tool calls or 8 minutes.", "result": "0 of 7 arms", "ours": "Unsolved in all seven arms of the first fresh-40 gate. Runs on tasks of this size use the full 8 minutes and touch 1 to 4 of the files in the gold patch.", "chars": 1224, "gold_files": 26, "gold_add": 12170, "gold_del": 544, "test_files": 3, "test_add": 189, "test_del": 1, "stmt": ["Handle graphemes", "", "Rich has never handled multi-codepoint emoji, because terminals were highly inconsistent about how they were rendered. And there was no way to know in advance how wide a given collection of codepoints was going to be. ", "", "This is technically still the case. However modern terminals are more consistent now, and they tend to follow unicode rules. Which means that Rich can also follow those rules and get it right more of the time.", "", "This PR uses the data from https://github.com/jquast/wcwidth to calculate widths in the same way. I didn't use wcwidth directly, as Rich has more complex requirements. Calculating the width of a string is not enough, if you want to do wrapping, cropping etc.", "", "This PR adds the capability to split strings in to sequences that produce a single glyph in the terminal. And that is used in a few low-level functions.", "", "The data is stored in a way that keeps startup time low, and makes width calculations more optimal than wcwidth.", "", "This iteration should hopefully offer similar performance to the earlier versions. In the nearish future there will be a Rust library to speed up some of the lower level operations.", "", "Fixes https://github.com/Textualize/rich/issues/3897"], "test_file": "tests/test_text.py", "test": ["def test_wrap_long_multi_codepoint():", "    female_mechanic = \"👩\\u200d🔧\"", "    text = Text(female_mechanic * 5, justify=\"left\")", "    lines = text.wrap(Console(), 4)", "    assert len(lines) == 3", "    assert lines[0] == Text(female_mechanic * 2)", "    assert lines[1] == Text(female_mechanic * 2)", "    assert lines[2] == Text(female_mechanic + \"  \")"], "test_hl": ["assert "], "gold_list": true, "gold": ["rich/__main__.py                     +3 −2", "rich/_cell_widths.py                 +0 −454", "rich/_unicode_data/__init__.py       +93 −0", "rich/_unicode_data/_versions.py      +23 −0", "rich/_unicode_data/unicode10-0-0.py  +611 −0", "rich/_unicode_data/unicode11-0-0.py  +625 −0", "rich/_unicode_data/unicode12-0-0.py  +637 −0", "rich/_unicode_data/unicode12-1-0.py  +636 −0", "rich/_unicode_data/unicode13-0-0.py  +648 −0", "rich/_unicode_data/unicode14-0-0.py  +661 −0", "… 16 more files"]}, {"id": "fastapi_13786", "cls": "A", "blurb": "11 files, outdated statement", "title": "fastapi_13786: 11 files, and a statement that says it is out of date", "thesis": "Changing the security classes from 403 to 401 touches 11 source and tutorial files, checked by tests in 17 files. The 5,328-character statement opens by warning that it is partially outdated and points to a review comment the sandbox cannot open. It describes a not_authenticated_status_code parameter that the gold patch does not contain.", "result": "0 of 7 arms", "ours": "Unsolved in all seven arms of the first fresh-40 gate. The closest run, v3_40 on 17 Nov, passed all 24 target tests and broke two digest test files.", "chars": 5328, "gold_files": 11, "gold_add": 176, "gold_del": 83, "test_files": 17, "test_add": 46, "test_del": 28, "stmt": ["🐛 Use `401` status code in security classes when credentials are missing", "", "## Warning", "", "This description is partially outdated after changes described in [this comment](https://github.com/fastapi/fastapi/pull/13786#pullrequestreview-3501695067).", "", "## Description", "", "This PR is an attempt to finally solve the issue with security tools returning error responses with status code `403` instead of `401` when credentials are not provided.", "", "## Breaking changes and workaround", "", "These changes can break projects that rely on old behavior.", "In order to mitigate this, the `not_authenticated_status_code` is introduced. If set to `403`, it will make it work the same way as it was before changes (return `403` status code).", "This option should be treated as a temporary workaround to give developers more time to update Clients to follow the new behavior.", "", "## Changes and reasoning"], "stmt_cut": 866, "test_file": "tests/test_security_api_key_cookie.py", "test": ["def test_security_api_key_no_key():", "    client = TestClient(app)", "    response = client.get(\"/users/me\")", "    assert response.status_code == 401, response.text", "    assert response.json() == {\"detail\": \"Not authenticated\"}", "    assert response.headers[\"WWW-Authenticate\"] == \"APIKey\""], "test_hl": ["== 401", "WWW-Authenticate"], "gold_list": true, "gold": ["docs_src/authentication_error_status_code/tutorial001_an.py       +20 −0", "docs_src/authentication_error_status_code/tutorial001_an_py39.py  +21 −0", "docs_src/security/tutorial003.py                                  +1 −1", "docs_src/security/tutorial003_an.py                               +1 −1", "docs_src/security/tutorial003_an_py310.py                         +1 −1", "docs_src/security/tutorial003_an_py39.py                          +1 −1", "docs_src/security/tutorial003_py310.py                            +1 −1", "fastapi/security/api_key.py                                       +53 −23", "fastapi/security/http.py                                          +37 −37", "fastapi/security/oauth2.py                                        +26 −14", "… 1 more file"]}, {"id": "fastapi_13920", "cls": "C", "blurb": "four lines, never the right file", "title": "fastapi_13920: a four-line fix in a file the agent never edited", "thesis": "The gold patch adds one import and three lines to analyze_param in fastapi/dependencies/utils.py. The statement talks about vendoring a copy of a helper, which the merged fix does not do. It imports the helper instead.", "result": "0 of 7 arms", "ours": "Unsolved in all seven arms of the first fresh-40 gate, and none of them edited fastapi/dependencies/utils.py. As with other wrong-location tasks, the agent's reproduction tests its own theory, so its check passes.", "chars": 225, "gold_files": 1, "gold_add": 4, "gold_del": 0, "test_files": 1, "test_add": 27, "test_del": 0, "stmt": ["✨ Add support for PEP695 `TypeAliasType`", "", "This is a continuation of #11140 with the comment by @Viicos fixed by vendoring a copy of `is_typealiastype` from [`typing-inspection`](https://github.com/pydantic/typing-inspection)."], "test_file": "tests/test_dependency_pep695.py", "test": ["DependedValue = TypeAliasType(", "    \"DependedValue\", Annotated[int, Depends(some_value)], type_params=()", ")", "", "", "def test_pep695_type_dependencies():", "    app = FastAPI()", "", "    @app.get(\"/\")", "    async def get_with_dep(value: DependedValue) -> str:  # noqa", "        return f\"value: {value}\"", "", "    client = TestClient(app)", "    response = client.get(\"/\")", "    assert response.status_code == 200", "    assert response.text == '\"value: 123\"'"], "test_hl": ["assert response"], "gold_file": "fastapi/dependencies/utils.py", "gold": [" from typing_extensions import Literal, get_args, get_origin", "+from typing_inspection.typing_objects import is_typealiastype", "  ⋮", "     use_annotation: Any = Any", "+    if is_typealiastype(annotation):", "+        # unpack in case PEP 695 type syntax is used", "+        annotation = annotation.__value__", "     if annotation is not inspect.Signature.empty:"]}, {"id": "rich_3506", "cls": "D", "blurb": "438 of 480 s spent thinking", "title": "rich_3506: 438 of 480 seconds spent thinking", "thesis": "An off-by-one in Segment._split_cells that shows only with double-width characters. To find it the model simulates the split by hand, in thinking turns that run to the 4,096-token cap.", "result": "3 of 4 early rounds", "ours": "Solved in 3 of the 4 rounds of the first fresh-40 gates on 5 and 6 Nov: v3 in 1 of 2, v3_40 in 2 of 2. On 16 Nov, with the GPU shared and decoding at about half speed, one run spent 438 of its 480 seconds in three consecutive 4,096-token thinking turns.", "chars": 115, "gold_files": 1, "gold_add": 15, "gold_del": 2, "test_files": 1, "test_add": 29, "test_del": 0, "stmt": ["fix split cells", "", "Fixed `Segment._split_cells` issue discovered in https://github.com/Textualize/textual/issues/4996"], "test_file": "tests/test_segment.py", "test": ["def test_split_cells_mixed() -> None:", "    \"\"\"Check that split cells splits on cell positions.\"\"\"", "    # Caused https://github.com/Textualize/textual/issues/4996 in Textual", "    test = Segment(\"早乙女リリエル (CV: 徳井青）\")", "    for position in range(1, test.cell_length):", "        left, right = Segment.split_cells(test, position)", "        assert cell_len(left.text) == position", "        assert cell_len(right.text) == test.cell_length - position"], "test_hl": ["assert cell_len"], "gold_file": "rich/segment.py", "gold": ["         cell_size = get_character_cell_size", " ", "-        pos = int((cut / cell_length) * (len(text) - 1))", "+        pos = int((cut / cell_length) * (len(text))) - 1", "+        if pos < 0:", "+            pos = 0"]}]</script>
+<script>
+(function(){
+"use strict";
+var $=function(s,r){return (r||document).querySelector(s)};
+var esc=function(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")};
+var ZH=JSON.parse($("#zh-data").textContent);
+var PD=JSON.parse($("#prompt-data").textContent);
+
+/* ---------- language ---------- */
+var LANG="en";
+try{var sv=localStorage.getItem("atlas-lang");if(sv==="zh"||sv==="en")LANG=sv;else if(/^zh/i.test(navigator.language||""))LANG="zh"}catch(e){if(/^zh/i.test(navigator.language||""))LANG="zh"}
+var Z=function(){return LANG==="zh"};
+function T(s){return Z()&&ZH.ui[s]!=null?ZH.ui[s]:s}
+function F(s){var a=arguments,o=T(s);for(var i=1;i<a.length;i++)o=o.split("%"+i).join(a[i]);return o}
+
+/* static text: each tagged element keeps its English innerHTML */
+var EN_STATIC={};
+[].forEach.call(document.querySelectorAll("[data-i]"),function(el){EN_STATIC[el.getAttribute("data-i")]=el.innerHTML});
+function applyStatic(){
+  [].forEach.call(document.querySelectorAll("[data-i]"),function(el){
+    var k=el.getAttribute("data-i");
+    el.innerHTML=(Z()&&ZH.static[k]!=null)?ZH.static[k]:EN_STATIC[k];
+  });
+}
+
+/* ---------- tabs ---------- */
+(function(){
+  var tabs=[].slice.call(document.querySelectorAll(".tab"));
+  tabs.forEach(function(t){t.addEventListener("click",function(){
+    tabs.forEach(function(x){var on=x===t;x.setAttribute("aria-selected",on);$("#"+x.getAttribute("aria-controls")).hidden=!on});
+  })});
+})();
+
+/* ---------- tooltip ---------- */
+var tip=$("#tip");
+document.addEventListener("pointermove",function(e){
+  var el=e.target.closest&&e.target.closest("[data-tip]");
+  if(!el){tip.style.opacity=0;return}
+  tip.textContent=el.getAttribute("data-tip");
+  tip.style.opacity=1;
+  var x=e.clientX+14,y=e.clientY+14;
+  if(x+tip.offsetWidth>innerWidth-8)x=e.clientX-tip.offsetWidth-14;
+  if(y+tip.offsetHeight>innerHeight-8)y=e.clientY-tip.offsetHeight-14;
+  tip.style.left=x+"px";tip.style.top=y+"px";
+});
+document.addEventListener("pointerleave",function(){tip.style.opacity=0});
+
+/* ---------- tools ---------- */
+var TOOLS={
+registry:[
+ ["run_command","counted","Runs a shell command in the sandbox. Used for grep, sed, tests and for writing scratch scripts to /tmp with heredocs.","Bare pytest or full-repo sweeps time out. Scratch files written inside /workspace end up in the patch."],
+ ["read_file","counted","Reads a file, optionally with start_line and end_line.","Paging a 4,600-line file in sequence burned about 15 calls in the first trace. Prompts cap views at 40 to 80 lines."],
+ ["edit_file","counted","Replaces an exact old_string with new_string.","FileEditError when old_string is not an exact match. Models also learned no-op edits where old and new are identical."],
+ ["write_file","counted","Writes a whole file inside /workspace only.","Rejects paths outside /workspace by design. On files over about 300 lines the output limit truncates the call, so v10a bans it there."],
+ ["get_status","free","Returns tool calls remaining, seconds remaining and current patch size.","v10a used it as a checkpoint after the first view and first edit. Other prompts barely mention it."],
+ ["submit_patch","free","Captures the diff and ends the loop. Reports patch_size and files_changed.","Includes every untracked file (git add -N .). An empty patch cannot score. The harness also writes pytest.ini and conftest.py."],
+ ["get_code_neighbors","counted","Graph lookup around a symbol, from graphs/&lt;repo&gt;_&lt;commit&gt;.json.","Needs fully qualified ids and usually returns nothing. All prompts from v3 forbid it."],
+ ["search_similar_code","counted","Embedding search over embeddings/&lt;repo&gt;_&lt;commit&gt;.npz.","Same as above."],
+ ["get_code_subgraph","counted","Subgraph extraction from the code graph.","Same as above."]
+],
+sub:[
+ ["code_analyzer_agent","counted","Read-only sub-agent in the final submission. Uses read_file and the three code-intelligence tools and returns exact lines and a root-cause note, without its reads entering the root context.","Its tool calls share the parent's counter. Prompts never tell the root to call it, so it is rarely used."]
+],
+exp:[
+ ["patch_reviewer","counted","v10b sub-agent. Runs git status and git diff, compares the diff to the issue and replies PASS or FAIL with MISSING, SCRATCH, TESTS and ACTION lines. Capped at 3 calls.","Paired test 0/2 vs 0/2. After review no new gold file was ever touched. Removed. Also, a missing BASE_WS made the first run say tool not found (Trap 31)."],
+ ["list_skills / load_skill","counted","A3 and v7 skill atlas. Reference cards for the competition repos loaded on demand.","0/9. No episode ever called load_skill. Two crashed on emoji in skill descriptions that vLLM could not encode."],
+ ["lora adapters","n/a","Not a tool: weights served through --lora-modules.","Applied correctly, tied the prompt at best."]
+]};
+function toolRow(r){
+  var free=r[1]==="free",isNa=r[1]==="n/a";
+  var cl=free?T("free"):isNa?T("n/a"):T("counted");
+  var z=Z()&&ZH.tools[r[0]];
+  var does=z?z[0]:r[2],seen=z?z[1]:r[3];
+  return '<div class="trow"><div class="nm">'+r[0]+'</div><div><span class="cost '+(free?"free":"paid")+'">'+cl+'</span></div><div><span class="lab">'+T("does")+'</span>'+does+'</div><div><span class="lab">'+T("seen")+'</span>'+seen+'</div></div>';
+}
+function renderTools(){
+  var head='<div class="trow head"><div>'+T("Tool")+'</div><div>'+T("Cost")+'</div><div>'+T("What it does")+'</div><div>'+T("What we saw")+'</div></div>';
+  $("#tools-registry").innerHTML=head+TOOLS.registry.map(toolRow).join("");
+  $("#tools-sub").innerHTML=head+TOOLS.sub.map(toolRow).join("");
+  $("#tools-exp").innerHTML=head+TOOLS.exp.map(toolRow).join("");
+}
+
+/* ---------- prompts ---------- */
+var plist=$("#plist"),pview=$("#pview"),curP="v3";
+function pz(p,k){var z=Z()&&ZH.prompts[p.id];return (z&&z[k]!=null)?z[k]:p[k]}
+function renderPromptList(){
+  plist.innerHTML="";
+  PD.forEach(function(p){
+    var b=document.createElement("button");b.className="pbtn";b.dataset.id=p.id;b.setAttribute("aria-pressed",p.id===curP);
+    b.innerHTML='<span class="t">'+esc(pz(p,"short"))+'</span><span class="d">'+esc(pz(p,"blurb"))+'</span>';
+    b.addEventListener("click",function(){curP=p.id;renderPromptList();renderPrompt()});
+    plist.appendChild(b);
+  });
+}
+function renderPrompt(){
+  var p=PD.filter(function(x){return x.id===curP})[0];
+  var rs=pz(p,"results");
+  var res=rs.map(function(r){return '<div class="r"><span>'+esc(r[0])+'</span><b>'+esc(r[1])+'</b></div>'}).join("");
+  var body;
+  if(p.text){
+    var hl=p.hl||[];
+    var lines=p.text.replace(/\n$/,"").split("\n").map(function(l,i){
+      var on=hl.some(function(h){return l.indexOf(h)>-1});
+      return '<span class="ln'+(on?" hl":"")+'"><span class="lnum">'+(i+1)+'</span>'+esc(l)+'</span>';
+    }).join("");
+    var nt=pz(p,"note");
+    body='<div class="codebox"><div class="codebar"><span>'+esc(p.file)+(nt?" · "+esc(nt):"")+(Z()?" · 原文（英文）":"")+'</span><button class="copy" id="copybtn">'+T("Copy")+'</button></div><pre class="prompt" tabindex="0" lang="en">'+lines+'</pre></div>';
+  }else{
+    body='<div class="codebox"><div class="notext">'+esc(pz(p,"notext"))+'</div></div>';
+  }
+  pview.innerHTML='<div class="phead"><div class="eyebrow">'+esc(pz(p,"kind"))+'</div><h3>'+esc(pz(p,"title"))+'</h3><p>'+esc(pz(p,"thesis"))+'</p></div><div class="res">'+res+'</div>'+body;
+  var cb=$("#copybtn");
+  if(cb)cb.addEventListener("click",function(){
+    function done(t){cb.textContent=t;setTimeout(function(){cb.textContent=T("Copy")},1400)}
+    function fallback(){var pre=$("pre.prompt");var r=document.createRange();r.selectNodeContents(pre);var s=getSelection();s.removeAllRanges();s.addRange(r);done(T("Selected"))}
+    try{navigator.clipboard.writeText(p.text).then(function(){done(T("Copied"))},fallback)}catch(e){fallback()}
+  });
+}
+
+/* ---------- hard tasks ---------- */
+var SD=JSON.parse($("#sample-data").textContent);
+var slist=$("#slist"),sview=$("#sview"),curS=SD[0].id;
+var SCLS={A:"Too large",B:"Hidden spec",C:"Wrong location",D:"Long deliberation"};
+function sz(s,k){var z=Z()&&ZH.samples[s.id];return (z&&z[k]!=null)?z[k]:s[k]}
+function num(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,",")}
+function sLines(lines,hl,diff){
+  return lines.map(function(l){
+    var on=diff?l.charAt(0)==="+":(hl||[]).some(function(h){return l.indexOf(h)>-1});
+    return '<span class="ln'+(on?" hl":"")+'">'+(l===""?" ":esc(l))+'</span>';
+  }).join("");
+}
+function sBox(label,lines,hl,diff){
+  return '<div class="codebox sblock"><div class="codebar"><span>'+esc(label)+'</span></div><pre class="prompt" tabindex="0" lang="en">'+sLines(lines,hl,diff)+'</pre></div>';
+}
+function renderSampleList(){
+  slist.innerHTML="";
+  SD.forEach(function(s){
+    var b=document.createElement("button");b.className="pbtn";b.type="button";b.setAttribute("aria-pressed",s.id===curS);
+    b.innerHTML='<span class="t">'+esc(s.id)+'</span><span class="d">'+esc(T(SCLS[s.cls]))+" · "+esc(sz(s,"blurb"))+'</span>';
+    b.addEventListener("click",function(){curS=s.id;renderSampleList();renderSample()});
+    slist.appendChild(b);
+  });
+}
+function renderSample(){
+  var s=SD.filter(function(x){return x.id===curS})[0];
+  var en=Z()?" · 原文（英文）":"";
+  function files(n){return F(n===1?"%1 file":"%1 files",n)}
+  var res=[[T("statement"),F("%1 characters",num(s.chars))],
+    [T("gold patch")+" · "+files(s.gold_files),"+"+num(s.gold_add)+" −"+num(s.gold_del)],
+    [T("hidden tests")+" · "+files(s.test_files),"+"+num(s.test_add)+" −"+num(s.test_del)],
+    [T("our runs"),sz(s,"result")]].map(function(r){return '<div class="r"><span>'+esc(r[0])+'</span><b>'+esc(r[1])+'</b></div>'}).join("");
+  var stLabel=T("Statement, as the agent receives it")+(s.stmt_cut?" · "+F("first %1 of %2 characters",num(s.stmt_cut),num(s.chars)):"")+en;
+  var body=sBox(stLabel,s.stmt,[],false)+
+    sBox(T("Hidden test, never shown to the agent")+" · "+s.test_file+en,s.test,s.test_hl,false)+
+    sBox(T(s.gold_list?"Gold patch, files changed":"Gold patch, excerpt")+(s.gold_file?" · "+s.gold_file:"")+en,s.gold,[],!s.gold_list);
+  sview.innerHTML='<div class="phead"><div class="eyebrow">'+esc(T(SCLS[s.cls]))+'</div><h3>'+esc(sz(s,"title"))+'</h3><p>'+esc(sz(s,"thesis"))+'</p></div><div class="res">'+res+'</div>'+body+
+    '<div class="ours"><h4>'+esc(T("What our runs did"))+'</h4><p>'+esc(sz(s,"ours"))+'</p></div>';
+}
+
+/* ---------- ledger ---------- */
+var VDK=["worked","mixed","flat","neg","invalid","diag"];
+var VD={worked:"Worked",mixed:"Mixed",flat:"No gain",neg:"Regressed",invalid:"Invalid run",diag:"Diagnostic"};
+var LEDGER=[
+ ["10-13","Baseline 2, all three harness bugs fixed","v2 prompt, no adapter, 28 calls and 8 min on green-19.","0/19. Median 30 turns and 266k tokens per task, against 16 turns and 13.6k tokens in successful reference trajectories.","diag","§7"],
+ ["10-13","Oracle gate","Gold and test patches run through the harness verifier in the subprocess sandbox.","19 of 23 validation tasks are solvable locally after installing inline_snapshot and pytest-httpbin. That subset is green-19.","diag","§6.2"],
+ ["10-13","LoRA efficacy probe","Random-weight and zero adapters on vLLM 0.19.1 with the QAT checkpoint.","Random adapter changes output, zero adapter is identical to base. Adapters are applied.","worked","§6.1"],
+ ["10-14","SFT v1, epoch 1","670 SWE-smith trajectories, QLoRA r=64, span-masked loss.","6/19, up from 0/19. Many tasks now finish in 11 to 24 calls.","worked","§7"],
+ ["10-15","SFT v1, epoch 2, first leaderboard entry","Resumed from step 84, 168 steps in total, v2 prompt.","6/19 again, different set (union 7). Leaderboard 0.06.","flat","§7"],
+ ["10-16","Larger budget","Epoch-2 adapter, 50 calls, 15 min, 60 turns.","6/19. Ten tasks still burn all 50 calls. Budget is not the bottleneck.","flat","§10"],
+ ["10-16","RFT pilot","Own rollouts on 20 train tasks, 50 calls, temperature 0.2.","2/20 resolved. Too costly to scale.","flat","§10"],
+ ["10-19","Prompt v3","Corpus-style fast and minimal prompt, 28 calls, with and without the epoch-2 adapter.","7/19 without adapter, 6/19 with. The prompt is the lever. Leaderboard 0.20.","worked","§10"],
+ ["10-19","Prompts v4, v5, v6 on 7 stuck tasks","Mechanical schedule (v4), completeness and self-check (v5, v6).","0/7 for each. v5 had three invalid runs from the [call N] prefix. v6 on all of green-19: 8/19 twice.","flat","§11"],
+ ["10-19","Gold tool-trajectory SFT, first try","96 synthetic grep-then-edit traces from gold patches.","Model invented old_string text: 27 of 27 edits failed, patches empty. Evaluation aborted.","invalid","§11.7"],
+ ["10-20","Gold SFT v2b, v2c, v2d","Read observations added. Mixed with replay, gold only, and a fresh LoRA.","3/19, 1/19, 3/19 against 7/19 with no adapter. Memorised strings and 2 to 3 call episodes. Route closed.","neg","§11.7"],
+ ["10-20","v6 submitted","Best local prompt (8/19), 28 calls, no adapter.","Leaderboard 0.15, below v3's 0.20.","neg","§13"],
+ ["10-20","A2a oracle9","Prompt carries reference patches matched to the issue title.","5/9. Upper bound only, never a candidate.","diag","§14"],
+ ["10-20","A3 targeted skill atlas","list_skills and load_skill tools with reference cards.","0/9. No run called load_skill, two crashed on emoji in skill text.","invalid","§14"],
+ ["10-21","Teacher loop on 40 tasks","Teacher feedback over 3 rounds, SFT on 10 resolved traces plus 96 replay rows.","Rounds 18/33, 4/15, 1/11. Adapter 6/19 and 5/19, below v6.","flat","§14"],
+ ["10-26","A5 general atlas","Nine reference cards (11,887 characters) appended to v6, 16-task pilot.","3/16 against 5/16 for v6. Two earlier arms were invalid: a missing prompt file and an ADK variable clash.","neg","§15"],
+ ["10-27","Thinking budget 6144","v3 prompt, thinking raised from 4096.","8/19, same solved set as v6.","flat","§15"],
+ ["10-29","v10 mechanism studies","Anti-paging and get_status checkpoints (v10a), test-first (v10c), reviewer sub-agent (v10b).","v10a: 3/11 on hard tasks and 10/19 on green-19. Test-first 0/4. Reviewer 0/2 against 0/2. Reviewer and test-first dropped.","mixed","§16"],
+ ["10-30","v10a leaderboard run at 12 min","30 calls, 12 min, 80 turns.","Execution timeout, no score. Worst case was about 24 h for 120 tasks against a 12 h budget.","invalid","§17"],
+ ["11-03","v10a at 8 min, repeated","Same config, three rounds on green-19.","10, 7 and 11 of 19. Identical config varies by 4 tasks. Leaderboard 0.13.","neg","§18"],
+ ["11-05","Fresh-40 calibration gate","Seven arms from the uploaded zips on 40 tasks never used for selection.","v3 17.0, v10a 17.5, v6 17.0. The leaderboard order does not reproduce.","diag","§20"],
+ ["11-06","Why do 17 tasks never solve","Failure classes from gold-file recall, first-edit call and verification.","6 too large, 6 right file but wrong content, 2 wrong place, 3 out of calls.","diag","§21"],
+ ["11-06","v3_40: 28 to 40 calls","Only the call limit and the two prompt lines that state it. 8 min unchanged.","Fresh-40: 21 and 19 (mean 20.0 against 17.0). Leaderboard 0.17, inside noise.","mixed","§21, §22"],
+ ["11-07","Reading the leaderboard","Four prompt-only submissions at 0.13 to 0.20.","All within one noise interval. Keep v3, stop using the board to judge changes under 4 tasks.","diag","§22"]
+];
+var efil=$("#efilters"),ledger=$("#ledger"),curV="all",q="";
+function renderFilters(){
+  var c={all:LEDGER.length};LEDGER.forEach(function(r){c[r[4]]=(c[r[4]]||0)+1});
+  var keys=["all"].concat(VDK);
+  efil.innerHTML=keys.map(function(k){return '<button class="fchip" data-k="'+k+'" aria-pressed="'+(k===curV)+'">'+(k==="all"?T("All"):T(VD[k]))+'<i>'+(c[k]||0)+'</i></button>'}).join("")+'<input class="search" id="esearch" type="search" placeholder="'+esc(T("Search experiments"))+'" aria-label="'+esc(T("Search experiments"))+'">';
+  [].forEach.call(efil.querySelectorAll(".fchip"),function(b){b.addEventListener("click",function(){curV=b.dataset.k;renderFilters();renderLedger()})});
+  var s=$("#esearch");s.value=q;s.addEventListener("input",function(){q=s.value.toLowerCase();renderLedger()});
+}
+function renderLedger(){
+  var rows=[];
+  LEDGER.forEach(function(r,i){
+    var z=Z()&&ZH.ledger[i];
+    var row={dt:r[0],title:z?z[0]:r[1],set:z?z[1]:r[2],res:z?z[2]:r[3],v:r[4],ref:r[5]};
+    if((curV==="all"||row.v===curV)&&(!q||[row.title,row.set,row.res,r[1],r[2],r[3]].join(" ").toLowerCase().indexOf(q)>-1))rows.push(row);
+  });
+  ledger.innerHTML=rows.length?rows.map(function(r){
+    return '<div class="erow"><div class="dt">'+r.dt+'</div><div><h4>'+esc(r.title)+'</h4><div class="set">'+esc(r.set)+'</div></div><div>'+esc(r.res)+'<div class="ref">'+T("log")+' '+esc(r.ref)+'</div></div><div><span class="vd '+r.v+'">'+T(VD[r.v])+'</span></div></div>';
+  }).join(""):'<div class="empty">'+T("No experiments match.")+'</div>';
+}
+
+/* ---------- traps ---------- */
+var TRAPS=[
+ [2,"Wheelhouse is cp312","System Python 3.11 cannot install it; the error reads like a missing package.","Environment"],
+ [3,"kaggle download exits 0 on a truncated file","A truncated snapshot untars to an empty repo. Verify byte counts.","Environment"],
+ [4,"macOS AppleDouble ._ files","Extensionless sidecar files fail the extension allow-list in the validator.","Submission"],
+ [5,"vLLM says the model failed to be inspected","The real cause was a missing torchvision.","Environment"],
+ [6,"Installing vllm downgrades torch","Install with --no-deps and re-verify torch and transformers.","Environment"],
+ [7,"max_output_tokens is a split of the window","Official 16,384 left 2,048 headroom and overflowed. Set to 8,192.","Eval validity"],
+ [8,"Prompt dropped the /tmp/repro.py clause","The model wrote scratch files inside /workspace, which then shipped in the patch.","Eval validity"],
+ [9,"Task selection ran the wrong split","Snapshot file not found looked like a harness bug.","Eval validity"],
+ [10,"Loose grep keywords gave false error counts","FastAPI's own Path class matched a path-traversal search.","Eval validity"],
+ [12,"base_commit is absent from snapshots","Correct: fast-import rewrites SHAs. Test that the gold patch applies.","Eval validity"],
+ [13,"Patches in tasks.jsonl lack a trailing newline","git apply says corrupt patch. Also poisoned training targets.","Eval validity"],
+ [14,"transformers v5 is mandatory","Gemma 4's chat template is not Gemma 3's.","Environment"],
+ [16,"Adapter size on disk","The bf16 LoRA adapter occupies about 0.93 GiB.","Training"],
+ [17,"PEFT target_modules matches the vision tower","Use a full-path regex restricted to the text tower.","Training"],
+ [20,"Subprocess sandbox installs no test dependencies","Local ceiling 19/23 until deps are installed in the venv.","Eval validity"],
+ [21,"In-process vllm.LLM() hangs here","Always use the vllm serve path.","Environment"],
+ [23,"SFT checkpoint interval","The first attempt reached step 21 before its scheduled save at step 40. Later runs saved every 10 steps.","Training"],
+ [24,"Smoke-test step time does not extrapolate","193 s per step in smoke, 543 s on real data.","Training"],
+ [25,"Checkpoint and evaluation precision","Intermediate adapters were fp32 (1.96 GiB). The epoch-end bf16 adapter was 935 MiB. Both loaded in vLLM.","Training"],
+ [26,"vLLM startup self-OOM at 0.90","Deterministic overshoot by 20 MiB. Use 0.85.","Environment"],
+ [27,"The upload must be named submission.zip","A 27-minute upload was rejected for its file name.","Submission"],
+ [28,"A leading [call N] breaks tool-call serialization","Three of seven v5 tasks emitted the call as plain text and scored nothing.","Eval validity"],
+ [29,"A missing prompt file ran the base prompt silently","The cp failed but the arm kept going.","Eval validity"],
+ [30,"ADK injects {identifier} as state variables","An atlas example with {item_id} crashed all 16 tasks in 2 to 3 s.","Eval validity"],
+ [31,"BASE_WS defaulted to the base workspace","Reviewer tool was not found. Check the base workspace line in the log.","Eval validity"],
+ [32,"KV cache memory during evaluation","One launch on the shared A800 could not allocate KV cache at VLLM_GPU_MEM=0.45. It produced no scored episode.","Environment"],
+ [33,"Per-task budgets add up to the global 12 h","12 min per task timed out at about 120 tasks and scored nothing.","Submission"],
+ [34,"The evaluated config must equal the submission","Reviewer and thinking budget differed once, by luck harmlessly.","Eval validity"],
+ [35,"Selecting on one set reverses gains","Five prompts tuned on green-19: local +3 became leaderboard −4.","Eval validity"]
+];
+var tfil=$("#tfilters"),tl=$("#traplist"),tcur="all";
+function renderTraps(){
+  var cats=["all","Eval validity","Submission","Training","Environment"];
+  var c={all:TRAPS.length};TRAPS.forEach(function(t){c[t[3]]=(c[t[3]]||0)+1});
+  tfil.innerHTML=cats.map(function(k){return '<button class="fchip" data-k="'+k+'" aria-pressed="'+(k===tcur)+'">'+(k==="all"?T("All"):T(k))+'<i>'+c[k]+'</i></button>'}).join("");
+  [].forEach.call(tfil.querySelectorAll(".fchip"),function(b){b.addEventListener("click",function(){tcur=b.dataset.k;renderTraps()})});
+  tl.innerHTML=TRAPS.filter(function(t){return tcur==="all"||t[3]===tcur}).map(function(t){
+    var z=Z()&&ZH.traps[t[0]];
+    return '<div class="trap"><div class="no">'+t[0]+'</div><div><b>'+esc(z?z[0]:t[1])+'</b><div class="w">'+esc(z?z[1]:t[2])+'</div></div><div class="cat">'+T(t[3])+'</div></div>';
+  }).join("");
+}
+
+/* ---------- charts ---------- */
+function table(h,rows){return '<details class="tbl"><summary>'+T("Data table")+'</summary><table><thead><tr>'+h.map(function(x){return '<th>'+esc(T(x))+'</th>'}).join("")+'</tr></thead><tbody>'+rows.map(function(r){return '<tr>'+r.map(function(x){return '<td>'+esc(x)+'</td>'}).join("")+'</tr>'}).join("")+'</tbody></table></details>'}
+
+function chartScatter(){
+  var W=620,H=340,m={l:58,r:30,t:16,b:50};
+  var xs=function(v){return m.l+(v-6)/(11-6)*(W-m.l-m.r)};
+  var ys=function(v){return H-m.b-(v-0.05)/(0.30-0.05)*(H-m.t-m.b)};
+  var pts=[{n:"v3",x:7,y:.20,lo:7,hi:7,c:"var(--s1)",dx:12,dy:4,a:"start"},{n:"v6",x:8,y:.15,lo:8,hi:8,c:"var(--s3)",dx:12,dy:4,a:"start"},{n:"v10a",x:9.33,y:.13,lo:7,hi:11,c:"var(--s2)",dx:0,dy:26,a:"middle"}];
+  var sd=0.048,mean=0.16,s="";
+  s+='<rect x="'+m.l+'" y="'+ys(mean+sd)+'" width="'+(W-m.l-m.r)+'" height="'+(ys(mean-sd)-ys(mean+sd))+'" fill="var(--surface-2)" opacity=".8"/>';
+  [.05,.10,.15,.20,.25,.30].forEach(function(v){s+='<line class="grid" x1="'+m.l+'" x2="'+(W-m.r)+'" y1="'+ys(v)+'" y2="'+ys(v)+'"/><text class="ax" x="'+(m.l-8)+'" y="'+(ys(v)+4)+'" text-anchor="end">'+v.toFixed(2)+'</text>'});
+  [6,7,8,9,10,11].forEach(function(v){s+='<text class="ax" x="'+xs(v)+'" y="'+(H-m.b+20)+'" text-anchor="middle">'+v+'</text>'});
+  s+='<line x1="'+m.l+'" x2="'+(W-m.r)+'" y1="'+ys(mean)+'" y2="'+ys(mean)+'" stroke="var(--ink-3)" stroke-dasharray="4 4"/>';
+  s+='<text class="ax" x="'+(W-m.r-4)+'" y="'+(ys(mean+sd)-5)+'" text-anchor="end">'+esc(T("noise band around mean 0.16"))+'</text>';
+  s+='<text class="axl" x="'+((m.l+W-m.r)/2)+'" y="'+(H-8)+'" text-anchor="middle">'+esc(T("green-19 resolved, mean of local runs"))+'</text>';
+  s+='<text class="axl" transform="translate(14 '+((m.t+H-m.b)/2)+') rotate(-90)" text-anchor="middle">'+esc(T("public leaderboard score"))+'</text>';
+  pts.forEach(function(p){
+    s+='<line x1="'+xs(p.lo)+'" x2="'+xs(p.hi)+'" y1="'+ys(p.y)+'" y2="'+ys(p.y)+'" stroke="'+p.c+'" stroke-width="2" opacity=".5"/>';
+    s+='<line x1="'+xs(p.x)+'" x2="'+xs(p.x)+'" y1="'+ys(p.y+sd)+'" y2="'+ys(p.y-sd)+'" stroke="'+p.c+'" stroke-width="2" opacity=".5"/>';
+    s+='<circle cx="'+xs(p.x)+'" cy="'+ys(p.y)+'" r="8" fill="'+p.c+'" stroke="var(--surface)" stroke-width="2" data-tip="'+esc(F("%1: local mean %2, leaderboard %3",p.n,p.x,p.y.toFixed(2)))+'"/>';
+    s+='<text class="lbl" x="'+(xs(p.x)+p.dx)+'" y="'+(ys(p.y)+p.dy)+'" text-anchor="'+p.a+'">'+p.n+'</text>';
+  });
+  $("#c-scatter").innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(T("Scatter of local green-19 mean against leaderboard score: v3 7 and 0.20, v6 8 and 0.15, v10a 9.3 and 0.13"))+'">'+s+'</svg><div class="legend"><span><i style="background:var(--s1)"></i>'+esc(T("v3 (7 local)"))+'</span><span><i style="background:var(--s3)"></i>'+esc(T("v6 (8 local)"))+'</span><span><i style="background:var(--s2)"></i>'+esc(T("v10a (7, 10, 11 local; horizontal bar spans the range)"))+'</span></div>'+
+   table(["Prompt","Local runs (of 19)","Local mean","Leaderboard"],[["v3","7","7.0","0.20"],["v6","8, 8","8.0","0.15"],["v10a (8 min)","10, 7, 11","9.3","0.13"]].map(function(r){return [Z()?r[0].replace("min","分钟"):r[0],r[1],r[2],r[3]]}));
+}
+
+function chartStrip(){
+  var five=Z()?"5 分钟":"5 min";
+  var rows=[
+   {n:"v3",v:[18,16],c:"var(--s1)"},{n:"v3 @ "+five,v:[18],c:"var(--s1)"},{n:"v3_40",v:[21,19],c:"var(--s1)"},
+   {n:"v6",v:[17],c:"var(--s3)"},{n:"v10a",v:[18,17],c:"var(--s2)"},{n:"v10a @ "+five,v:[17],c:"var(--s2)"}];
+  var W=640,rh=40,m={l:116,r:60,t:14,b:36},H=m.t+m.b+rows.length*rh;
+  var xs=function(v){return m.l+(v-14)/(23-14)*(W-m.l-m.r)};
+  var s="";
+  for(var v=14;v<=23;v++)s+='<line class="grid" x1="'+xs(v)+'" x2="'+xs(v)+'" y1="'+m.t+'" y2="'+(H-m.b)+'"/><text class="ax" x="'+xs(v)+'" y="'+(H-m.b+18)+'" text-anchor="middle">'+v+'</text>';
+  s+='<line x1="'+xs(17)+'" x2="'+xs(17)+'" y1="'+m.t+'" y2="'+(H-m.b)+'" stroke="var(--ink-3)" stroke-dasharray="4 4"/>';
+  s+='<text class="axl" x="'+((m.l+W-m.r)/2)+'" y="'+(H-2)+'" text-anchor="middle">'+esc(T("fresh-40 tasks resolved (of 40)"))+'</text>';
+  rows.forEach(function(r,i){
+    var y=m.t+i*rh+rh/2,mean=r.v.reduce(function(a,b){return a+b},0)/r.v.length;
+    s+='<text class="axl" x="'+(m.l-12)+'" y="'+(y+4)+'" text-anchor="end">'+r.n+'</text>';
+    if(r.v.length>1)s+='<line x1="'+xs(Math.min.apply(0,r.v))+'" x2="'+xs(Math.max.apply(0,r.v))+'" y1="'+y+'" y2="'+y+'" stroke="'+r.c+'" stroke-width="3" opacity=".4"/>';
+    r.v.forEach(function(v){s+='<circle cx="'+xs(v)+'" cy="'+y+'" r="7" fill="'+r.c+'" stroke="var(--surface)" stroke-width="2" data-tip="'+esc(F("%1: %2 of 40",r.n,v))+'"/>'});
+    s+='<text class="lbl" x="'+(W-m.r+14)+'" y="'+(y+4)+'">'+mean.toFixed(1)+'</text>';
+  });
+  s+='<text class="ax" x="'+(W-m.r+14)+'" y="'+(m.t-3)+'">'+esc(T("mean"))+'</text>';
+  $("#c-strip").innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(T("Dot plot of fresh-40 results per arm"))+'">'+s+'</svg><div class="legend"><span><i style="background:var(--s1)"></i>'+esc(T("v3 family"))+'</span><span><i style="background:var(--s3)"></i>v6</span><span><i style="background:var(--s2)"></i>v10a</span><span>'+esc(T("Dashed line: v3 mean 17.0"))+'</span></div>'+
+   table(["Arm","Rounds (of 40)","Mean"],[["v3","18, 16","17.0"],["v3 @ "+five,"18","18.0"],["v3_40","21, 19","20.0"],["v6","17","17.0"],["v10a","18, 17","17.5"],["v10a @ "+five,"17","17.0"]]);
+}
+
+function chartBimodal(){
+  function stack(items,total){return '<div class="stack">'+items.map(function(i){return '<div style="flex:'+i[1]+';background:'+i[2]+'" data-tip="'+esc(F("%1: %2 of %3",T(i[0]),i[1],total))+'"></div>'}).join("")+'</div>'}
+  function leg(items){return '<div class="legend">'+items.map(function(i){return '<span><i style="background:'+i[2]+'"></i>'+esc(T(i[0]))+' · '+i[1]+'</span>'}).join("")+'</div>'}
+  var a=[["Solved by all 7 arms",12,"var(--s1)"],["Swing between arms",11,"var(--s3)"],["Solved by none",17,"var(--ink-3)"]];
+  var b=[["Too large",6,"var(--s1)"],["Right file, wrong content",6,"var(--s2)"],["Wrong place",2,"var(--s3)"],["Out of calls",3,"var(--s4)"]];
+  $("#c-bimodal").innerHTML='<div class="small muted" style="margin-bottom:6px">'+esc(T("All 40 tasks"))+'</div>'+stack(a,40)+leg(a)+
+   '<div class="small muted" style="margin:18px 0 6px">'+esc(T("The 17 never solved"))+'</div>'+stack(b,17)+leg(b)+
+   table(["Group","Tasks"],a.map(function(x){return [T(x[0]),x[1]]}).concat(b.map(function(x){return [T("never solved: ")+T(x[0]),x[1]]})));
+}
+
+function chartVerify(){
+  var d=[["verified, passed",85,111,"var(--s1)"],["not verified",31,102,"var(--ink-3)"],["verified, failed, submitted",5,18,"var(--ink-3)"]];
+  $("#c-verify").innerHTML=d.map(function(r){var p=Math.round(r[1]/r[2]*100);return '<div class="hbar" data-tip="'+esc(F("%1 resolved of %2 episodes",r[1],r[2]))+'"><div class="nm">'+esc(T(r[0]))+'</div><div class="tr"><div class="fi" style="width:'+p+'%;background:'+r[3]+'"></div></div><div class="v">'+p+'%</div></div>'}).join("")+
+   '<p class="note">'+esc(T("Episodes with a patch across all 7 fresh-40 arms (231). Harder tasks edit later, so verification is partly a symptom of difficulty."))+'</p>'+
+   table(["After last edit","Resolved","Episodes","Rate"],d.map(function(r){return [T(r[0]),r[1],r[2],Math.round(r[1]/r[2]*100)+"%"]}));
+}
+
+function chartLadder(){
+  var d=[["baseline, v2 prompt",0,0],["gold SFT v2c",1,1],["gold SFT v2b",3,1],["gold SFT v2d (fresh)",3,1],["teacher adapter, 2nd",5,1],["SFT v1 epoch 1",6,1],["SFT v1 epoch 2",6,1],["SFT ep2 + 50 calls",6,1],["teacher adapter, 1st",6,1],["SFT ep2 + v3",6,1],["v3 prompt",7,0],["v6 prompt",8,0],["v6 prompt, rerun",8,0],["v6, 50 calls",8,0],["v3, thinking 6144",8,0],["v10a, 30/12",10,0],["v10a, 8 min, run 1",7,0],["v10a, 8 min, run 2",11,0]];
+  $("#c-ladder").innerHTML=d.map(function(r){var p=r[1]/19*100;return '<div class="hbar" data-tip="'+esc(F("%1: %2 of 19",T(r[0]),r[1]))+'"><div class="nm">'+esc(T(r[0]))+'</div><div class="tr"><div class="fi" style="width:'+p+'%;background:'+(r[2]?"var(--s2)":"var(--s1)")+'"></div></div><div class="v">'+r[1]+'/19</div></div>'}).join("")+
+   '<div class="legend"><span><i style="background:var(--s1)"></i>'+esc(T("No adapter (prompt only)"))+'</span><span><i style="background:var(--s2)"></i>'+esc(T("LoRA adapter"))+'</span></div>'+
+   table(["Run","Resolved of 19","Adapter"],d.map(function(r){return [T(r[0]),r[1],r[2]?T("yes"):T("no")]}));
+}
+
+/* ---------- language switch ---------- */
+var langBtns=[].slice.call(document.querySelectorAll(".lang button"));
+function renderAll(){
+  document.documentElement.lang=LANG==="zh"?"zh-CN":"en";
+  langBtns.forEach(function(b){b.setAttribute("aria-pressed",b.dataset.l===LANG)});
+  applyStatic();
+  renderTools();renderPromptList();renderPrompt();renderSampleList();renderSample();renderFilters();renderLedger();renderTraps();
+  chartScatter();chartStrip();chartBimodal();chartVerify();chartLadder();
+}
+langBtns.forEach(function(b){b.addEventListener("click",function(){
+  LANG=b.dataset.l;
+  try{localStorage.setItem("atlas-lang",LANG)}catch(e){}
+  renderAll();
+})});
+renderAll();
+})();
+
+</script>
+
+</body></html>

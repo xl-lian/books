@@ -28,6 +28,9 @@ li::after { display: none; }
 .biology { --cloth: #505f4d; --foil: #cad2ae; }
 .quantum { --cloth: #40586a; --foil: #c4d7df; }
 .chemistry { --cloth: #594859; --foil: #dac9df; }
+.quantum26 { --cloth: #465666; --foil: #c4d7df; }
+.casmi26 { --cloth: #6b4e4d; --foil: #e3c2b3; }
+.gemma4 { --cloth: #4e5d57; --foil: #cad2ae; }
 .binding {
   display: block; position: absolute; inset: 0 5px 4px 0;
   background: var(--cloth); border-radius: 4px 7px 5px 3px;
@@ -69,3 +72,6 @@ li:has(.turning) { position: relative; z-index: 2; }
   .volume { width: 76%; max-width: 270px; }
 }
 @media (prefers-reduced-motion:reduce) { .binding { transition: none; } }
+
+#kaggle { margin-block-start: clamp(4rem, 10vh, 7rem); }
+#kaggle h2 { margin: 0; font-size: clamp(28px, 2.6vw, 46px); color: var(--coral); font-weight: 500; }
