@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>CASMI 2026 · 实验进展与冲刺看板</title>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#1f2023; --surface:#282a2e; --surface2:#31343a; --line:#40444c;
+  --ink:#eceef2; --ink2:#c8cdd6; --ink3:#9aa2b1;
+  --coral:#D49A8F; --sage:#A7B89A; --blue:#9BB8C9; --purple:#B6A7C8; --amber:#DFC088;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",Inter,Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.65 var(--sans);-webkit-font-smoothing:antialiased}
+.wrap{width:min(1160px,92vw);margin-inline:auto;padding-inline:12px}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
+code,.mono{font-family:var(--mono);font-size:.88em}
+code{background:var(--surface2);border-radius:5px;padding:1px 5px;color:var(--ink)}
+h1,h2,h3,h4{line-height:1.25;margin:0}
+p{margin:.55em 0}
+nav.top{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav.top .wrap{display:flex;gap:6px;align-items:center;overflow-x:auto;white-space:nowrap;padding-block:9px;scrollbar-width:none}
+nav.top a{font-size:13.5px;color:var(--ink2);padding:5px 10px;border-radius:999px}
+nav.top a:hover{background:var(--surface2);text-decoration:none;color:var(--ink)}
+nav.top .brand{font-weight:700;color:var(--ink);padding-left:0}
+nav.top .jump{margin-left:auto;background:var(--surface2);border:1px solid var(--line);color:var(--blue);font-weight:600}
+header.hero{padding:36px 0 26px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,var(--surface),var(--bg))}
+.eyebrow{font:600 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--blue)}
+.hero h1{font-size:clamp(26px,3.2vw,40px);letter-spacing:-.02em;margin:10px 0 10px}
+.lead{font-size:16px;color:var(--ink2);max-width:82ch}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;margin-top:20px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.kpi b{display:block;font:700 clamp(21px,2.1vw,28px)/1.1 var(--mono);color:var(--blue)}
+.kpi.good b{color:var(--sage)}
+.kpi.gold b{color:var(--amber)}
+.kpi span{display:block;font-size:12.5px;color:var(--ink3);margin-top:4px}
+section.part{padding-top:42px}
+.partHead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.num{font:700 12px var(--mono);color:var(--bg);background:var(--purple);border-radius:6px;padding:3px 8px}
+.partHead h2{font-size:clamp(21px,2.3vw,29px);letter-spacing:-.015em}
+.partIntro{color:var(--ink2);font-size:14.5px;margin-bottom:16px;max-width:86ch}
+.cols{display:grid;gap:16px}
+.c2{grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 20px;min-width:0}
+.card.accent-sage{border-top:3px solid var(--sage)}
+.card.accent-blue{border-top:3px solid var(--blue)}
+.card.accent-coral{border-top:3px solid var(--coral)}
+.card.accent-amber{border-top:3px solid var(--amber)}
+.card h3{font-size:16.5px;margin-bottom:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.card ul{margin:8px 0 0;padding-left:1.2em;color:var(--ink2);font-size:14px}
+.card li{margin:5px 0}
+.pill{display:inline-block;font:700 11px var(--mono);padding:2px 8px;border-radius:999px;border:1px solid var(--line);background:var(--surface2);color:var(--ink2);white-space:nowrap}
+.pill.g{color:var(--sage);border-color:color-mix(in srgb,var(--sage) 45%,var(--line))}
+.pill.b{color:var(--coral);border-color:color-mix(in srgb,var(--coral) 45%,var(--line))}
+.pill.w{color:var(--amber);border-color:color-mix(in srgb,var(--amber) 45%,var(--line))}
+.pill.p{color:var(--blue);border-color:color-mix(in srgb,var(--blue) 45%,var(--line))}
+.tblwrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+th{font:600 11.5px var(--mono);letter-spacing:.04em;color:var(--ink3);background:var(--surface2);white-space:nowrap}
+td.n,th.n{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.up{color:var(--sage);font-weight:600;font-family:var(--mono)}
+.dn{color:var(--coral);font-weight:600;font-family:var(--mono)}
+.eq{color:var(--ink3);font-family:var(--mono)}
+.bar-row{display:grid;grid-template-columns:200px 1fr 74px;gap:10px;align-items:center;margin:9px 0;font-size:13px}
+.bar-track{height:12px;background:var(--surface2);border-radius:999px;overflow:hidden}
+.bar-fill{height:100%;border-radius:999px;background:var(--blue)}
+.bar-fill.sage{background:var(--sage)}
+.bar-fill.amber{background:var(--amber)}
+@media (max-width:640px){.bar-row{grid-template-columns:1fr;gap:4px}}
+.fbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.seg{display:inline-flex;gap:2px;background:var(--surface2);border:1px solid var(--line);border-radius:999px;padding:2px}
+.seg button{border:0;background:transparent;color:var(--ink2);font:600 12.5px var(--sans);padding:5px 12px;border-radius:999px;cursor:pointer}
+.seg button.on{background:var(--blue);color:var(--bg)}
+.fbar input{background:var(--surface2);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font:13px var(--sans);min-width:210px}
+.xgrid{display:grid;gap:10px}
+details.xcard{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+details.xcard summary{cursor:pointer;display:flex;align-items:center;gap:10px;flex-wrap:wrap;list-style:none}
+details.xcard summary::-webkit-details-marker{display:none}
+details.xcard .xbody{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:13.5px;color:var(--ink2)}
+details.xcard .xbody p{margin:6px 0}
+details.xcard .xbody b{color:var(--ink)}
+.callout{margin-top:16px;border:1px solid var(--line);border-left:4px solid var(--amber);background:var(--surface);border-radius:10px;padding:14px 18px;font-size:14px;color:var(--ink2)}
+.callout b{color:var(--ink)}
+footer{margin-top:52px;border-top:1px solid var(--line);padding:18px 0 40px;color:var(--ink3);font-size:13px}
+</style>
+<link rel="stylesheet" href="../competition-book.css">
+</head>
+<body>
+<div class="shelf-navigation" role="navigation" aria-label="书籍导航"><a class="close-book" href="../?close=casmi26">‹ 合上书</a> <a href="field-study.html">领域与进阶知识</a></div>
+
+<nav class="top"><div class="wrap">
+  <a class="brand" href="#latest">CASMI 2026 实验看板</a>
+  <a href="#latest">1 · 六大方向</a>
+  <a href="#breakthroughs">2 · 核心突破与复盘</a>
+  <a href="#ledger">3 · 高价值台账</a>
+  <a href="#eliminated">4 · 干净淘汰项</a>
+  <a href="#milestones">5 · 里程碑与双终选</a>
+  <a class="jump" href="field-study.html">领域与进阶知识 →</a>
+</div></nav>
+
+<header class="hero"><div class="wrap">
+  <div class="eyebrow">实验进展与冲刺看板 · 更新于 2026-12-02</div>
+  <h1>最新实验总览：突破 0.514 公开上限，冲击 0.529+ 金牌区</h1>
+  <p class="lead">已剔除 9–10 月早期无效尝试、纯入门科普与低收益单参数微调。本页只保留驱动 12/02–12/14 冲刺的核心突破、根因复盘、高价值实验台账与干净淘汰项。</p>
+  <div class="kpis">
+    <div class="kpi"><b>0.509</b><span>账号当前最优 LB（ref 58833640，公开 VT 栈）</span></div>
+    <div class="kpi"><b>0.514</b><span>公开代码上限（exp355 Post-VT ICEGL）</span></div>
+    <div class="kpi gold"><b>0.529</b><span>金牌线 (#22) · 榜首 0.573 · Top-10 0.537</span></div>
+    <div class="kpi good"><b>+0.0704</b><span>DreaMS-GraphXEnc v1 在锁定 np_gate 涨幅（p=3.28e-5）</span></div>
+    <div class="kpi good"><b>+0.0249</b><span>双极性 [M−H]− GLACIER 在锁定 np_gate 涨幅</span></div>
+  </div>
+</div></header>
+
+<main class="wrap">
+
+<!-- ==================== 1. 六大方向总览 ==================== -->
+<section class="part" id="latest">
+  <div class="partHead"><span class="num">1</span><h2>六大优化方向实时进度（2026-12-02）</h2></div>
+  <p class="partIntro">同步自 <code>sprint-plan.md</code> 与 <code>experiment-progress.md</code>。关键节点：<b>2026-12-07 23:59 UTC</b>（入场/组队/公开 Kernel 截止）、<b>2026-12-14 23:59 UTC</b>（最终双终选截止）。</p>
+  <div class="tblwrap">
+    <table>
+      <thead>
+        <tr><th>方向</th><th>状态</th><th>实测指标与核心结论</th><th>核心产物</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><b>方向 1 · 0.512 + 0.514 合体与 3 处修复</b></td>
+          <td><span class="pill g">已修复 → v516 v2</span></td>
+          <td>初版 LB（ref <code>59202961</code>）出分 <code>0.505</code>（<span class="dn">−0.007</span>）。已定位并全部修复三大根因：① 回退 <code>vt_kit_features.py</code> 加合重映射；② Stage 10 GLACIER 严格限定仅 <code>[M+H]+</code>；③ 归一化 <code>Σλ ≤ 0.9999</code> 恢复 2-异构体首位稳定不变量。锁定 <code>np_gate</code> MRR <code>0.6053 → 0.6696</code>（top-1 +9.09%）。</td>
+          <td class="mono">tools/build_v515_kernel.py</td>
+        </tr>
+        <tr>
+          <td><b>方向 2 · 多碰撞能校准（m1_energy）</b></td>
+          <td><span class="pill b">离线淘汰</span></td>
+          <td>749 分子严格留出集上，<code>--gl-multice</code> 逐谱 z-norm 导致 <code>np_dev</code> <span class="dn">−0.020</span>、锁定 <code>np_gate</code> <span class="dn">−0.025 [−0.049, −0.002]</span>。干净淘汰，保留复用 F41 缓存的 <code>gl_v0</code>。</td>
+          <td class="mono">tools/bipolar/eval_bipolar.py</td>
+        </tr>
+        <tr>
+          <td><b>方向 3 · 双极性 [M−H]− GLACIER + 首位保护</b></td>
+          <td><span class="pill g">已合入 v516</span></td>
+          <td>零 NIST <code>glacier_neg.pt</code> 拓展至全部 <b>109/400（27.3%）</b>含 <code>[M−H]−</code> 谱分子（权重 <code>0.30/0.35</code> + Class-1 首位保护）。三集全胜：<code>np_dev</code> <span class="up">+0.0231</span>、锁定 <code>np_gate</code> <span class="up">+0.0249</span>、<code>e180_gate</code> <span class="up">+0.0244</span>（p=0.0066）。</td>
+          <td class="mono">casmi26-glacier-negmode</td>
+        </tr>
+        <tr>
+          <td><b>方向 4A · DreaMS-GraphXEnc v1（主力突破）</b></td>
+          <td><span class="pill g">Smoke 全绿 · 待提 LB</span></td>
+          <td>预训练 DreaMS SSL + 2D 图 Transformer 跨注意力精排。锁定 <code>np_gate</code> 从 <code>0.6053 → 0.6757</code>（<span class="up">+0.0704, p=3.28e-5</span>），top-1 <code>43.39% → 53.31%</code>（<span class="up">+9.92%</span>）。Kaggle 私有 smoke <code>COMPLETE</code>（0 报错、20 块权重 SHA-256 精确通过、293 候选仅 <code>6.26s</code>）。</td>
+          <td class="mono">tools/dreams_gnn/</td>
+        </tr>
+        <tr>
+          <td><b>方向 4B · GLACIER-OmniNP（10 加合纯 NP）</b></td>
+          <td><span class="pill b">离线淘汰</span></td>
+          <td>70,793 棵零泄漏 MAGMa 树训练 4,000 步。核查 <code>test.parquet</code> 仅 4/400 个纯稀有加合分子且已被 DreaMS v1 覆盖；叠加在 <code>v516</code> 上无显著增益（<code>p &gt; 0.38</code>）。不合入主栈。</td>
+          <td class="mono">tools/glacier_omni/</td>
+        </tr>
+        <tr>
+          <td><b>方向 4C · DreaMS-GraphXEnc v2（冲金王牌）</b></td>
+          <td><span class="pill w">架构验证完 · 待 A800 续训</span></td>
+          <td>五大升级（中性丢失 Fourier、2,215 维指纹头、Tanimoto 难负样本、130k 包、5/7 层解冻 + EMA）。Epoch 1 Cross-Encoder 已反超 Bi-Encoder（<code>0.3182 &gt; 0.2960</code>）；Epoch 2 损失 <code>2.016 → 1.692</code>（显存 <code>6.42 GB</code>）。下一步：<code>gpubox2</code> A800 挂 <code>nohup</code> 跑满 10 轮（~2h）进 <code>v517</code> 集成。</td>
+          <td class="mono">tools/dreams_gnn_v2/</td>
+        </tr>
+        <tr>
+          <td><b>方向 5 · 永久带电审计与 Class-3 De Novo</b></td>
+          <td><span class="pill p">5A 闭环 · 5B 备选</span></td>
+          <td>5A：确认 97.2% 永久带电天然产物已在候选池中，无系统盲区。5B：基于 43.4 万天然产物语料的分子式+指纹条件生成，仅视 <code>v516/v517</code> LB 表现决定是否做 Final #2 的 Private Class-3 对冲。</td>
+          <td class="mono">research/npclm/</td>
+        </tr>
+        <tr>
+          <td><b>方向 6 · 合规风控与差异化双终选</b></td>
+          <td><span class="pill w">40% · 12/07 前闭环</span></td>
+          <td>已完成：<code>ExtLib2</code> 强制断言剔除 ≥ 117 条 NIST、移除冗余数据集、全部自训权重零 NIST 且锁 SHA-256。待完成：12/07 前用自有可复现脚本重训先验替换争议文件 <code>vt_lp_e1.npy</code>，确保 Final #2 100% 净室合规。</td>
+          <td class="mono">COMPLIANCE-AUDIT.md</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ==================== 2. 核心突破与复盘 ==================== -->
+<section class="part" id="breakthroughs">
+  <div class="partHead"><span class="num">2</span><h2>核心突破与根因深度复盘</h2></div>
+  <div class="cols c2">
+    <div class="card accent-sage">
+      <h3><span class="pill g">核心突破</span>DreaMS-GraphXEnc v1 + 双极性 GL_neg（锁定 np_gate，242 未见天然产物）</h3>
+      <p style="font-size:13.5px;color:var(--ink2)">每一步均在严格按原始 + RDKit 互变异构 <code>InChIKey14</code> 隔离的零 NIST 留出集上评估：</p>
+      <div class="bar-row"><span>0514 基线 (ICE + GL_v0)</span><div class="bar-track"><div class="bar-fill" style="width:60.53%"></div></div><span class="mono">0.6053</span></div>
+      <div class="bar-row"><span>+ 双极性 GL_neg (v3)</span><div class="bar-track"><div class="bar-fill amber" style="width:62.80%"></div></div><span class="mono">0.6280</span></div>
+      <div class="bar-row"><span>+ v516 v2 (Σλ≤0.9999 锁)</span><div class="bar-track"><div class="bar-fill sage" style="width:66.96%"></div></div><span class="mono">0.6696</span></div>
+      <div class="bar-row"><span>+ DreaMS-XEnc v1 (0.35)</span><div class="bar-track"><div class="bar-fill sage" style="width:67.57%"></div></div><span class="mono"><b>0.6757</b></span></div>
+      <ul>
+        <li><b>Top-1 跃升：</b><code>43.39% → 46.69% → 53.31%</code>（<span class="up">+9.92%</span>，<code>p = 3.28e-5</code>）。</li>
+        <li><b>提分机理：</b>打破公开栈 4 个 192 维 Transformer + Morgan MLP 的同质化瓶颈，直接在 DreaMS 谱图表示与 2D 分子图原子之间做交叉注意力。</li>
+        <li><b>推理速度：</b>Kaggle T4 smoke 对 293 候选仅耗时 <code>6.26s</code>（全量 400 分子约 25s）。</li>
+      </ul>
+    </div>
+
+    <div class="card accent-coral">
+      <h3><span class="pill b">根因复盘</span>v515（ref 59202961）为何回退到 0.505 — 三大根因与修复</h3>
+      <p style="font-size:13.5px;color:var(--ink2)">逐字节比对 <code>0.512</code> 基线与 F41 缓存，精准定位了导致 <code>−0.007</code> 回退的全部三个根因：</p>
+      <ul>
+        <li><b>1. <code>vt_kit_features.py</code> 加合词表错配：</b><code>train.parquet</code> 仅含 83k 条 <code>[M+CH2O2-H]-</code> 与 21k 条 <code>[M-H2O+H]+</code>，<code>[M+FA-H]-</code> 为 <b>0 条</b>。擅自重映射破坏了特征对齐；已恢复 Cell 52 与 <code>0.512</code> 逐字节一致。</li>
+        <li><b>2. Stage 10 GLACIER 混入 <code>[M+Na]+</code>：</b>F41（<code>v29</code>）严格只对 <code>[M+H]+</code> 跑 GLACIER，混入 <code>[M+Na]+</code> 拖分 <code>−0.006</code> 且破坏与缓存的尺度一致；已修正为严格 <code>[M+H]+</code> only。</li>
+        <li><b>3. 违反 <code>Σλ ≤ 1</code> 的 2-异构体首位不变量：</b>在 <code>gl_fuse.rerank_multi</code> 中未归一化权重会导致 4 个模型联合推翻 2-异构体首位；已归一化至 <code>Σλ ≤ 0.9999</code>（<code>[0.303, 0.303, 0.1515, 0.2424]</code>），实测四模型全反对仍严格锁死首位。</li>
+      </ul>
+    </div>
+
+    <div class="card accent-amber">
+      <h3><span class="pill w">冲金王牌</span>DreaMS-GraphXEnc v2：针对 v1 瓶颈的五大升级</h3>
+      <ul>
+        <li><b>显式中性丢失编码：</b>在峰 <code>m/z</code> 之外显式引入 <code>prec − m/z</code> Fourier 编码。</li>
+        <li><b>2,215 维多任务指纹监督：</b>增加指纹预测辅助任务与独立 <code>s_fp</code> 打分头。</li>
+        <li><b>256-bit Tanimoto 难负样本 + 独立 Cross-Encoder 损失：</b>Colab T4 仅 1 轮后 Cross-Encoder 已反超 Bi-Encoder（<code>0.3182 &gt; 0.2960</code>）。</li>
+        <li><b>130k 均衡包 + 5/7 层解冻 + EMA：</b>全量 80k 天然产物 + 50k e180；Epoch 2 解冻 86.23M 参数仅占 <code>6.42 GB</code> 显存（loss <code>2.016 → 1.692</code>）。回办用 A800 ~2 小时跑满 10 轮进 <code>v517</code>。</li>
+      </ul>
+    </div>
+
+    <div class="card accent-blue">
+      <h3><span class="pill p">质谱物理</span>真实天然产物上的双极性与加合折叠普查</h3>
+      <ul>
+        <li><b>可见集为何曾误导估算：</b>可见 <code>test.parquet</code> 偏 Enveda-180（仅 4 条 <code>[M+NH4]+</code>）；而 250 个真实天然产物中 <b>34/250（13.6%）</b>无正离子前向覆盖，<b>103/250（41%）</b>同时有双极性谱。</li>
+        <li><b>同分子跨加合余弦实测（<code>adduct_fold_census.py</code>）：</b><code>[M+NH4]+</code> 对 <code>[M+H]+</code> 中位 <b>0.79</b>，<code>[M−H2O+H]+</code> <b>0.80</b>，甲酸根对 <code>[M−H]−</code> <b>0.74</b>；而 <code>[M+Na]+</code> 仅 <b>0.05</b>、<code>[M+K]+</code> <b>0.00</b>（绝不可折叠）。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 3. 交互式高价值实验台账 ==================== -->
+<section class="part" id="ledger">
+  <div class="partHead"><span class="num">3</span><h2>交互式高价值实验台账（11–12 月）</h2></div>
+  <p class="partIntro">按阶段或结论筛选，点击卡片展开精确做法、实测结果与决策。已剔除早期无效简单调参。</p>
+  <div class="fbar">
+    <div class="seg" id="sPh"></div>
+    <div class="seg" id="sV"></div>
+    <input type="text" id="fQ" placeholder="搜索实验关键词…">
+  </div>
+  <div class="xgrid" id="xgrid"></div>
+  <p id="xcnt" style="font-size:12.5px;color:var(--ink3);margin-top:8px"></p>
+</section>
+
+<!-- ==================== 4. 干净淘汰项 ==================== -->
+<section class="part" id="eliminated">
+  <div class="partHead"><span class="num">4</span><h2>干净淘汰项（决定性负结果）</h2></div>
+  <p class="partIntro">每条路线均经预注册门槛或定量上界关闭，避免冲刺期重复浪费算力与提交次数。</p>
+  <div class="tblwrap">
+    <table>
+      <thead><tr><th>被检验假设</th><th>实测结果</th><th>关闭原因</th></tr></thead>
+      <tbody>
+        <tr><td><b><code>m1_energy</code> (<code>--gl-multice</code>)</b></td><td><span class="dn">np_dev −0.020 · np_gate −0.025</span></td><td>逐谱 z-norm 放大低信噪比噪声；保留复用 F41 缓存的 <code>gl_v0</code>。</td></tr>
+        <tr><td><b><code>GLACIER-OmniNP</code> (10 加合 NP)</b></td><td><span class="eq">v516 ΔMRR −0.0026…+0.0011 (p&gt;0.38)</span></td><td>与底座 GLACIER 同构；测试集仅 4/400 纯稀有加合分子且已被 DreaMS v1 覆盖。</td></tr>
+        <tr><td><b><code>npgen</code> (NP LM 固定第 2 槽)</b></td><td><span class="dn">LB 0.477 (−0.007 vs 0.484)</span></td><td>固定第 2 槽必然成本 <code>0.011</code> 远高于毛增益 <code>0.004</code>（仅救回约 1 个公开分子）。</td></tr>
+        <tr><td><b><code>bioswap</code> + 先验 + 门控 v2/v3</b></td><td><span class="eq">离线 78/218 · 门控 1/36 真正缺失</span></td><td>修正门控在真正缺失分子上仅命中 1/36（gain <code>0.028 &lt; 0.05</code>）；主控置信度分流在成本 ≤ 0.002 时检出率为 0%。</td></tr>
+        <tr><td><b><code>fwdmodel</code> 替换 · JESTR / GLMR</b></td><td><span class="eq">资料审查：0 个可用合规权重</span></td><td>已用最新合规权重；更强公开版含 NIST（禁用）或无权重，JESTR 第三方复现 Hit@1 为 0。</td></tr>
+        <tr><td><b>四次补充探针（11/16–11/19）</b></td><td><span class="dn">0.001 / 0.000 / 0.000 / 0.000</span></td><td>深池、深 PubChem、类似物衍生、纯文献排序在剔除前 25 后全部归零，深挖检索已见底。</td></tr>
+        <tr><td><b>250-NP 面板作 LB 代理（<code>E-CAL-2</code>）</b></td><td><span class="dn">dbdrop Spearman −0.651</span></td><td>14 个已知 LB 锚点上与真实榜单负相关（top-1 <code>−0.745</code>）；已全面切换至严格隔离留出集 + LB A/B。</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ==================== 5. 里程碑提交与终选冲刺 ==================== -->
+<section class="part" id="milestones">
+  <div class="partHead"><span class="num">5</span><h2>关键里程碑提交与终选冲刺（12/02 → 12/14）</h2></div>
+  <div class="tblwrap" style="margin-bottom:18px">
+    <table>
+      <thead><tr><th>日期</th><th>Ref</th><th>配置</th><th class="n">LB</th><th>关键结论</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">12-01/02</td><td class="mono">v516 v2</td><td><b><code>0.512+0.514</code> + 3 项修复 + 双极性 <code>GL_neg</code> + <code>DreaMS-XEnc v1</code></b></td><td class="n"><span class="pill g">Smoke 全绿</span></td><td>修复 <code>v515</code> 全部 3 个 Bug；锁定 <code>np_gate</code> +0.0704 MRR（+9.92% top-1），待确认提 LB。</td></tr>
+        <tr><td class="mono">12-01</td><td class="mono">59202961</td><td><code>v515-unified</code> v3（修复前合体 + 双极性 <code>GL_neg</code>）</td><td class="n">0.505</td><td>回退 <span class="dn">−0.007</span>；暴露了 <code>v516 v2</code> 已全部修复的三大根因，复盘价值极高。</td></tr>
+        <tr><td class="mono">11-25</td><td class="mono">58883523</td><td><code>m1 + extlib + npgen</code> v1（NP LM 固定第 2 槽）</td><td class="n">0.477</td><td>较 0.484 <span class="dn">−0.007</span>；关闭固定槽语言模型生成路线。</td></tr>
+        <tr><td class="mono">11-24</td><td class="mono">58833640</td><td><b>公开虚拟天然产物栈（47.7M VT + 排序层）</b></td><td class="n"><b>0.509</b></td><td>较 0.484 <span class="up">+0.025</span>（排序 +0.016、P5/VT +0.006、基础 +0.003）。当前账号最优。</td></tr>
+        <tr><td class="mono">11-11</td><td class="mono">58223416</td><td><code>m1 + extlib</code> 直接命中 Rank-1 覆盖</td><td class="n">0.484</td><td>较 <code>m1</code> <span class="up">+0.007</span>；后被 0.509 公开栈取代。</td></tr>
+        <tr><td class="mono">11-05</td><td class="mono">58021409/12</td><td><code>m1</code> 确定性对照 (×2) · 关 GLACIER (<code>58087487</code>)</td><td class="n">0.477 / 0.396</td><td>证实隐藏重跑噪声为 0.000（<code>E-CAL-1</code>），且前向模型异构体打分价值 +0.081。</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="cols c2">
+    <div class="card accent-sage">
+      <h3><span class="pill g">FINAL #1 · 冲金主力</span>目标 0.529+ 金牌区</h3>
+      <ul>
+        <li><b>配置：</b><code>0.512 Parent-Spec</code> + 3 项修复 + Post-VT <code>ICEBERG + GLACIER_pos（仅 [M+H]+）+ 双极性 GLACIER_neg + DreaMS-GraphXEnc（v1 + v2 集成）</code> + Class-1 首位保护 + <code>Σλ ≤ 0.9999</code> + 官方 RDKit <code>2026.03.3</code> 互变异构去重。</li>
+        <li><b>立即执行：</b>确认提交全绿 <code>v516 v2</code> 验证 LB 涨幅，并在 <code>gpubox2</code> A800 用 <code>nohup</code> 跑完 10 轮 <code>DreaMS v2</code>（~2h）合入 <code>v517</code>。</li>
+      </ul>
+    </div>
+    <div class="card accent-amber">
+      <h3><span class="pill w">FINAL #2 · 合规与 Private 对冲</span>净室合规 + 69% 分布漂移对冲</h3>
+      <ul>
+        <li><b>12/07 前合规排雷：</b>用自有可复现脚本重训留一法先验替换争议资产 <code>vt_lp_e1.npy</code>（<code>discussion/762314</code>）；保持 NIST ≥ 117 硬断言与全权重 SHA-256 校验。</li>
+        <li><b>差异化对冲：</b>搭配保守融合权重（<code>0.45–0.55</code>）或门控分子式+指纹 De Novo 通道，确保双终选真正差异化（全链路运行时间严格 ≤ 7.5h）。</li>
+      </ul>
+    </div>
+  </div>
+  <div class="callout">
+    <b>原始记录：</b>
+    <code>sprint-plan.md</code> · <code>experiment-progress.md</code> · <code>research/public-stack/COMPLIANCE-AUDIT.md</code> · <code>research/bioswap/GATE.md</code> · <code>research/fwdmodel/README.md</code>
+  </div>
+</section>
+
+</main>
+
+<footer><div class="wrap">
+  CASMI 2026 实验进展与冲刺看板（纯中文精简版）· 更新于 2026-12-02 · <a href="field-study.html">前往领域与进阶知识手册 →</a>
+</div></footer>
+
+<script>
+(function(){
+  const PH=[null,'核心突破','干净淘汰','标定复盘'];
+  const VD={kept:['突破 / 采纳','g'],open:['推进中','w'],rejected:['已淘汰','b'],info:['复盘 / 审计','p']};
+  const CARDS=[
+    {ph:1,v:'kept',t:'方向 4A · DreaMS-GraphXEnc v1（v516）',
+     q:'预训练 DreaMS 骨干 + 2D 图 Transformer 交叉注意力精排，能否打破 0.514 公开栈同质化天花板？',
+     s:'零 NIST 预训练 DreaMS SSL 骨干 + 2D Graph Transformer + 峰-原子 Cross-Attention，在 gpubox2 A800 训 6 轮（90k 分子、213k 谱，严格按原始+互变异构 InChIKey14 隔离）。',
+     r:'最大单次突破：锁定 np_gate（242 未见天然产物）MRR 0.6053 → 0.6757（+0.0704, p=3.28e-5），top-1 43.39% → 53.31%（+9.92%）。Kaggle 私有 smoke 全绿（293 候选 6.26s，20 块权重 SHA-256 精确通过）。',
+     l:'已具备随时提 LB 条件，是冲金 Final #1 的核心引擎。'},
+    {ph:1,v:'open',t:'方向 4C · DreaMS-GraphXEnc v2（v517）',
+     q:'针对 v1 五大瓶颈的架构升级，能否支撑 v1+v2 双模型集成冲进金牌区？',
+     s:'新增显式 prec − m/z 中性丢失 Fourier 编码、2,215 维多任务指纹头（s_fp）、256-bit Tanimoto 难负样本 + 独立 Cross-Encoder 损失、130k 均衡包（80k NP + 50k e180）及 5/7 层解冻 + EMA。',
+     r:'Colab T4 前 2 轮实测有效：Epoch 1 后独立 Cross-Encoder 已反超 Bi-Encoder（0.3182 > 0.2960）；Epoch 2 解冻 5/7 层（86.23M 参数）显存仅 6.42 GB，总损失直降 2.016 → 1.692。',
+     l:'下一步在 gpubox2 A800 挂 nohup 跑满 10 轮（~2h），在 v517 中与 v1 集成。'},
+    {ph:1,v:'kept',t:'方向 3 · 双极性 [M−H]− GLACIER + 首位保护',
+     q:'零 NIST 负模式前向模型拓展到全部双极性+纯负分子并加首位保护，能否全线提分？',
+     s:'将通过 G1 门控的 glacier_neg.pt（172,363 棵 MAGMa 树，top-1 0.203 → 0.410）覆盖面从 25 个纯负拓展至全部 109/400 含 [M−H]− 分子，权重调稳至 0.30/0.35，加入 Class-1 首位保护。',
+     r:'749 分子严格留出集三集全胜：np_dev +0.0231（p=0.0066）、锁定 np_gate +0.0249、锁定 e180_gate +0.0244，彻底修复原 G2 误伤。',
+     l:'已合入主栈 v515/v516，与正模式 GLACIER 及 DreaMS 正交互补。'},
+    {ph:1,v:'info',t:'方向 1 · v515（0.505）三大根因复盘与 v516 v2 修复',
+     q:'为何 0.512 Parent-Spectrum 与 0.514 Post-VT ICEGL 合体首次提交（ref 59202961）回退到 0.505？',
+     s:'逐字节比对 0.512 基线与 F41 缓存，本地复现 2-异构体首位翻转。',
+     r:'定位并全部修复三大根因：① 回退 vt_kit_features.py 加合重映射（train 含 83k [M+CH2O2-H]-、0 条 [M+FA-H]-）；② Stage 10 GLACIER 严格限定仅 [M+H]+（混入 [M+Na]+ 拖分 −0.006）；③ 归一化 Σλ ≤ 0.9999 恢复 2-异构体首位锁。',
+     l:'三项修复已合入 v516 v2 smoke，锁定 np_gate MRR 0.6053 → 0.6696（top-1 +9.09%）。'},
+    {ph:2,v:'rejected',t:'方向 2 · 多碰撞能校准（--gl-multice）',
+     q:'拆分 stepped-CE 逐能量预测并做逐谱 z-score 融合，能否提升 GLACIER 异构体排序？',
+     s:'在 749 分子严格留出集（np_dev、np_gate、e180_gate）完整对比 gl_blend4 与经典 gl_v0。',
+     r:'显著反效：np_dev −0.020、锁定 np_gate −0.025 [−0.049, −0.002]；逐谱 z-norm 放大了低信噪比噪声。',
+     l:'干净淘汰，坚定保留复用 F41 缓存的经典 gl_v0。'},
+    {ph:2,v:'rejected',t:'方向 4B · GLACIER-OmniNP（10 加合离子纯 NP 模型）',
+     q:'10 加合离子纯天然产物前向模拟器叠加在 v516 上是否有增量？',
+     s:'在 gpubox2 构建 70,793 棵零泄漏 MAGMa 树训练 4,000 步，全量评估 exp51 + bipolar_pos。',
+     r:'测试集仅 4/400 个纯稀有加合分子且已被 DreaMS v1 覆盖；叠加在 v516 [M+H]+ 上无显著增益（p > 0.38）。',
+     l:'不合入线上主栈，避免同构冗余。'},
+    {ph:2,v:'rejected',t:'候选生成与门控（npgen 0.477 + bioswap 门控 v2/v3）',
+     q:'天然产物语言模型或生物合成片段替换能否救回约 55 个缺失分子？',
+     s:'提交 npgen 固定第 2 槽（ref 58883523）；构建 bioswap（16,816 片段）+ 先验 + GLACIER，测试修正门控 v2/v3 与置信度分流。',
+     r:'npgen 公开分 0.477（−0.007，成本 0.011 > 增益 0.004）。bioswap 门控 v2/v3 在真正缺失分子上仅命中 1/36（gain 0.028 < 0.05），置信度分流在成本 ≤ 0.002 时检出率为 0%。',
+     l:'主栈关闭；仅视时间决定是否用分子式+指纹条件 De Novo 作 Final #2 Class-3 对冲。'},
+    {ph:3,v:'info',t:'E-CAL-1 / E-CAL-2 与 0.509 公开栈归因',
+     q:'重跑是否确定？250-NP 面板能否代榜单？0.484 → 0.509 的 +0.025 来自哪里？',
+     s:'同一版本 m1 重复提交两次；14 个已知 LB 锚点重放面板；逐层拆解 0.509 栈并跑 4 次补充探针。',
+     r:'重跑噪声 0.000；dbdrop 面板与榜单负相关（Spearman −0.651）；+0.025 中排序占 +0.016、P5/VT 占 +0.006；四次补充探针全归零（0.001/0/0/0）。',
+     l:'彻底放弃面板调参与深挖检索，全力投入异构跨模态精排 + 双极性前向模型。'},
+    {ph:3,v:'open',t:'方向 6 · 零 NIST 合规审计与 vt_lp_e1.npy 自训替换',
+     q:'如何保证终选 100% 满足零 NIST 与可复现规则？',
+     s:'审计 ExtLib2、公开栈全部资产及 discussion/762314，加入运行时断言与 SHA-256 锁。',
+     r:'已强制断言 ExtLib2 剔除 ≥ 117 条 NIST、移除冗余数据集、全部自训权重零 NIST 且锁 SHA-256。待 12/07 前用自有脚本重训先验替换 vt_lp_e1.npy。',
+     l:'确保 Final #2 零黑箱合规风险，同时对冲 Private 69% 分布漂移。'}
+  ];
+
+  let fph=0, fv='all', fq='';
+  const sPh=document.getElementById('sPh'), sV=document.getElementById('sV'), grid=document.getElementById('xgrid'), cnt=document.getElementById('xcnt');
+  function draw(){
+    const q=fq.trim().toLowerCase();
+    const list=CARDS.filter(c=>(!fph||c.ph===fph)&&(fv==='all'||c.v===fv)&&(!q||[c.t,c.q,c.s,c.r,c.l].some(x=>x.toLowerCase().includes(q))));
+    grid.innerHTML=list.map(c=>{
+      const [label,cls]=VD[c.v];
+      return `<details class="xcard"${c.ph===1?' open':''}><summary><span class="pill ${cls}">${label}</span><b>${c.t}</b><span style="margin-left:auto;font:11.5px var(--mono);color:var(--ink3)">${PH[c.ph]}</span></summary><div class="xbody"><p><b>问题：</b>${c.q}</p><p><b>做法：</b>${c.s}</p><p><b>结果：</b>${c.r}</p><p><b>结论：</b>${c.l}</p></div></details>`;
+    }).join('');
+    cnt.textContent=`显示 ${list.length} / ${CARDS.length} 项高价值实验。`;
+  }
+  [[0,'全部'],[1,'核心突破'],[2,'干净淘汰'],[3,'标定复盘']].forEach(([k,l])=>{
+    const b=document.createElement('button'); b.textContent=l; if(k===0) b.className='on';
+    b.onclick=()=>{ fph=k; sPh.querySelectorAll('button').forEach(x=>x.classList.remove('on')); b.classList.add('on'); draw(); };
+    sPh.appendChild(b);
+  });
+  [['all','全部结论'],['kept','采纳'],['open','推进中'],['rejected','淘汰'],['info','复盘']].forEach(([k,l])=>{
+    const b=document.createElement('button'); b.textContent=l; if(k==='all') b.className='on';
+    b.onclick=()=>{ fv=k; sV.querySelectorAll('button').forEach(x=>x.classList.remove('on')); b.classList.add('on'); draw(); };
+    sV.appendChild(b);
+  });
+  document.getElementById('fQ').oninput=e=>{ fq=e.target.value; draw(); };
+  draw();
+})();
+</script>
+</body>
+</html>

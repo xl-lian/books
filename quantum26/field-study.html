@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="quantum26 竞赛进阶讲解与学科地图：直击突破 33.24 → 33.40 → 35.05 的物理天花板、边际汇率、错误解剖、量化边界与布尔逻辑综合。">
+<title>quantum26 · 进阶讲解与提分指南</title>
+<style>
+:root{
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
+  --bg:#f5f4ef;--paper:#fffefa;--soft:#efeee6;--ink:#24302d;--muted:#67736c;--line:#dcdcd0;
+  --sage:#6f8c79;--sage-deep:#4c6a57;--sage-pale:#e7eee8;
+  --coral:#c46d5e;--coral-pale:#f7e8e3;
+  --inv:#3b6e8c;--dqi:#8f568a;--dft:#4c7a57;
+  --shadow:0 14px 40px rgba(36,48,45,.06);
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#181a19;--paper:#222524;--soft:#2b2f2d;--ink:#ecefed;--muted:#a4aea8;--line:#3b413e;
+  --sage:#96b29f;--sage-deep:#b2cab9;--sage-pale:#2a352f;
+  --coral:#df9384;--coral-pale:#3a2b28;
+  --inv:#7ab4d6;--dqi:#cfa0cb;--dft:#8fc49c;
+  --shadow:0 14px 40px rgba(0,0,0,.25);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.78}
+a{color:inherit}
+button,input,select{font:inherit}
+code{font-family:var(--mono);font-size:.9em;background:var(--soft);padding:1px 5px;border-radius:5px;border:1px solid var(--line)}
+
+.top-progress{position:fixed;inset:0 0 auto;height:3px;z-index:60}
+.top-progress span{display:block;height:100%;width:0;background:var(--coral)}
+
+.topbar{position:sticky;top:0;z-index:40;height:64px;padding:0 max(20px,calc((100vw - 1440px)/2 + 20px));display:flex;align-items:center;justify-content:space-between;gap:16px;background:color-mix(in srgb,var(--paper) 92%,transparent);border-bottom:1px solid var(--line);backdrop-filter:blur(14px)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:750;letter-spacing:-.02em}
+.brand-mark{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--sage);color:#fff;font:700 16px Georgia,serif}
+.brand-sub{padding-left:10px;border-left:1px solid var(--line);color:var(--muted);font-size:12px;font-weight:500}
+.top-nav{display:flex;align-items:center;gap:8px}
+.top-nav a,.top-nav button{border:1px solid var(--line);border-radius:999px;padding:6px 13px;background:var(--paper);color:var(--ink);text-decoration:none;cursor:pointer;font-size:12px}
+.top-nav a.primary{background:var(--coral-pale);border-color:var(--coral);color:var(--coral);font-weight:700}
+.top-nav a:hover,.top-nav button:hover{border-color:var(--sage)}
+
+.layout{max-width:1440px;margin:0 auto;padding:30px 20px 80px;display:grid;grid-template-columns:236px minmax(0,1fr);gap:30px;align-items:start}
+.sidebar{position:sticky;top:86px;max-height:calc(100vh - 104px);overflow:auto;padding-right:4px}
+.sidebar-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.sidebar-head b{font-size:15px}
+.sidebar-head span{font-size:11px;color:var(--muted)}
+.search-wrap{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;background:var(--paper);padding:7px 10px;margin-bottom:12px;color:var(--muted)}
+.search-wrap input{width:100%;border:0;outline:0;background:transparent;color:var(--ink);font-size:12px}
+.nav-list{display:grid;gap:3px}
+.nav-link{display:flex;align-items:baseline;gap:8px;padding:7px 9px;border-left:2px solid transparent;border-radius:0 8px 8px 0;text-decoration:none;color:var(--muted);font-size:12.5px;line-height:1.4}
+.nav-link span{font-family:var(--mono);font-size:10.5px;color:var(--coral)}
+.nav-link:hover,.nav-link.active{color:var(--ink);background:var(--sage-pale);border-left-color:var(--sage)}
+.side-foot{margin-top:18px;padding-top:12px;border-top:1px solid var(--line);font-size:11px;color:var(--muted);display:grid;gap:6px}
+.side-bar{height:4px;background:var(--line);border-radius:4px;overflow:hidden}
+.side-bar span{display:block;height:100%;width:0;background:var(--coral)}
+
+.main{min-width:0}
+.hero{padding:34px 38px;border:1px solid var(--line);border-radius:20px;background:var(--paper);box-shadow:var(--shadow);margin-bottom:20px}
+.eyebrow{font:700 11px/1.3 var(--mono);letter-spacing:.12em;color:var(--coral);text-transform:uppercase;margin:0 0 10px}
+.hero h1{margin:0;font-size:clamp(30px,4vw,46px);line-height:1.18;letter-spacing:-.04em}
+.hero h1 em{color:var(--sage-deep);font-style:normal}
+.hero p.lead{color:var(--muted);font-size:14.5px;max-width:780px;margin:14px 0 18px}
+.kpi-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.kpi{padding:13px 15px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}
+.kpi span{display:block;font-size:11px;color:var(--muted)}
+.kpi strong{display:block;font-size:21px;color:var(--coral);margin:3px 0 2px;font-variant-numeric:tabular-nums}
+.kpi small{font-size:11px;color:var(--muted)}
+
+.card-sec{scroll-margin-top:84px;margin:0 0 18px;padding:30px 34px;background:var(--paper);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+.card-sec.accent-inv{border-left:3px solid var(--inv)}
+.card-sec.accent-dqi{border-left:3px solid var(--dqi)}
+.card-sec.accent-dft{border-left:3px solid var(--dft)}
+.card-sec.accent-top{border-left:3px solid var(--coral)}
+.kicker{font:700 10.5px/1.2 var(--mono);letter-spacing:.14em;color:var(--coral);text-transform:uppercase}
+.card-sec h2{margin:6px 0 6px;font-size:24px;letter-spacing:-.03em;line-height:1.35}
+.card-sec .summary{margin:0 0 20px;color:var(--muted);font-size:13.5px}
+.card-sec h3{margin:24px 0 8px;font-size:16.5px;letter-spacing:-.015em}
+.card-sec h3:first-of-type{margin-top:4px}
+.card-sec p{margin:8px 0}
+.card-sec ul,.card-sec ol{margin:8px 0;padding-left:20px}
+.card-sec li{margin:6px 0}
+
+.tag-row{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.tag{font:700 11px/1.3 var(--mono);padding:3px 10px;border-radius:999px;background:var(--sage-pale);color:var(--sage-deep)}
+.tag.warn{background:var(--coral-pale);color:var(--coral)}
+.formula{overflow-x:auto;margin:12px 0;padding:12px 14px;border-radius:10px;background:var(--soft);text-align:center;font-family:var(--mono);font-size:14.5px;font-weight:600}
+.callout{margin:14px 0;padding:13px 16px;border-radius:0 10px 10px 0;border-left:3px solid var(--sage);background:var(--sage-pale);font-size:14px}
+.callout.warn{border-left-color:var(--coral);background:var(--coral-pale)}
+.callout b{color:var(--sage-deep)}
+.callout.warn b{color:var(--coral)}
+
+.grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+.mini{padding:15px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}
+.mini h4{margin:4px 0 6px;font-size:15px}
+.mini p{margin:4px 0 0;font-size:13px;color:var(--muted)}
+.mini .mtag{font:700 10.5px/1.2 var(--mono);color:var(--coral)}
+
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:11px;margin:14px 0}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:540px}
+th{background:var(--soft);color:var(--sage-deep);font-weight:700;text-align:left}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td.num{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+.lab-box{border:1px solid var(--line);border-radius:14px;background:var(--soft);padding:18px}
+.lab-btns{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 16px}
+.lab-btn{border:1px solid var(--line);border-radius:999px;padding:6px 13px;background:var(--paper);color:var(--ink);cursor:pointer;font-size:12px}
+.lab-btn.active{border-color:var(--sage-deep);background:var(--sage-pale);color:var(--sage-deep);font-weight:700}
+.lab-out{display:grid;grid-template-columns:1.1fr 1fr;gap:20px;padding-top:16px;border-top:1px solid var(--line)}
+.lab-score{font-size:24px;font-weight:750;color:var(--coral);font-variant-numeric:tabular-nums;margin:4px 0}
+.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:11px;font-weight:700}
+.badge.pass{background:var(--sage-pale);color:var(--sage-deep)}
+.badge.kill{background:var(--coral-pale);color:var(--coral)}
+.bars{display:grid;align-content:center;gap:12px}
+.bar-row{display:grid;grid-template-columns:56px 1fr 56px;align-items:center;gap:8px;font-size:12px}
+.bar-row b{text-align:right;font-family:var(--mono)}
+.track{height:8px;border-radius:8px;background:var(--line);overflow:hidden}
+.track span{display:block;height:100%;background:var(--sage);transition:width .25s}
+#bar-total{background:var(--coral)}
+
+.quiz-list{display:grid;gap:10px}
+.quiz-item{padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}
+.quiz-item summary{cursor:pointer;font-weight:650;font-size:14px;list-style:none;display:flex;justify-content:space-between;gap:12px}
+.quiz-item summary::-webkit-details-marker{display:none}
+.quiz-item summary span.qnum{font-family:var(--mono);color:var(--coral);margin-right:8px}
+.quiz-item .ans{margin:10px 0 0;padding-top:10px;border-top:1px dashed var(--line);font-size:13.5px;color:var(--muted)}
+
+details.basics-fold{margin:22px 0 12px;border:1px dashed var(--line);border-radius:16px;background:var(--paper);overflow:hidden}
+details.basics-fold>summary{cursor:pointer;list-style:none;padding:18px 24px;font-weight:700;font-size:14px;color:var(--muted);display:flex;justify-content:space-between;align-items:center}
+details.basics-fold>summary::-webkit-details-marker{display:none}
+details.basics-fold>summary:hover{color:var(--ink);background:var(--soft)}
+details.basics-fold[open]>summary{border-bottom:1px solid var(--line);color:var(--ink)}
+.basics-body{padding:18px 24px 22px}
+
+.hidden{display:none!important}
+footer{margin-top:24px;padding:16px 4px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--muted)}
+@media(max-width:960px){.layout{grid-template-columns:1fr}.sidebar{display:none}.kpi-strip{grid-template-columns:repeat(2,1fr)}.grid-3,.lab-out{grid-template-columns:1fr}}
+@media(max-width:560px){.kpi-strip,.grid-2{grid-template-columns:1fr}.hero,.card-sec{padding:22px 18px}.brand-sub{display:none}}
+</style>
+<link rel="stylesheet" href="../competition-book.css">
+</head>
+<body>
+<div class="shelf-navigation" role="navigation" aria-label="书籍导航"><a class="close-book" href="../?close=quantum26">‹ 合上书</a> <a href="experiment.html">实验进展</a></div>
+<div class="top-progress"><span id="prog"></span></div>
+<header class="topbar">
+  <a class="brand" href="#top"><span class="brand-mark">Q</span><span>quantum26 · 进阶讲解</span><span class="brand-sub">field-study · 2026-12-02</span></a>
+  <div class="top-nav">
+    <a class="primary" href="experiment.html">切换到：最新实验进展 →</a>
+    <button id="theme-btn" type="button">☀ 浅色</button>
+  </div>
+</header>
+
+<div class="layout" id="top">
+  <aside class="sidebar">
+    <div class="sidebar-head"><b>进阶目录</b><span id="sec-count">8 个核心模块</span></div>
+    <label class="search-wrap"><span>⌕</span><input id="search" type="search" placeholder="搜索瓶颈 / 汇率 / 概念"></label>
+    <nav class="nav-list" id="nav-list">
+      <a class="nav-link" href="#economics"><span>01</span>提分经济学与天花板</a>
+      <a class="nav-link" href="#invsqrt"><span>02</span>invsqrt：36Q 与路由墙</a>
+      <a class="nav-link" href="#dqi"><span>03</span>dqi：失败物理与反向鸿沟</a>
+      <a class="nav-link" href="#dfthcsos"><span>04</span>dfthcsos：7-bit 与编译器税</a>
+      <a class="nav-link" href="#specialties"><span>05</span>五门进阶专攻地图</a>
+      <a class="nav-link" href="#review-rules"><span>06</span>验证阶梯与审稿铁律</a>
+      <a class="nav-link" href="#lab"><span>07</span>交互盈亏推演实验室</a>
+      <a class="nav-link" href="#quiz"><span>08</span>进阶审稿自测题</a>
+      <a class="nav-link" href="#basics"><span>附</span>核心基础速查（折叠）</a>
+    </nav>
+    <div class="side-foot">
+      <span>阅读进度 · <b id="prog-txt">0%</b></span>
+      <div class="side-bar"><span id="side-prog"></span></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <section class="hero">
+      <p class="eyebrow">FRONTIER STUDY GUIDE · PURE CHINESE · UPDATED 2026-12-02</p>
+      <h1>跳过冗余入门，<br><em>直击 33.24 → 35.05 提分瓶颈。</em></h1>
+      <p class="lead">本页合并了原有的学习笔记、学习路线、学科地图与图解手册，剔除了重复的量子入门科普，直接聚焦当前阶段真正决定分数的进阶工程与数学：边际汇率、流式 k-shift 路由墙、泊松 R-成本盈亏线、非镜像反向鸿沟、7-bit 噪声地板、KKT 反平行边界与 lb=4 布尔逻辑综合。</p>
+      <div class="kpi-strip">
+        <div class="kpi"><span>当前提交 v30</span><strong>33.24048</strong><small>第 1,135 / 4,007 名（12-01）</small></div>
+        <div class="kpi"><span>公开前沿集合</span><strong>33.40293</strong><small>第 75–192 名（重采涨 ~1,000 名）</small></div>
+        <div class="kpi"><span>前 20 / 金牌线</span><strong>33.47939</strong><small>单任务需再砍 ~2.1% 成本</small></div>
+        <div class="kpi"><span>榜单第 1 名</span><strong>35.04794</strong><small>单任务等效砍 14.69% 成本</small></div>
+      </div>
+    </section>
+
+    <!-- 01 -->
+    <section class="card-sec accent-top searchable" id="economics">
+      <div class="kicker">MODULE 01 · ECONOMICS &amp; CEILINGS</div>
+      <h2>提分经济学：几何平均换算与三任务硬天花板</h2>
+      <p class="summary">从 1× 到 25× 靠换大算法；从 33.24 往上冲，靠的是在紧约束边界上算清每一份成本的边际汇率与理论上限。</p>
+      <div class="formula">Score = (R_invsqrt · R_dqi · R_dfthcsos)^(1/3)　⇒　单任务成本砍 3% ≈ 总分涨 1%</div>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>任务</th><th>v30 基线</th><th>核心边际汇率</th><th>实测天花板（单任务）</th><th>我方工具链相对公开前沿的缺口</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><b>invsqrt</b></td>
+            <td class="num">60,927.55 (34.09×)<br>Q=37, C=1,646.7</td>
+            <td>1 qubit = <b>44.5 T-eq</b> (2.70%)<br>零误差旋转裕度上限 = 18.88 T-eq</td>
+            <td>公开已达 36Q / 60,566 (−0.59%)<br>镜像反计算占 41.5% (700.3 T)</td>
+            <td>无自有 37Q/36Q 生成器；公开已推进至 36 比特</td>
+          </tr>
+          <tr>
+            <td><b>dqi</b></td>
+            <td class="num">3.050e11 (80.12×)<br>Q=900, T=316,123</td>
+            <td>1 qubit ≈ <b>700 T</b> (0.22%)<br>1 fail/draw ≈ <b>1,310 T</b> (0.42%)</td>
+            <td>反向阶段多 <b>20,277 T</b> (6.4%，总分上限 +2.2%)<br>新盐失败惩罚上限 0.42%</td>
+            <td>自研生成器 T=403,806 vs 316,123（但窄 9Q：891 vs 900）</td>
+          </tr>
+          <tr>
+            <td><b>dfthcsos</b></td>
+            <td class="num">2.495e8 (13.45×)<br>Q=405, T=13,130</td>
+            <td>15 加载器 × ΔT<br>λ_eff 距下界仅剩 <b>0.27%</b>（已榨干）</td>
+            <td>加载器 221 vs 计数下界 ~180 (<b>9.4% T</b>，总分上限 +3.3%)</td>
+            <td>自研加载器 ~254 vs 公开 221 (<b>+7.3% 编译器税</b>)；自有 7-bit 拟合未过线</td>
+          </tr>
+        </tbody>
+      </table></div>
+      <div class="callout"><b>进阶第一铁律：先算天花板与盈亏线，再写代码。</b>任何改动必须同时满足：(1) 理论天花板大于目标缺口（优化 λ_eff 最多省 0.27%，救不了 2% 的缺口）；(2) 净收益跨过边际汇率（dqi 护栏若花 1,000 T 只消除 0.3 fail/draw，就是净亏）。</div>
+    </section>
+
+    <!-- 02 -->
+    <section class="card-sec accent-inv searchable" id="invsqrt">
+      <div class="kicker">MODULE 02 · INVSQRT FRONTIER</div>
+      <h2>invsqrt 进阶：37→36→35 比特前沿、Digit-Ring 与 k-Shift 路由墙</h2>
+      <p class="summary">为什么流式不存商数（ID-0143）必然撞墙，36 比特的精确预算，以及 12-01 全量 313 万输入 C 模拟的结论。</p>
+      <div class="tag-row"><span class="tag">1Q = 44.5 T-eq (2.70%)</span><span class="tag warn">ID-0143 证伪</span><span class="tag">公开前沿: 36Q / 60,566</span></div>
+
+      <h3>1. 为什么 Q=35 流式不存商数必然失败：k-Shift 绝对帧路由墙</h3>
+      <ul>
+        <li><b>编译期固定角 vs 量子移位量 k：</b>每个 <code>Z_POW</code> 旋转角在编译期固定，但归一化商数第 i 位相对数字的绝对位权是 <code>2^(k − 11 − i)</code>，其中归一化指数 <code>k ∈ [0, 10]</code> 是<b>量子叠加值</b>。</li>
+        <li><b>35 位窗口并集（全量 3,133,452 输入验证）：</b>单个 x 只需 24–25 位商数，但所有 k 的并集覆盖 <code>2⁻¹ .. 2⁻³⁵</code> 共 <b>35 个绝对位置</b>。因 k 是量子态，线路不能跳过行，必须每方向多跑 <b>+10 行除法器</b>。</li>
+        <li><b>盈亏击穿：</b>双方向 +10 行约需 <b>~+208 Toffoli</b>，远超 Q 37→35 的盈亏预算 <code>+94.1 T-eq</code>（即使压到每行 5 T 仍亏）。因此 `pub37` 先存商数再用 97 T 做桶形 k-移位，比流式绝对帧便宜一倍以上。</li>
+      </ul>
+      <div class="callout warn"><b>重开条件（Reopen Line）：</b>除非找到把 k-路由压到双方向每行 <b>&lt; 5 Toffoli</b> 的新构造，否则“不存商数流式旋转”一律直接证伪。</div>
+
+      <h3>2. 37 → 36 比特的硬门槛与 329 段峰值占用</h3>
+      <p>降到 <b>Q=36</b> 允许的成本增量为 <code>+45.7 T-eq</code>（即 <code>C ≤ 1,692.4</code>）。全周期线占用普查显示 `pub37` 有 <b>329 段（9,874 拍）</b>处于 37 线满载，横跨 normalize（59 拍）、phase、divider clean、product undo 与 normalize undo（353 拍）。公开前沿（maoxin123）已实现 <b>36 比特 60,566</b>（−0.59% 成本，+0.20% 总分）。</p>
+
+      <h3>3. Digit-Ring 与全量 313 万输入 LP 审计（12-01 探针）</h3>
+      <p>12-01 的多线程 C 模拟器（<code>rot_ring.c</code> / <code>audit_all_x.c</code>）在全部 3,133,452 个输入上审计了 33 个非 Clifford 旋转：它们分布在 8 根线（<code>q0, q4, q23, q24, q26, q30, q35, q36</code>）上，构成 4 组交错步长-4 的 <b>Digit-Ring</b>。最坏输入 <code>x = 252</code> 占满 <b>99.94718%</b> 容差（裕度 <code>1.984e-12</code>）；即使零算术误差，纯旋转角 LP 优化的天花板也仅 <b>18.88 T-eq（1.15%）</b>。</p>
+
+      <h3>4. 最大未破天花板：41.5% 镜像反计算（700.3 T）</h3>
+      <p>`pub37` 反向清理完全镜像前向除法器，占总 C 的 41.5%。如果能构造不重跑除法器的非镜像反计算（700 → ~400 T），单任务可砍 18% 成本，但目前尚无已知构造。</p>
+    </section>
+
+    <!-- 03 -->
+    <section class="card-sec accent-dqi searchable" id="dqi">
+      <div class="kicker">MODULE 03 · DQI FRONTIER</div>
+      <h2>dqi 进阶：确定性失败物理、泊松 R-盈亏与非镜像反向鸿沟</h2>
+      <p class="summary">为什么公榜 0 失败反而是小改进的阻力，如何用 1,310 T/(fail/draw) 定价护栏，以及最大的 20,277 T 突破口。</p>
+      <div class="tag-row"><span class="tag">1Q ≈ 700 T (0.22%)</span><span class="tag warn">1 fail/draw ≈ 1,310 T</span><span class="tag">反向鸿沟: +20,277 T (6.4%)</span></div>
+
+      <h3>1. 13 个确定性失败 Shot 的精确解剖（12-01 C 追踪器）</h3>
+      <p>11 次官方完整抽样（每次 102,400 shots，本地复现 125 秒）捕获 `pub900` 全部 13 次失败（分布 <code>4,0,1,4,0,0,0,1,0,0,3</code>），全部 256/256 确定性复现、辅助位清零、仅综合征出错。<code>trace_failshots.c</code> / <code>trace_by_lane.c</code> 对照 307 条通过的 law lane 将其拆成三类：</p>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>子类</th><th>触发机制</th><th>失效率</th><th>等效价值</th><th>工程决策</th></tr></thead>
+        <tbody>
+          <tr><td><b>S-class（结构低权）</b></td><td>所有权重 <code>k ≤ 17</code> 必败（256/256），<code>k ≥ 18</code> 正常</td><td class="num">0.0790 / draw（精确）</td><td class="num">101 T-eq</td><td><b>绝不单独加护栏！</b>免费修也只值 101 T，仅可顺带（≤50 T）。</td></tr>
+          <tr><td><b>F-class（前向高权）</b></td><td>k=30–34，前向阶段偶然零 <code>GF(2¹²)/GF(2²⁴)</code> 操作数/奇异主元</td><td class="num" rowspan="2">合计 0.91 / draw<br>（无 Euclid 度数缺口）</td><td class="num" rowspan="2">~1,190 T-eq</td><td rowspan="2">仅当单一热点占 ≥4/10（≥0.36/draw）、护栏 ≤470 T 且不破 60 辅助位时才修。</td></tr>
+          <tr><td><b>R-class（反向高权）</b></td><td>k=29–31，反向阶段内部零值分叉</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>2. 泊松 R-成本精确盈亏线与公/私榜陷阱</h3>
+      <div class="formula">护栏盈亏线 ≈ 1,310 T / (每消除 1 次 fail/draw)　·　pub900 新盐期望惩罚 = 0.42% (~1,330 T-eq)</div>
+      <p>官方验证器以电路哈希做随机种子，`pub900` 在公榜恰好抽到 0 失败（哈希中奖）。这意味着：<b>任何省不到 0.4% 的字节改动都会破坏公榜 0-fail 运气而导致公榜分数显跌</b>；而私榜最终选型必须按多盐实测失效率，绝不能赌公榜运气。</p>
+
+      <h3>3. 最大突破口：反向阶段 +20,277 T 鸿沟与 60-Ancilla 墙</h3>
+      <ul>
+        <li><b>为什么不能镜像前向：</b>实测前向 1,964 个擦除点中有 <b>1,944 个不可重放</b>，镜像反计算已死。</li>
+        <li><b>真正杠杆：</b>(1) <b>词级语义反编译（ID-0146）</b>把 6,980 万条扁平门还原为 <code>GF(2¹²)</code> 词级代数，重写非镜像反向阶段（ID-0149，总分天花板 +2.2%）；(2) <b>延迟相位修复（Deferred phase repair）</b>，12-01 公开 33.40 前沿已采用该思路，合并 HMR 相位修正。</li>
+        <li><b>60 辅助位饱和墙：</b>除 840 根综合征线外，剩余 60 根工作辅助位在 <b>40% 的指令拍上满载</b>，单纯重染色已无松弛；要减宽（1Q ≈ 700 T）必须改算法（参考我方自研 891 比特架构 <code>id0135_frame</code>）。</li>
+      </ul>
+    </section>
+
+    <!-- 04 -->
+    <section class="card-sec accent-dft searchable" id="dfthcsos">
+      <div class="kicker">MODULE 04 · DFTHCSOS FRONTIER</div>
+      <h2>dfthcsos 进阶：7-bit 噪声地板、KKT 边界与 lb=4 加载器编译</h2>
+      <p class="summary">λ_eff 距下界仅剩 0.27% 已榨干；化学任务的真正战场在 7-bit 量化噪声地板与 254→221→180 的 QROM 编译器。</p>
+      <div class="tag-row"><span class="tag">编译器税: +7.3% (254 vs 221)</span><span class="tag">计数下界: ~180/loader</span><span class="tag warn">ID-0144 证伪 (1.44×)</span></div>
+
+      <h3>1. 7-bit 量化噪声地板 N₇ 与 Givens 树非线性放大（12-01 Colab 实证）</h3>
+      <div class="formula">e2_quant² ≈ e2_cont² + N₇ ≤ 400 mHa²　（公开 7-bit 表 N₇ ≈ 187 mHa² ⇒ 连续拟合需 ≤ 13.5 mHa）</div>
+      <p>12-01 Colab GPU 实验（<code>colab_2026-12-01</code>）验证了三条常规量化路径全部撞墙：平滑 <code>sin²</code> 罚项停在 <b>41.05 mHa</b>；真 7-bit 直通 QAT 停在 <b>37.39 mHa</b>；即使从 <b>13.40 mHa</b> 的优秀连续解出发做 6 层逐层深度冻结补偿，最终仍跳升至 <b>68.54 mHa</b>（<code>N₇ = 4,518 mHa²</code>）。结论：Givens 旋转树会非线性放大浅层量化误差，必须用离散/基敏感度感知搜索压低 N₇（6-bit 更面临 N₆ ≥ 374/400 的硬锁死）。</p>
+
+      <h3>2. KKT 反平行梯度边界与 0.007 mHa 廉价拐点（ID-0141）</h3>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>error₂ 安全裕度</th><th>λ_eff 增量</th><th>化学成本</th><th>总分影响</th><th>机制说明</th></tr></thead>
+        <tbody>
+          <tr><td class="num">0.00000012 mHa（公开原权重）</td><td class="num">0%</td><td class="num">249,473,888</td><td class="num">33.2421</td><td>跨机浮点差仅 5e-13 Ha，但违背安全裕度规则</td></tr>
+          <tr><td class="num"><b>0.007 mHa（v30 选点）</b></td><td class="num"><b>+0.0149%</b></td><td class="num"><b>249,511,025</b></td><td class="num"><b>33.2405</b></td><td>KKT 廉价拐点：E_gap 仍高出下界 2.35e-4</td></tr>
+          <tr><td class="num">0.010 mHa</td><td class="num">+0.06%</td><td class="num">~249.62M</td><td class="num">~33.235</td><td>进入 error₂ 与 E_gap 反平行惩罚陡坡</td></tr>
+          <tr><td class="num">0.0209 mHa</td><td class="num">+0.2265%</td><td class="num">250,038,904</td><td class="num">33.217</td><td>代价暴涨 15 倍</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>3. 形状切分容量定理：为什么 (18,63,23) 卡死在 1.44×（ID-0144）</h3>
+      <p>理论成本可降 10.8%–18.0% 的切分形状 <code>(18,63,23)</code>，数学上是 <code>(9,126,46)</code> 把每对合并分组权重矩阵 W 的非对角交叉块置零后的<b>严格子族</b>（权重从 52,578 腰斩到 26,082）。1,800 次等量 L-BFGS 对照卡死在 <b>79.21 vs 54.34 mHa（1.44×，过线需 ≤1.07×）</b>，增加迭代预算也无法追平容量缺口。</p>
+
+      <h3>4. 打破 +7.3% 加载器编译器税：lb=4 GF(2) 有线综合（12-02 探针）</h3>
+      <p>15 个加载器每个为 1,219 个地址输出 7-bit 角度。我方旧编译器 ~<b>254 T/loader</b>，公开前沿 <b>221</b>，计数下界 <b>~180</b>（对应 9.4% T = +3.3% 总分天花板）。不先消灭这 33 T/loader 的 <b>+7.3% 编译器税</b>，任何新表都要先倒贴 7.3%。12-02 启动的洁净室 <code>emitter_lb4.py</code> 直击三大核心：</p>
+      <ul>
+        <li><b>2,400 个 dead words 无关项：</b><code>audit_loaders.py</code> 在 <code>pub405</code> 上审计出 2,400 个可自由赋值的无关输出槽。</li>
+        <li><b>lb=4 分解 + GF(2) 实时线性基：</b>将地址拆为 <code>BANK = ADDR &gt;&gt; 4</code> 与 <code>LOW = ADDR &amp; 15</code>，用线性基跟踪器优先用免费 CNOT/XOR 表达目标函数。</li>
+        <li><b>二次/高次积基共享（QUADS + LOW_ANDS）：</b>预计算低 4 位公共与项基，让 30 个非 bit-6 槽共享 Toffoli。</li>
+      </ul>
+    </section>
+
+    <!-- 05 -->
+    <section class="card-sec searchable" id="specialties">
+      <div class="kicker">MODULE 05 · FRONTIER FIELD MAP</div>
+      <h2>五门进阶专攻地图：指挥智能体真正要懂的学科</h2>
+      <p class="summary">基础学科解释“线路怎么工作”；下面五门专攻让你能直接否决注定撞墙的提案、锁定高杠杆方向。</p>
+      <div class="grid-2">
+        <div class="mini"><span class="mtag">F1 · INVSQRT</span><h4>峰值线宽调度与量子移位路由</h4><p><b>学什么：</b>全周期活跃线宽剖析、固定门角与量子移位 k 的冲突、全量输入旋转角 LP。<br><b>能判断：</b>流式方案 k-路由 ≥5 T/行即杀；严格按 +45.7 T 预算审 36Q 提案。</p></div>
+        <div class="mini"><span class="mtag">F2 · DQI</span><h4>确定性罕见失败追踪与泊松 R 定价</h4><p><b>学什么：</b>逐通道 C 差分追踪（对照 307 条通过样本）、S/F/R 分类、泊松 R 边际汇率。<br><b>能判断：</b>执行 1,310 T/(fail/draw) 红线；绝不单修 S-class；私榜按多盐实测选型。</p></div>
+        <div class="mini"><span class="mtag">F3 · DQI</span><h4>词级语义反编译与延迟相位修复</h4><p><b>学什么：</b>将 6,980 万条扁平门反编译回 GF(2¹²) 词级代数、非镜像反向路由、HMR 相位延迟合并。<br><b>能判断：</b>跳过已死的窥孔与 60-ancilla 重染色，把算力投向 +20,277 T 反向鸿沟。</p></div>
+        <div class="mini"><span class="mtag">F4 · DFTHCSOS</span><h4>KKT 边界量化拟合与子族容量下界</h4><p><b>学什么：</b>正交噪声预算（e2²+N₇≤400）、反平行 KKT 梯度拐点、块稀疏子族容量界。<br><b>能判断：</b>同迭代比值 &gt;1.07× 即杀；停止在已榨干的 λ_eff（0.27%）上耗算力。</p></div>
+        <div class="mini" style="grid-column:1/-1"><span class="mtag">F5 · DFTHCSOS</span><h4>面向 QROM 加载器的 GF(2) 二次布尔综合</h4><p><b>学什么：</b>lb=4 高低位拆解、GF(2) 线性张成空间跟踪、公共二次积基共享（QUADS/LOW_ANDS）、dead words 无关项化简。<br><b>能判断：</b>在新拟合任何化学表前，先消灭 +7.3% 编译器税（254→221→~180），这是化学任务最大杠杆。</p></div>
+      </div>
+    </section>
+
+    <!-- 06 -->
+    <section class="card-sec searchable" id="review-rules">
+      <div class="kicker">MODULE 06 · VERIFICATION &amp; AUDIT</div>
+      <h2>验证阶梯与智能体提案 7 条审稿铁律</h2>
+      <p class="summary">只认到达 L3 的结果；L3 以下一律视为假设。审阅任何智能体报告时按顺序核对以下 7 项。</p>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>阶梯</th><th>检查内容</th><th>可信度</th></tr></thead>
+        <tbody>
+          <tr><td class="num"><b>L0 · 估价</b></td><td>按线路统计或角度字套公式估算成本，不跑模拟</td><td>仅说明“如果做成值多少”</td></tr>
+          <tr><td class="num"><b>L1 · 精确</b></td><td>穷举检查（invsqrt）或小规模/符号精确验证</td><td>逻辑正确</td></tr>
+          <tr><td class="num"><b>L2 · 实验台</b></td><td>实验室完整检查 + 新盐值抽样</td><td>大概率真实</td></tr>
+          <tr><td class="num"><b>L3 · 官方</b></td><td>官方验证器在空盐 <code>''</code> 与新盐下全量通过，且构建可复现</td><td><b>真正算数的结果</b></td></tr>
+          <tr><td class="num"><b>L4 · 组合</b></td><td>打入提交 zip 并复测通过</td><td>可上传</td></tr>
+        </tbody>
+      </table></div>
+      <ol>
+        <li><b>到达哪一级阶梯？</b>没有官方 L3 双盐日志的改进一律按假设处理。</li>
+        <li><b>公式重算对得上吗？</b>自己把 Q、T、R 或 λ 乘一遍，核对是否属于同一版本。</li>
+        <li><b>边际交换划算吗？</b>invsqrt 1Q = 44.5 T；dqi 1Q = 700 T、1 fail/draw = 1,310 T；跨不过即亏。</li>
+        <li><b>跨过结构性证伪线了吗？</b>流式 k-路由 &lt;5 T/行、同迭代对照比值 ≤1.07×、扣除 +7.3% 加载器编译器税后仍净赚。</li>
+        <li><b>还剩多少安全裕度？</b>化学 error₂ 须留 ≥0.005 mHa（v30 留 0.007 mHa），E_gap 高出下界 ≥1e-4。</li>
+        <li><b>新盐值下成立吗？</b>dqi 必须看多盐平均失效率，防止过拟合公榜单个哈希种子。</li>
+        <li><b>什么变差了？</b>要求给出改前/改后完整对比表（Q、T、失败率、裕度），只报好消息的报告不合格。</li>
+      </ol>
+      <div class="callout"><b>明确可以跳过、不涨分的内容：</b>薛定谔方程与超导/离子阱物理、布洛赫球几何推导、密度矩阵与纠缠理论、表面码内部解码、Shor/Grover/QFT 推导、Qiskit/Cirq 通用教程、Hartree–Fock / FeMoCo 哈密顿量推导。</div>
+    </section>
+
+    <!-- 07 -->
+    <section class="card-sec accent-top searchable" id="lab">
+      <div class="kicker">MODULE 07 · INTERACTIVE LAB</div>
+      <h2>交互实验室：前沿方案盈亏与总分推演</h2>
+      <p class="summary">切换真实的前沿候选方案，实时查看单任务成本变化、几何平均总分增量与审稿结论（基准：v30 = 33.24048）。</p>
+      <div class="lab-box">
+        <div class="lab-btns">
+          <button class="lab-btn active" data-lab="readopt">重采 12-01 公开前沿</button>
+          <button class="lab-btn" data-lab="inv36">invsqrt Q37→36 (+30T)</button>
+          <button class="lab-btn" data-lab="inv35">invsqrt Q37→35 流式 (ID-0143)</button>
+          <button class="lab-btn" data-lab="dqis">dqi 只修 S-class (150T)</button>
+          <button class="lab-btn" data-lab="dqirev">dqi 反向阶段砍半 (-10k T)</button>
+          <button class="lab-btn" data-lab="chemld">dfthcsos 加载器 221→190</button>
+          <button class="lab-btn" data-lab="chemsplit">dfthcsos 切分 (18,63,23)</button>
+        </div>
+        <div class="lab-out">
+          <div>
+            <div style="font-size:11px;color:var(--muted)">预计总分与审稿结论</div>
+            <div class="lab-score" id="lab-score">33.403 (+0.49%)</div>
+            <span class="badge pass" id="lab-badge">ADVANCE · 立刻涨 ~1,000 名</span>
+            <p id="lab-desc" style="font-size:13.5px;color:var(--muted);margin-top:8px"></p>
+          </div>
+          <div class="bars">
+            <div class="bar-row"><span>单任务Δ</span><div class="track"><span id="bar-task" style="width:0%"></span></div><b id="val-task">0%</b></div>
+            <div class="bar-row"><span>总分Δ</span><div class="track"><span id="bar-total" style="width:0%"></span></div><b id="val-total">0%</b></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 08 -->
+    <section class="card-sec searchable" id="quiz">
+      <div class="kicker">MODULE 08 · SELF TEST</div>
+      <h2>进阶审稿自测题（点击展开解析）</h2>
+      <p class="summary">全部来自真实实验中的关键决策点。答对这些，就能独立审阅并指挥智能体循环。</p>
+      <div class="quiz-list" id="quiz-list"></div>
+    </section>
+
+    <!-- Collapsible concise basics -->
+    <details class="basics-fold" id="basics">
+      <summary>
+        <span>📚 附录：竞赛核心基础速查（成本公式 · 可逆与 HMR · QROM · GF(2ᵐ) · RS 译码 · Givens 量化 —— 默认折叠，按需展开）</span>
+        <span style="font-family:var(--mono);font-size:12px">展开 / 收起 ▾</span>
+      </summary>
+      <div class="basics-body">
+        <div class="grid-3">
+          <div class="mini"><span class="mtag">01 · 成本公式</span><h4>三个任务的硬标尺</h4><p><b>invsqrt：</b>Q × (Toffoli + T/4)<br><b>dqi：</b>R × Q² × T（宽度平方惩罚）<br><b>dfthcsos：</b>λ_eff × T × Q<br>总分 = 三项相对参考线路倍数的几何平均。</p></div>
+          <div class="mini"><span class="mtag">02 · 可逆与 KickMix</span><h4>计算基轨迹与 HMR</h4><p>KickMix 线路满足 <code>U|x⟩ = e^(iφ(x))|f(x)⟩</code>，可经典高效追踪。Clifford（X/Z/S/CNOT/CZ）免费，Toffoli/T 收费。HMR（测量式反计算）省 CCX 但引入条件 CZ 相位修正。</p></div>
+          <div class="mini"><span class="mtag">03 · 算术与 QROM</span><h4>加法、查表与 ANF</h4><p>行波进位 n 位加法约 n 个 Toffoli；普通 QROM 按地址查表约 2ᵏ T；将输出位写成代数范式（ANF）并共享与项、利用无关项，可把加载器压到每地址 &lt; 0.2 T。</p></div>
+          <div class="mini"><span class="mtag">04 · 有限域 GF(2¹²)</span><h4>加法免费、乘法收费</h4><p>加法（异或）、乘常数、平方均只用 CNOT（0 Toffoli）；两未知数相乘（42 T）与塔式域求逆（66 T）才花钱。读译码器报告只数乘法和求逆。</p></div>
+          <div class="mini"><span class="mtag">05 · RS 译码与 R 因子</span><h4>综合征与置信上界</h4><p>70 个 12-bit 综合征（840 Q）纠最多 35 错。102,400 次全过时按 2⁻¹²⁸ 置信上界仍有 R ≈ 1.1913；每多 1 次失败成本约 +0.45%。</p></div>
+          <div class="mini"><span class="mtag">06 · Givens 分解与取整</span><h4>75 角度与正交噪声</h4><p>分子能量表分解为 (R,B,C) 形状共 L=76+R·B 个 76 维单位向量，每个存为 75 个 Givens 旋转角；拟合误差与量化噪声按平方和合成（e2²+N_b≤400）。</p></div>
+        </div>
+      </div>
+    </details>
+
+    <footer>
+      <span>quantum26 · field-study.html（纯中文精简版）</span>
+      <span><a href="experiment.html">前往：最新实验与 Agent 循环 →</a></span>
+    </footer>
+  </main>
+</div>
+
+<script>
+const labData={
+  readopt:['33.403 (+0.49%)','pass','ADVANCE · 立刻涨 ~1,000 名',1.45,0.49,'重新采纳 12-01 公开前沿（36Q invsqrt 60,566 + 更短化学加载器 / dqi 延迟相位修复），等效单任务砍 1.45%，排名从第 1,135 跃升至第 75–192。'],
+  inv36:['33.337 (+0.29%)','pass','ADVANCE · 36Q 窗口内净赚',0.88,0.29,'将 invsqrt 从 37Q 压到 36Q 且额外 Toffoli 控制在 +30 T（低于 +45.7 T 盈亏线），单任务净省 0.88%，总分 +0.29%。'],
+  inv35:['32.60 (−1.9% 净亏)','kill','KILL · 撞上 k-shift +10 行墙',-5.8,-1.9,'ID-0143 实测：流式不存商数省 2Q（预算 +94.1 T），但量子移位 k∈[0,10] 迫使双方向多跑 +10 行（~+208 T），净亏 3%–9%。'],
+  dqis:['33.239 (−0.005%)','kill','KILL · 低于 101 T-eq 价值线',-0.015,-0.005,'S-class（k≤17）精确失效率 0.079/draw，按 1,310 T/(fail/draw) 仅值 101 T-eq；花 150 T 必亏且破坏公榜 0-fail 哈希。'],
+  dqirev:['33.60 (+1.08%)','pass','ADVANCE · 最大单点杠杆',3.2,1.08,'通过词级反编译（ID-0146）把 dqi 反向阶段多出的 20,277 T 砍掉一半（-10k T），总分直冲 33.60（逼近前 10 线 33.626）。'],
+  chemld:['33.90 (+1.98%)','pass','ADVANCE · 逼近 180 计数下界',5.8,1.98,'用 lb=4 GF(2) 线性+二次积基与 2,400 dead words 将 15 个加载器从 221 压到 190 T/loader，单任务砍 ~5.8% T，总分冲进前 10。'],
+  chemsplit:['无法过 20 mHa 线','kill','KILL · 1.44× 容量墙证伪',0,0,'ID-0144 实测：(18,63,23) 作为块稀疏子族在 1,800 步 L-BFGS 下卡死在 79.2 vs 54.3 mHa（1.44×，需 ≤1.07×）。']
+};
+function setLab(k){
+  const d=labData[k];
+  document.getElementById('lab-score').textContent=d[0];
+  const b=document.getElementById('lab-badge');b.className='badge '+d[1];b.textContent=d[2];
+  document.getElementById('val-task').textContent=(d[3]>=0?'+':'')+d[3].toFixed(2)+'%';
+  document.getElementById('val-total').textContent=(d[4]>=0?'+':'')+d[4].toFixed(2)+'%';
+  document.getElementById('bar-task').style.width=Math.min(100,Math.abs(d[3])*14)+'%';
+  document.getElementById('bar-total').style.width=Math.min(100,Math.abs(d[4])*45)+'%';
+  document.getElementById('lab-desc').textContent=d[5];
+  document.querySelectorAll('.lab-btn').forEach(x=>x.classList.toggle('active',x.dataset.lab===k));
+}
+document.querySelectorAll('.lab-btn').forEach(b=>b.addEventListener('click',()=>setLab(b.dataset.lab)));
+setLab('readopt');
+
+const quiz=[
+  ['为什么 invsqrt 流式不存商数降到 Q=35（ID-0143）必然净亏？','Z_POW 门角在编译期固定，而归一化移位 k∈[0,10] 是量子态。全量 313 万输入的绝对位权并集跨 35 位，迫使每方向多跑 +10 行除法器（~+208 T），远超 Q=35 的 +94.1 T 预算。'],
+  ['为什么绝不能单独花 150 T 去修 dqi 的 S-class（k≤17）失败？','精确失效率仅 P(k≤17)×102,400 = 0.0790/draw，按 1,310 T/(fail/draw) 盈亏线仅值 101 T-eq；花 150 T 必亏。'],
+  ['为什么 pub900 在公榜 0 失败反而是小改进的阻力？','验证器按电路字节哈希抽样，pub900 在公榜恰好中奖 0 失败，但新盐期望惩罚是 0.42%（~1,330 T-eq）。任何小于 0.4% 的字节改动大概率掉出 0 失败，私榜必须按多盐实测失效率选型。'],
+  ['为什么 dqi 反向阶段多出的 20,277 T 不能直接靠镜像前向解决？','前向 1,964 个擦除点中有 1,944 个不可重放。必须先做词级反编译（ID-0146）还原 GF(2¹²) 代数，再重写非镜像反向阶段或采用延迟相位修复。'],
+  ['为什么 dfthcsos 0.007 mHa 裕度只要 +0.0149%，而 0.0209 mHa 要 +0.2265%？','公开权重位于 KKT 边界，error₂ 与 E_gap 梯度反平行。离开边界头 0.007 mHa 几乎免费，继续推远会直接撞上 E_gap 约束导致代价飙升 15 倍。'],
+  ['为什么 (18,63,23) 理论省 10.8%–18% 却在 1,800 步 L-BFGS 后被直接证伪？','它是 (9,126,46) 交叉块置零的严格子族，权重腰斩（26k vs 52k），同迭代误差卡死在 1.44×（过线需 ≤1.07×）。'],
+  ['为什么必须先补齐 lb=4 加载器编译器，再做新的化学表拟合？','我方旧编译器 ~254 T/loader vs 公开 221 T 构成 +7.3% 编译器税；不先用 GF(2) 线性基 + 二次积基 + 2,400 dead words 填平缺口，任何新表都要先倒贴 7.3%。'],
+  ['单任务砍 1.45% 成本（重采 12-01 公开前沿），总分和名次各涨多少？','几何平均涨约 +0.49%（33.240 → 33.403），但因为中间挤了上千支复现公开线的队伍，名次直接涨约 950–1,060 名（1,135 → 前 200 银牌区）。']
+];
+document.getElementById('quiz-list').innerHTML=quiz.map((q,i)=>`<details class="quiz-item"><summary><span><span class="qnum">Q${String(i+1).padStart(2,'0')}</span>${q[0]}</span><span>▾</span></summary><div class="ans">${q[1]}</div></details>`).join('');
+
+const tbtn=document.getElementById('theme-btn');
+function applyTheme(t){document.documentElement.dataset.theme=t;tbtn.textContent=t==='dark'?'☀ 浅色':'☾ 深色';try{localStorage.setItem('q26-theme',t)}catch(e){}}
+tbtn.addEventListener('click',()=>applyTheme(document.documentElement.dataset.theme==='dark'?'light':'dark'));
+try{const sv=localStorage.getItem('q26-theme');if(sv)applyTheme(sv)}catch(e){}
+
+document.getElementById('search').addEventListener('input',e=>{
+  const q=e.target.value.trim().toLowerCase();
+  let n=0;
+  document.querySelectorAll('.searchable').forEach(s=>{
+    const ok=!q||s.innerText.toLowerCase().includes(q);
+    s.classList.toggle('hidden',!ok);
+    if(ok)n++;
+  });
+  document.getElementById('sec-count').textContent=q?`${n} 个匹配模块`:'8 个核心模块';
+});
+
+function onScroll(){
+  const max=document.documentElement.scrollHeight-innerHeight;
+  const p=max>0?Math.min(100,Math.max(0,scrollY/max*100)):0;
+  document.getElementById('prog').style.width=p+'%';
+  document.getElementById('side-prog').style.width=p+'%';
+  document.getElementById('prog-txt').textContent=Math.round(p)+'%';
+  let cur='economics';
+  document.querySelectorAll('.searchable').forEach(s=>{if(!s.classList.contains('hidden')&&s.getBoundingClientRect().top<140)cur=s.id});
+  document.querySelectorAll('.nav-link').forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+cur));
+}
+addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',onScroll);onScroll();
+</script>
+</body>
+</html>

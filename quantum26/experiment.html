@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="quantum26 实验进展与 Agent 循环总览：最新 2026-12-02 实验探针、排行榜状态、关键得分里程碑、高价值结构性证伪与下一步优先级。">
+<title>quantum26 · 最新实验与 Agent 循环</title>
+<style>
+:root{
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
+  --bg:#f5f4ef;--paper:#fffefa;--soft:#efeee6;--ink:#24302d;--muted:#67736c;--line:#dcdcd0;
+  --sage:#6f8c79;--sage-deep:#4c6a57;--sage-pale:#e7eee8;
+  --coral:#c46d5e;--coral-pale:#f7e8e3;
+  --inv:#3b6e8c;--dqi:#8f568a;--dft:#4c7a57;
+  --good:#3f7d58;--bad:#b84b44;--loop:#3b6e8c;--pub:#9a6b2f;
+  --shadow:0 14px 40px rgba(36,48,45,.06);
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#181a19;--paper:#222524;--soft:#2b2f2d;--ink:#ecefed;--muted:#a4aea8;--line:#3b413e;
+  --sage:#96b29f;--sage-deep:#b2cab9;--sage-pale:#2a352f;
+  --coral:#df9384;--coral-pale:#3a2b28;
+  --inv:#7ab4d6;--dqi:#cfa0cb;--dft:#8fc49c;
+  --good:#78c295;--bad:#e07a73;--loop:#7ab4d6;--pub:#ddb374;
+  --shadow:0 14px 40px rgba(0,0,0,.25);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.75}
+a{color:inherit}
+button{font:inherit}
+code{font-family:var(--mono);font-size:.88em;background:var(--soft);padding:1px 5px;border-radius:5px;border:1px solid var(--line)}
+
+.topbar{position:sticky;top:0;z-index:40;height:64px;padding:0 max(20px,calc((100vw - 1320px)/2 + 20px));display:flex;align-items:center;justify-content:space-between;gap:16px;background:color-mix(in srgb,var(--paper) 92%,transparent);border-bottom:1px solid var(--line);backdrop-filter:blur(14px)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:750;letter-spacing:-.02em}
+.brand-mark{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--coral);color:#fff;font:700 15px Georgia,serif}
+.brand-sub{padding-left:10px;border-left:1px solid var(--line);color:var(--muted);font-size:12px;font-weight:500}
+.toc{display:flex;gap:14px;font-size:12.5px;color:var(--muted)}
+.toc a{text-decoration:none}
+.toc a:hover{color:var(--ink)}
+.top-nav{display:flex;align-items:center;gap:8px}
+.top-nav a,.top-nav button{border:1px solid var(--line);border-radius:999px;padding:6px 13px;background:var(--paper);color:var(--ink);text-decoration:none;cursor:pointer;font-size:12px}
+.top-nav a.primary{background:var(--sage-pale);border-color:var(--sage);color:var(--sage-deep);font-weight:700}
+.top-nav a:hover,.top-nav button:hover{border-color:var(--coral)}
+
+.wrap{max-width:1320px;margin:0 auto;padding:28px 20px 80px}
+.hero{padding:32px 36px;border:1px solid var(--line);border-radius:20px;background:var(--paper);box-shadow:var(--shadow);margin-bottom:20px}
+.eyebrow{font:700 11px/1.3 var(--mono);letter-spacing:.12em;color:var(--coral);text-transform:uppercase;margin:0 0 10px}
+.hero h1{margin:0;font-size:clamp(28px,3.8vw,42px);line-height:1.18;letter-spacing:-.035em}
+.hero p.lead{color:var(--muted);font-size:14.5px;max-width:840px;margin:12px 0 18px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.kpi{padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}
+.kpi.hl{border-color:var(--coral);background:var(--coral-pale)}
+.kpi span{display:block;font-size:11px;color:var(--muted)}
+.kpi strong{display:block;font-size:22px;color:var(--ink);margin:3px 0 2px;font-variant-numeric:tabular-nums}
+.kpi.hl strong{color:var(--coral)}
+.kpi small{font-size:11px;color:var(--muted)}
+
+section.block{scroll-margin-top:84px;margin:0 0 20px;padding:28px 32px;background:var(--paper);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+.kicker{font:700 10.5px/1.2 var(--mono);letter-spacing:.14em;color:var(--coral);text-transform:uppercase}
+section.block h2{margin:6px 0 6px;font-size:23px;letter-spacing:-.03em}
+section.block .sub{margin:0 0 18px;color:var(--muted);font-size:13.5px}
+
+.chart-panel{border:1px solid var(--line);border-radius:14px;background:var(--soft);padding:16px 18px;margin-bottom:16px}
+.chart-panel svg{display:block;width:100%;height:auto}
+.chart-legend{display:flex;flex-wrap:wrap;gap:14px;font-size:11.5px;color:var(--muted);margin-top:8px}
+.chart-legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+
+.tasks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.task-card{padding:18px;border:1px solid var(--line);border-top:3px solid var(--tc);border-radius:14px;background:var(--soft);display:flex;flex-direction:column;gap:10px}
+.task-card h3{margin:0;font-size:17px;display:flex;justify-content:space-between;align-items:baseline}
+.task-card h3 code{font-size:11.5px;color:var(--muted);font-weight:500}
+.task-big{font-size:26px;font-weight:750;color:var(--tc);font-variant-numeric:tabular-nums;line-height:1.1}
+.task-big small{font-size:12px;color:var(--muted);font-weight:500;display:block;margin-top:4px}
+.pbar{height:7px;border-radius:6px;background:var(--line);overflow:hidden}
+.pbar span{display:block;height:100%;background:var(--tc)}
+.task-card dl{margin:0;display:grid;gap:6px;font-size:12.5px}
+.task-card dt{color:var(--muted);font-weight:600;font-size:11px;letter-spacing:.04em}
+.task-card dd{margin:0}
+.task-next{margin-top:auto;padding-top:10px;border-top:1px dashed var(--line);font-size:12.5px;color:var(--muted)}
+.task-next b{color:var(--ink)}
+
+.tl-grid{display:grid;grid-template-columns:1fr 1.15fr;gap:16px;align-items:start}
+.tl-list{display:grid;gap:10px}
+.ev{padding:14px 16px;border:1px solid var(--line);border-left:3px solid var(--loop);border-radius:12px;background:var(--soft);cursor:pointer;transition:border-color .15s,background .15s}
+.ev.win{border-left-color:var(--good)}
+.ev.kill{border-left-color:var(--bad)}
+.ev:hover,.ev.sel{border-color:var(--coral);background:var(--paper)}
+.ev .when{font:600 11px/1.3 var(--mono);color:var(--muted);margin-bottom:4px}
+.ev h3{margin:0 0 6px;font-size:14.5px;line-height:1.4}
+.ev p{margin:0;font-size:12.5px;color:var(--muted)}
+.tag{display:inline-block;font:700 10px/1.2 var(--mono);padding:2px 7px;border-radius:999px;margin-left:6px;background:var(--sage-pale);color:var(--sage-deep);vertical-align:1px}
+.tag.kill{background:var(--coral-pale);color:var(--bad)}
+.tag.win{background:var(--sage-pale);color:var(--good)}
+
+.detail-pane{position:sticky;top:84px;padding:20px 22px;border:1px solid var(--line);border-radius:14px;background:var(--soft)}
+.detail-pane h3{margin:4px 0 10px;font-size:17px;line-height:1.35}
+.detail-pane h4{margin:16px 0 6px;font-size:12px;font-family:var(--mono);letter-spacing:.08em;color:var(--coral);text-transform:uppercase}
+.detail-pane p,.detail-pane li{font-size:13.5px}
+.detail-pane ol,.detail-pane ul{margin:6px 0;padding-left:18px}
+.detail-pane li{margin:5px 0}
+.files{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);font:12px/1.6 var(--mono);color:var(--muted);word-break:break-all}
+
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:11px}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:560px}
+th{background:var(--soft);color:var(--sage-deep);font-weight:700;text-align:left}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td.num{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+.stack-wrap{margin:14px 0}
+.stack{display:flex;height:14px;border-radius:8px;overflow:hidden;background:var(--line)}
+.stack span{display:block;height:100%}
+.stack-leg{display:flex;flex-wrap:wrap;gap:16px;margin-top:8px;font-size:12.5px;color:var(--muted)}
+.stack-leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+
+.road-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.road-card{padding:15px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}
+.road-card b.step{display:block;font:700 11px/1.2 var(--mono);color:var(--coral);margin-bottom:4px}
+.road-card h4{margin:0 0 6px;font-size:14.5px}
+.road-card p{margin:0;font-size:12.5px;color:var(--muted)}
+
+.tip{position:fixed;pointer-events:none;z-index:90;padding:8px 11px;border-radius:8px;background:var(--paper);border:1px solid var(--coral);color:var(--ink);font-size:12px;line-height:1.5;box-shadow:var(--shadow);opacity:0;transition:opacity .12s;max-width:260px}
+footer{margin-top:20px;padding:14px 4px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--muted)}
+@media(max-width:980px){.toc{display:none}.kpis,.road-grid{grid-template-columns:repeat(2,1fr)}.tasks,.tl-grid{grid-template-columns:1fr}.detail-pane{position:static}}
+@media(max-width:560px){.kpis,.road-grid{grid-template-columns:1fr}.hero,section.block{padding:20px 16px}.brand-sub{display:none}}
+</style>
+<link rel="stylesheet" href="../competition-book.css">
+</head>
+<body>
+<div class="shelf-navigation" role="navigation" aria-label="书籍导航"><a class="close-book" href="../?close=quantum26">‹ 合上书</a> <a href="field-study.html">进阶讲解</a></div>
+<header class="topbar">
+  <a class="brand" href="#top"><span class="brand-mark">E</span><span>quantum26 · 实验进展</span><span class="brand-sub">experiment · 2026-12-02</span></a>
+  <nav class="toc">
+    <a href="#scores">得分曲线</a>
+    <a href="#tasks">三任务现状</a>
+    <a href="#latest">最新实验</a>
+    <a href="#kills">结构性证伪</a>
+    <a href="#loop">Agent 循环</a>
+    <a href="#next">下一步</a>
+  </nav>
+  <div class="top-nav">
+    <a class="primary" href="field-study.html">切换到：进阶讲解指南 →</a>
+    <button id="theme-btn" type="button">☀ 浅色</button>
+  </div>
+</header>
+
+<div class="wrap" id="top">
+  <section class="hero">
+    <p class="eyebrow">KAGGLE · VERIFIABLE QUANTUM CIRCUIT COMPILATION · STATUS 2026-12-02</p>
+    <h1>最新实验总览与 Agent 循环前沿</h1>
+    <p class="lead">本页合并了原实验介绍与 Agent 循环监控页，已移除 11 月上中旬过旧、无效果或琐碎的早期实验记录，聚焦当前提交基线 <b>v30 (33.24048)</b>、11 月 26 日结构性证伪（ID-0143 / ID-0144）、12 月 1 日全榜快照（4,007 队）以及 12 月 1–2 日四组核心诊断与基础设施探针。</p>
+    <div class="kpis">
+      <div class="kpi hl"><span>当前提交 v30（11-25）</span><strong>33.24048</strong><small>12-01 全榜第 1,135 / 4,007 名</small></div>
+      <div class="kpi"><span>公开前沿集合（12-01）</span><strong>33.40293</strong><small>第 75–192 名（~116 队并列，重采涨 ~1,000 名）</small></div>
+      <div class="kpi"><span>前 20 / 榜首（12-01）</span><strong>33.47 / 35.05</strong><small>金牌线 ~33.479（第 18）· 榜首 35.04794</small></div>
+      <div class="kpi"><span>想法账本总计</span><strong>150 个想法</strong><small>40 验证 · 81 证伪 · 29 待推进 + 4 组 12 月探针</small></div>
+    </div>
+  </section>
+
+  <!-- 01 -->
+  <section class="block" id="scores">
+    <div class="kicker">01 · SCORE TRAJECTORY</div>
+    <h2>得分演进与核心架构里程碑</h2>
+    <p class="sub">仅保留带来架构跃升的关键版本（悬停节点查看各任务倍数）；虚线标出 2026-12-01 公开前沿（33.40）与榜首（35.05）。</p>
+    <div class="chart-panel">
+      <svg id="chart" viewBox="0 0 880 270" role="img" aria-label="公开排行榜得分曲线"></svg>
+      <div class="chart-legend">
+        <span><i style="background:var(--loop)"></i>自研 / Agent 循环 (v3)</span>
+        <span><i style="background:var(--pub)"></i>采用公开前沿父线路 (v19 / v30)</span>
+        <span>—— 虚线：12-01 公开前沿 33.40 &amp; 榜首 35.05</span>
+      </div>
+    </div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>日期</th><th>里程碑</th><th class="num">公开得分</th><th>关键架构变化（已精简早期微小迭代）</th></tr></thead>
+      <tbody>
+        <tr><td>11-08</td><td>v5</td><td class="num">6.838</td><td>首次三任务完整上传：查表多项式 invsqrt、BM 译码器 dqi、首版化学重拟合</td></tr>
+        <tr><td>11-10</td><td>v13</td><td class="num">11.333</td><td>dfthcsos：11-bit → 8-bit 量化角度（比特数 684 → 427）</td></tr>
+        <tr><td>11-12</td><td>v17</td><td class="num">20.429</td><td>dqi：库内原地译码器 + 度数缺口前瞻（58.9×）</td></tr>
+        <tr><td>11-14</td><td>v19</td><td class="num">24.825</td><td>invsqrt：采用公开 46 比特原地开方+除法器线路（26.38×）</td></tr>
+        <tr><td>11-21</td><td>v27</td><td class="num">26.293</td><td>自研体系峰值：自研 dqi <code>id0135_frame</code>（891Q，64.00×）+ 自研 8-bit 化学 <code>id0102_c46</code>（10.77×）</td></tr>
+        <tr><td>11-25</td><td><b>v30</b></td><td class="num"><b>33.240</b></td><td>采用三项公开前沿父线路 + 自研 KKT 拐点 0.007 mHa 安全化学权重（34.09× / 80.12× / 13.45×）</td></tr>
+        <tr><td>12-01</td><td>全榜快照</td><td class="num">33.403 / 35.05</td><td>v30 排第 1,135 / 4,007；公开前沿升至 33.40293（36Q invsqrt 60,566 + 更短加载器 / 延迟相位修复）；榜首 35.04794</td></tr>
+        <tr><td>12-02</td><td>基础设施</td><td class="num">进行中</td><td>四组探针：invsqrt 全量 313 万输入 C 审计、dqi S/F/R 追踪、Colab 7-bit 实证、洁净室 <code>lb=4</code> GF(2) 加载器编译器</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <!-- 02 -->
+  <section class="block" id="tasks">
+    <div class="kicker">02 · THREE TASKS TODAY</div>
+    <h2>三任务现状：v30 基线 vs 公开前沿 vs 实测天花板</h2>
+    <p class="sub">每个任务拆解到“当前基线、自研最佳对照、理论天花板与最新进展”。深入原理解析见 <a href="field-study.html">进阶讲解页</a>。</p>
+    <div class="tasks">
+      <div class="task-card" style="--tc:var(--inv)">
+        <h3>invsqrt <code>cost = Q × C</code></h3>
+        <div class="task-big">34.09×<small>v30: 60,928 (37Q) · 公开前沿: 60,566 (36Q)</small></div>
+        <div class="pbar"><span style="width:99.4%"></span></div>
+        <dl>
+          <dt>当前与自研最佳</dt><dd><code>pub37_6b592145</code>（37Q，1,406.3 T，33 旋转）；自研最佳 15.16×（87Q）</dd>
+          <dt>实测天花板</dt><dd>1Q = 44.5 T-eq（2.70%）；镜像反计算占 41.5%（700.3 T，尚无更便宜构造）；零误差旋转裕度上限仅 18.88 T-eq</dd>
+        </dl>
+        <div class="task-next"><b>12-01 最新：</b><code>rot_ring.c</code> / <code>audit_all_x.c</code> 完成全量 313 万输入审计，确认 <code>worst_x=252</code>（99.947% 容差）；公开已达 36Q / 60,566。</div>
+      </div>
+
+      <div class="task-card" style="--tc:var(--dqi)">
+        <h3>dqi <code>cost = R × Q² × T</code></h3>
+        <div class="task-big">80.12×<small>v30: 3.050e11 (900Q, 公榜 0 错) · 新盐期望 −0.42%</small></div>
+        <div class="pbar"><span style="width:93.6%"></span></div>
+        <dl>
+          <dt>当前与自研最佳</dt><dd><code>pub900_6f78ecdd</code>（900Q，316,123 T）；自研最佳 <code>id0135_frame</code> 64.00×（891Q，窄 9 比特）</dd>
+          <dt>实测天花板</dt><dd>反向阶段多 +20,277 T（6.4% T = +2.2% 总分上限，不可镜像）；60 辅助位在 40% 拍满载；1 fail/draw ≈ 1,310 T</dd>
+        </dl>
+        <div class="task-next"><b>12-01 最新：</b><code>trace_failshots.c</code> 拆出 S-class（0.079/draw = 101 T，绝不单修）与 F/R 高权（0.91/draw）；推进词级反编译（ID-0146）。</div>
+      </div>
+
+      <div class="task-card" style="--tc:var(--dft)">
+        <h3>dfthcsos <code>cost = λ_eff × T × Q</code></h3>
+        <div class="task-big">13.45×<small>v30: 2.495e8 (405Q, 7-bit + 0.007 mHa 安全权重)</small></div>
+        <div class="pbar"><span style="width:90.6%"></span></div>
+        <dl>
+          <dt>当前与自研最佳</dt><dd><code>id0141_pub405_safe</code>（(9,127,46)，13,130 T，λ=46.9213）；自研最佳 <code>id0102_c46</code> 10.77×（427Q，8-bit）</dd>
+          <dt>实测天花板</dt><dd>加载器 221 vs ~180 计数下界（9.4% T = +3.3% 总分上限）；λ_eff 距下界仅剩 0.27% 已榨干；自研编译器税 +7.3%</dd>
+        </dl>
+        <div class="task-next"><b>12-02 最新：</b>Colab 证实常规 7-bit QAT/冻结停在 37–68 mHa；启动洁净室 <code>emitter_lb4.py</code> + 2,400 dead words 审计消灭 +7.3% 编译器税。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 -->
+  <section class="block" id="latest">
+    <div class="kicker">03 · LATEST EXPERIMENTS (NOV 25 – DEC 2)</div>
+    <h2>最新实验详情（点击左侧卡片查看完整过程与结论）</h2>
+    <p class="sub">11 月 5–24 日过旧或已被替代的早期实验已清理，这里只保留最近一周真正决定前沿走向的 7 项核心实验。</p>
+    <div class="tl-grid">
+      <div class="tl-list" id="tl-list"></div>
+      <aside class="detail-pane" id="detail-pane" aria-live="polite"></aside>
+    </div>
+  </section>
+
+  <!-- 04 -->
+  <section class="block" id="kills">
+    <div class="kicker">04 · STRUCTURAL KILLS &amp; LEDGER</div>
+    <h2>高价值结构性证伪与想法账本</h2>
+    <p class="sub">截至 2026-12-02，账本共记录 150 个定价假设：40 个验证通过、81 个证伪（均有定量死因）、29 个待推进。下面只保留界定边界的四道硬墙。</p>
+    <div class="stack-wrap">
+      <div class="stack">
+        <span style="width:26.7%;background:var(--good)" title="验证通过 40"></span>
+        <span style="width:19.3%;background:var(--loop)" title="待推进 29"></span>
+        <span style="width:54.0%;background:var(--bad)" title="已证伪 81"></span>
+      </div>
+      <div class="stack-leg">
+        <span><i style="background:var(--good)"></i>验证通过：40（26.7%）</span>
+        <span><i style="background:var(--loop)"></i>待推进 / 基础设施：29（19.3%）</span>
+        <span><i style="background:var(--bad)"></i>结构性证伪：81（54.0%）</span>
+      </div>
+    </div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>日期 · 编号</th><th>任务</th><th>原假设</th><th>决定性实测数据与重开条件</th></tr></thead>
+      <tbody>
+        <tr><td class="num">11-26 · ID-0143</td><td>invsqrt</td><td>商数尾位流式送入固定 <code>Z_POW</code> 以省比特至 Q=35</td><td>量子移位 <code>k∈[0,10]</code> 跨 35 位绝对窗口，双方向多 +10 行（~+208 T vs +94.1 预算）。<b>重开：</b>k-路由 &lt; 5 T/行。</td></tr>
+        <tr><td class="num">11-26 · ID-0144</td><td>dfthcsos</td><td>切分 (9,127,46)→(18,63,23) 省 10.8%–18% 内部制备</td><td>交叉块置零子族使权重减半（26k vs 52k），1,800 步等量 L-BFGS 卡死在 79.2 vs 54.3 mHa（1.44×，需 ≤1.07×）。</td></tr>
+        <tr><td class="num">12-01 · Colab</td><td>dfthcsos</td><td>直接 7-bit QAT、平滑 <code>sin²</code> 或逐层深度冻结补偿</td><td>即使从 13.40 mHa 连续解出发，深度冻结仍跳至 68.54 mHa（N₇=4,518 vs ≤187）；QAT/sin² 停在 37.39–41.05 mHa。</td></tr>
+        <tr><td class="num">11-26 / 12-01</td><td>dqi</td><td>镜像反向、60 辅助位重染色、或单修 S-class 护栏</td><td>1,944/1,964 擦除点不可重放；60 辅助位在 40% 拍满载；S-class（0.079/draw）仅值 101 T-eq。</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <!-- 05 -->
+  <section class="block" id="loop">
+    <div class="kicker">05 · LOOP V3 WORKFLOW</div>
+    <h2>Agent 循环 v3：先定死线，再跑重算力</h2>
+    <p class="sub">每轮实验由持久化账本（<code>lab/ledger/</code>）与 L0–L4 验证阶梯驱动，不再凭直觉盲写电路。</p>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>阶段</th><th>职责</th><th>硬约束</th></tr></thead>
+      <tbody>
+        <tr><td><b>Strategize / Design</b></td><td>拆解父线路天花板，提出带估价的假设，并由 Critic 独立复算盈亏线</td><td>必须先写出“最便宜的证伪测试（first gate）”与明确 kill line</td></tr>
+        <tr><td><b>Explore / Probe</b></td><td>先用 C/Python 快速探针验证核心瓶颈，通过后才生成完整线路</td><td>76 分钟即可在写电路前双杀 ID-0143 / ID-0144，省下数周算力</td></tr>
+        <tr><td><b>Gate L0 → L3</b></td><td>L0 静态估价 → L1 精确校验 → L2 实验台多盐 → L3 官方双盐可复现验证</td><td>仅 L3 通过才算数；化学 error₂ 裕度 ≥0.005 mHa</td></tr>
+        <tr><td><b>Portfolio L4</b></td><td>打包 zip、本地复测总分、按策略上传并记录公榜对照</td><td>区分公榜 0-fail 运气与私榜多盐期望</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <!-- 06 -->
+  <section class="block" id="next">
+    <div class="kicker">06 · RANKED NEXT STEPS</div>
+    <h2>下一步行动优先级（按投入产出比排序）</h2>
+    <div class="road-grid">
+      <div class="road-card"><b class="step">PRIORITY 01 · +1,000 名</b><h4>重采 12-01 公开前沿过 L3</h4><p>经用户确认拉取后，将 36Q invsqrt（60,566）、更短化学加载器与 dqi 延迟相位修复过 L3，总分 33.240 → 33.403（排名从 1,135 升至前 200）。</p></div>
+      <div class="road-card"><b class="step">PRIORITY 02 · 私榜风控</b><h4>按多盐失效率选 dqi</h4><p>用本地 2 分钟/次的官方抽样批量扫描候选 dqi 文件的真实失效率，为私榜最终 2 个名额锁定期望最优版本，避免赌公榜哈希运气。</p></div>
+      <div class="road-card"><b class="step">PRIORITY 03 · 核心杠杆</b><h4>补齐两大基础设施</h4><p>完成洁净室 <code>lb=4</code> GF(2) 加载器编译器（消除 +7.3% 税并冲向 ~180 下界）与 <code>pub900</code> 词级反编译（ID-0146，攻克 +20,277 T 反向鸿沟）。</p></div>
+      <div class="road-card"><b class="step">PRIORITY 04 · 冲击前 10</b><h4>基于新父线路再冲刺</h4><p>在 33.40+ 新基线与自研基础设施之上，再发起新一轮设计冲刺，目标跨过前 20（33.474）与前 10（33.626）。</p></div>
+    </div>
+  </section>
+
+  <footer>
+    <span>quantum26 · experiment.html（纯中文精简版 · 2026-12-02）</span>
+    <span><a href="field-study.html">前往：进阶讲解与提分指南 →</a></span>
+  </footer>
+</div>
+
+<div class="tip" id="tip"></div>
+
+<script>
+// 1. Score history SVG chart
+const V=[
+  {v:5, d:'11-08',s:6.838, by:'loop',inv:13.62,dqi:10.18,dft:2.31,what:'首次三任务完整上传'},
+  {v:8, d:'11-09',s:8.041, by:'loop',inv:14.43,dqi:12.62,dft:2.86,what:'invsqrt 归一化 + dqi 去除法'},
+  {v:13,d:'11-10',s:11.333,by:'loop',inv:15.16,dqi:13.97,dft:6.87,what:'dfthcsos 8-bit 量化表'},
+  {v:15,d:'11-11',s:12.645,by:'loop',inv:15.16,dqi:13.97,dft:9.55,what:'dfthcsos π-规范与 AL λ 重拟合'},
+  {v:17,d:'11-12',s:20.429,by:'loop',inv:15.16,dqi:59.19,dft:9.55,what:'dqi 库内原地译码器 + 缺口前瞻'},
+  {v:19,d:'11-14',s:24.825,by:'pub', inv:26.38,dqi:58.92,dft:9.84,what:'采用公开 46Q invsqrt'},
+  {v:20,d:'11-15',s:25.072,by:'loop',inv:26.38,dqi:60.70,dft:9.84,what:'dqi 913→901 比特 (ID-0080)'},
+  {v:24,d:'11-19',s:25.730,by:'loop',inv:26.38,dqi:60.70,dft:10.77,what:'自研化学最佳 id0102_c46'},
+  {v:27,d:'11-21',s:26.293,by:'loop',inv:26.38,dqi:64.00,dft:10.77,what:'自研 dqi 最佳 id0135_frame (891Q)'},
+  {v:30,d:'11-25',s:33.240,by:'pub', inv:34.09,dqi:80.12,dft:13.45,what:'v30：三项公开前沿 + 0.007 mHa 安全权重'}
+];
+(function drawChart(){
+  const svg=document.getElementById('chart'),tip=document.getElementById('tip'),NS='http://www.w3.org/2000/svg';
+  const el=(t,a={},p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
+  const W=880,H=270,m={l:48,r:24,t:20,b:34};
+  const X=v=>m.l+(v-4)/(31-4)*(W-m.l-m.r);
+  const Y=y=>H-m.b-(y-0)/(37-0)*(H-m.t-m.b);
+  [0,10,20,30].forEach(y=>{
+    el('line',{x1:m.l,x2:W-m.r,y1:Y(y),y2:Y(y),stroke:'var(--line)','stroke-width':1},svg);
+    el('text',{x:m.l-8,y:Y(y)+4,'text-anchor':'end',fill:'var(--muted)','font-size':11,'font-family':'var(--mono)'},svg).textContent=y;
+  });
+  [{y:33.40,lbl:'12-01 公开前沿 33.40',c:'var(--sage)'},{y:35.05,lbl:'12-01 榜首 35.05',c:'var(--coral)'}].forEach(r=>{
+    el('line',{x1:m.l,x2:W-m.r,y1:Y(r.y),y2:Y(r.y),stroke:r.c,'stroke-dasharray':'5 4','stroke-width':1.3},svg);
+    el('text',{x:W-m.r-4,y:Y(r.y)-5,'text-anchor':'end',fill:r.c,'font-size':11,'font-weight':700},svg).textContent=r.lbl;
+  });
+  const pathD=V.map((p,i)=>(i?'L':'M')+X(p.v).toFixed(1)+','+Y(p.s).toFixed(1)).join(' ');
+  el('path',{d:pathD,fill:'none',stroke:'var(--ink)','stroke-width':2,'stroke-opacity':.75},svg);
+  V.forEach(p=>{
+    const cx=X(p.v),cy=Y(p.s),col=p.by==='pub'?'var(--pub)':'var(--loop)';
+    const c=el('circle',{cx,cy,r:p.v===30?6:4.5,fill:col,stroke:'var(--paper)','stroke-width':1.6,style:'cursor:pointer'},svg);
+    if([5,13,17,19,27,30].includes(p.v)){
+      el('text',{x:cx,y:cy-10,'text-anchor':p.v===30?'end':'middle',fill:'var(--ink)','font-size':11,'font-family':'var(--mono)','font-weight':p.v===30?700:500},svg).textContent=`v${p.v}·${p.s.toFixed(2)}`;
+    }
+    el('text',{x:cx,y:H-12,'text-anchor':'middle',fill:'var(--muted)','font-size':10,'font-family':'var(--mono)'},svg).textContent=p.d;
+    c.addEventListener('mouseenter',e=>{
+      tip.innerHTML=`<b>v${p.v} (${p.d}) · ${p.s.toFixed(3)}</b><br>${p.what}<br><span style="color:var(--muted)">invsqrt ${p.inv}× · dqi ${p.dqi}× · dfthcsos ${p.dft}×</span>`;
+      tip.style.opacity=1;
+      tip.style.left=Math.min(e.clientX+14,innerWidth-270)+'px';
+      tip.style.top=Math.max(10,e.clientY-20)+'px';
+    });
+    c.addEventListener('mouseleave',()=>tip.style.opacity=0);
+  });
+})();
+
+// 2. Latest experiments interactive panel
+const EXPS=[
+  {
+    when:'2026-12-02 · dfthcsos',kind:'',tag:'基础设施进行中',
+    title:'洁净室 lb=4 GF(2) 有线加载器编译器与 2,400 dead words 审计',
+    brief:'审计 pub405 发现 2,400 个无关输出槽，构建 emitter_lb4.py 消灭 +7.3% 编译器税（254→221→~180）。',
+    q:'能否用洁净室自研的 lb=4 有线编译器填平我方与公开加载器的 33 T/loader 差距（+7.3% 税），并逼近 ~180 的计数下界？',
+    steps:[
+      '用 <code>audit_loaders.py</code> 扫描 pub405 全部 15 个加载器，输出 <code>audit_pub405.json</code>，确认存在 <b>2,400 个 dead words</b>（可自由赋值的无关项）。',
+      '编写洁净室 <code>emitter_lb4.py</code>：将 1,219 个地址拆分为高位 <code>BANK = ADDR &gt;&gt; 4</code> 与低 4 位 <code>LOW = ADDR &amp; 15</code>。',
+      '用 <code>Lin</code> 类在 GF(2) 上实时跟踪所有比特的线性张成空间（优先用免费 CNOT/XOR），配合共享低位二次/高次与项基（<code>QUADS</code>、<code>LOW_ANDS</code>）并在 kickmix 中做 1,219 地址逐轨迹精确验证。'
+    ],
+    concl:[
+      '在消灭 +7.3% 编译器税之前，任何新拟合的化学表都要先倒贴 7.3%，因此该编译器是化学任务最高优先级基础设施。',
+      '将 221 压向 ~180 计数下界对应 9.4% T 成本缩减（总分上限 +3.3%）。'
+    ],
+    files:'lab/dfthcsos/designs/probes/loader_opt_2026-12-02/audit_loaders.py · emitter_lb4.py · audit_pub405.json'
+  },
+  {
+    when:'2026-12-01 · 排行榜',kind:'',tag:'全局策略',
+    title:'全榜 4,007 队快照：v30 排第 1,135 名，公开前沿升至 33.403',
+    brief:'116 队并列公开线 33.40293（第 75–192 名）；重采公开前沿即涨 ~1,000 名；榜首 35.04794。',
+    q:'v30（33.24048）在最新全榜处于什么位置？距离银牌、金牌与第 1 名分别差多少？',
+    steps:[
+      '升级 Kaggle CLI 至 2.2.5 并读取全榜：第 1 名 35.04794、第 10 名 33.62573、第 18 名（金牌线）33.47939、第 20 名 33.47378、第 75–192 名 33.40293（116 队并列）、第 200 名（银牌线）33.40289、第 400 名（铜牌线）33.32790、第 1,135 名 v30（33.24048）。',
+      '拆解 12-01 公开前沿涨幅：invsqrt 60,927→60,566（36Q，maoxin123，−0.59% 成本 = +0.20% 总分）；其余 +0.28% 总分来自更短化学加载器与 dqi 延迟相位修复。'
+    ],
+    concl:[
+      '33.240 到 33.403 虽然只差 +0.49% 总分（单任务 1.45% 成本），但中间挤了 1,058 支队伍，重采公开前沿直接值 950–1,060 个名次。',
+      '追击榜首 35.05（等效单任务砍 14.69%）必须靠结构性基础设施突破。'
+    ],
+    files:'experiment-progress.md'
+  },
+  {
+    when:'2026-12-01 · dqi',kind:'',tag:'ID-0145 诊断',
+    title:'C 级逐通道失败追踪：S-class vs F/R-class 与 1,310 T 盈亏线',
+    brief:'在 11 次官方抽样中剖析全部 13 个确定性失败 shot，明确 S-class 绝不能单修。',
+    q:'pub900 在 11 次抽样中的 13 个失败 shot 究竟由什么触发？加护栏的精确盈亏线是多少？',
+    steps:[
+      '本地 125 秒/次重放官方抽样，复现全部 13 个失败（4,0,1,4,0,0,0,1,0,0,3），确认全部 256/256 确定性失败、辅助位全清零、仅综合征出错。',
+      '编写 <code>trace_failshots.c</code> 与 <code>trace_by_lane.c</code>，对照 307 条通过的 law lane 逐条比对 312,246 条 CCX 记录。',
+      '按官方泊松 R 公式精确定价：每消除 1 次 fail/draw 的护栏盈亏线为 <b>~1,310 T</b>。'
+    ],
+    concl:[
+      'S-class（k≤17 必败）精确失效率 0.0790/draw = 101 T-eq，绝不可单独加护栏。',
+      'F/R 高权失败合计 0.91/draw（偶然零 GF(2¹²)/GF(2²⁴) 操作数）；仅当单一热点占 ≥0.36/draw 且护栏 ≤470 T、不破 60 辅助位上限时才修。',
+      'pub900 公榜 0 失败是哈希运气，新盐期望惩罚 0.42%（~1,330 T-eq），私榜必须按多盐实测失效率选型。'
+    ],
+    files:'lab/dqi/designs/probes/trace_2026-12-01/trace_failshots.c · trace_by_lane.c · lab/dqi/designs/2026-11-26_REVIEW.md'
+  },
+  {
+    when:'2026-12-01 · invsqrt',kind:'',tag:'全量审计',
+    title:'pub37 全量 313 万输入 C 模拟：Digit-Ring 与 33 旋转角审计',
+    brief:'8 线程 C 模拟器全量审计 3,133,452 个输入，确认 worst_x=252（99.947%）与 18.88 T-eq 上限。',
+    q:'pub37 的 33 个非 Clifford 旋转如何映射到 1/√x 的比特上？仅靠 LP 重优化旋转角还有多少空间？',
+    steps:[
+      '编写多线程 C 模拟器 <code>rot_ring.c</code> 与 <code>audit_all_x.c</code>，在全部 3,133,452 个输入上提取精确 Clifford/T 基础相位与 33 维旋转比特向量。',
+      '与官方 REPORT.json 逐位对齐：<code>worst_x=252</code>，<code>worst_ratio=0.9994718</code>，<code>min_margin=1.984e-12</code>。'
+    ],
+    concl:[
+      '33 个旋转集中在 8 根线（q0,q4,q23,q24,q26,q30,q35,q36），呈 4 组交错步长-4 递进的 Digit-Ring 结构。',
+      '即使算术误差降为 0，删减精细旋转的理论上限也仅 18.88 T-eq（1.15%），无法替代 36Q（60,566）或非镜像反计算。'
+    ],
+    files:'lab/invsqrt/designs/probes/rot_ring_2026-12-01/rot_ring.c · audit_all_x.c'
+  },
+  {
+    when:'2026-12-01 · dfthcsos',kind:'kill',tag:'常规 7b 撞墙',
+    title:'Colab GPU 7-bit 量化探针：平滑 sin²、直通 QAT 与逐层深度冻结',
+    brief:'三条常规 7-bit 量化路径均停在 37.39–68.54 mHa，证实 Givens 树会非线性放大浅层量化误差。',
+    q:'自研 GPU 拟合管线能否用平滑 sin²、直通 QAT 或按树深度逐层冻结补偿压出 ≤20 mHa 的 7-bit 化学表？',
+    steps:[
+      '运行 <code>exp4b_sin2_converge.py</code>（平滑 sin² 周期罚项）停在 <b>41.05 mHa</b>；<code>exp4c_true7bit.py</code>（真 7-bit QAT）停在 <b>37.39 mHa</b>。',
+      '运行 <code>exp5_depth_freeze_7bit.py</code>：从 13.40 mHa 的优秀连续解出发，按深度 0→5 逐层冻结并 L-BFGS 补偿。'
+    ],
+    concl:[
+      '深度冻结依次跳升：13.40 → 23.53 → 38.87 → 53.73 → 63.98 → <b>68.54 mHa</b>（N₇ = 4,518 mHa² vs 公开表 ≤187 mHa²）。',
+      '短期内应优先用 <code>emitter_lb4.py</code> 榨干现有 7-bit 表的加载器空间（+9.4% T 天花板）。'
+    ],
+    files:'lab/dfthcsos/designs/probes/colab_2026-12-01/exp5_depth_freeze_7bit.py · results/exp5_depth_freeze_summary.json'
+  },
+  {
+    when:'2026-11-26 · 设计轮',kind:'kill',tag:'双杀证伪',
+    title:'Loop v3 设计轮：invsqrt Q35 流式（ID-0143）与化学切分（ID-0144）证伪',
+    brief:'6 个智能体 76 分钟内在写电路前给出定量死因，避免数周无效算力投入。',
+    q:'在 v30 三项父线路上，能否找到足够跨进前 20 的单点结构改造？',
+    steps:[
+      'invsqrt ID-0143：<code>kwindow.py</code> 在 313 万输入上证明 k∈[0,10] 并集跨 35 位，双方向多 +10 行除法器（~+208 T vs Q=35 的 +94.1 T 预算）。',
+      'dfthcsos ID-0144：同种子同预算 1,800 步 L-BFGS 跑 (18,63,23) vs (9,127,46)，误差 79.21 vs 54.34 mHa（比值稳定 1.44×，过线需 ≤1.07×）。'
+    ],
+    concl:[
+      '两项高估价方案在写任何线路前均被定量证伪并记录重开条件。',
+      '直接促成项目转向 12 月的基础设施冲刺（lb=4 编译器与词级反编译）。'
+    ],
+    files:'lab/invsqrt/designs/2026-11-26_REVIEW.md · lab/dfthcsos/designs/2026-11-26_REVIEW.md'
+  },
+  {
+    when:'2026-11-25 · v30',kind:'win',tag:'已提交 v30',
+    title:'v30 上线 33.24048：三项公开父线路 + KKT 拐点 0.007 mHa 安全权重',
+    brief:'全量 L3 双盐验证通过；发现 error₂ 与 E_gap 反平行 KKT 边界，以 +0.0149% 代价换取 0.007 mHa 安全裕度。',
+    q:'如何在严格通过 L3 双盐验证并保留安全精度裕度的前提下，将三项公开前沿整合进 v30？',
+    steps:[
+      'invsqrt <code>pub37_6b592145</code>（200.5M shots 0 错，34.086×）与 dqi <code>pub900_6f78ecdd</code>（复现空盐 + 11 次多盐扫描）按 SHA-256 逐字节锁死过 L3。',
+      'ID-0141 对公开 7-bit 化学表重拟合权重，发现公开权重处 error₂ 与 E_gap 梯度反平行，选定 0.007 mHa 廉价拐点（+0.0149% λ_eff，249,511,025）。'
+    ],
+    concl:[
+      '公榜实测 33.24048，与本地预测 33.24042 精确到 5 位有效数字；Mac 与 Kaggle 浮点差仅 5e-13 Ha。',
+      '基于实测跨机误差将 L3 化学 error₂ 裕度门槛从 0.01 校准为 0.005 mHa。'
+    ],
+    files:'experiment-progress.md · lab/dfthcsos/candidates/id0141_pub405_safe'
+  }
+];
+
+const listEl=document.getElementById('tl-list'),pane=document.getElementById('detail-pane');
+listEl.innerHTML=EXPS.map((e,i)=>`<div class="ev ${e.kind}" data-i="${i}" tabindex="0" role="button"><div class="when">${e.when}</div><h3>${e.title}<span class="tag ${e.kind}">${e.tag}</span></h3><p>${e.brief}</p></div>`).join('');
+function openExp(i){
+  const e=EXPS[i];
+  document.querySelectorAll('.ev').forEach((n,j)=>n.classList.toggle('sel',j===i));
+  pane.innerHTML=`<div class="when" style="font:600 11px var(--mono);color:var(--muted)">${e.when}</div><h3>${e.title}</h3><h4>核心问题</h4><p>${e.q}</p><h4>实验过程与实测</h4><ol>${e.steps.map(x=>`<li>${x}</li>`).join('')}</ol><h4>关键结论</h4><ul>${e.concl.map(x=>`<li>${x}</li>`).join('')}</ul><div class="files">相关文件：${e.files}</div>`;
+}
+listEl.querySelectorAll('.ev').forEach((n,i)=>{
+  n.addEventListener('click',()=>openExp(i));
+  n.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();openExp(i)}});
+});
+openExp(0);
+
+// 3. Theme sync
+const tbtn=document.getElementById('theme-btn');
+function applyTheme(t){document.documentElement.dataset.theme=t;tbtn.textContent=t==='dark'?'☀ 浅色':'☾ 深色';try{localStorage.setItem('q26-theme',t)}catch(e){}}
+tbtn.addEventListener('click',()=>applyTheme(document.documentElement.dataset.theme==='dark'?'light':'dark'));
+try{const sv=localStorage.getItem('q26-theme');if(sv)applyTheme(sv)}catch(e){}
+</script>
+</body>
+</html>
