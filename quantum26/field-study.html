@@ -3,55 +3,63 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="quantum26 竞赛进阶讲解与学科地图：直击突破 33.24 → 33.40 → 35.05 的物理天花板、边际汇率、错误解剖、量化边界与布尔逻辑综合。">
-<title>quantum26 · 进阶讲解与提分指南</title>
+<meta name="description" content="容错可验证量子线路编译领域知识手册（进阶版）：覆盖 Clifford+T 资源模型、测量式反计算、KickMix 可验证理论、量子算术与旋转合成、DQI 与 GF(2^m) 塔式域可逆译码、DF-THC-SOS 光谱放大与 Givens 树、QROM 与 GF(2) 布尔乘法复杂度综合。">
+<title>quantum26 · 容错量子线路编译领域知识手册（进阶）</title>
 <style>
 :root{
-  font-family:Inter,ui-sans-serif,system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
   --mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
-  --bg:#f5f4ef;--paper:#fffefa;--soft:#efeee6;--ink:#24302d;--muted:#67736c;--line:#dcdcd0;
-  --sage:#6f8c79;--sage-deep:#4c6a57;--sage-pale:#e7eee8;
-  --coral:#c46d5e;--coral-pale:#f7e8e3;
-  --inv:#3b6e8c;--dqi:#8f568a;--dft:#4c7a57;
-  --shadow:0 14px 40px rgba(36,48,45,.06);
+  --serif:"Songti SC","Noto Serif CJK SC",Georgia,"Times New Roman",serif;
+  --bg:#f5f4ef;--paper:#fffefa;--soft:#efeee6;--soft2:#e8e7dd;--ink:#212c29;--muted:#5e6b64;--line:#d8d8cc;
+  --sage:#5e7d69;--sage-deep:#3f5d4b;--sage-pale:#e6efe8;
+  --coral:#c06253;--coral-pale:#f7e7e2;
+  --inv:#2f6484;--inv-pale:#e5eff5;
+  --dqi:#7e4b7a;--dqi-pale:#f2e8f1;
+  --dft:#3e6f4a;--dft-pale:#e6f0e8;
+  --qrom:#966224;--qrom-pale:#f5eee2;
+  --shadow:0 14px 40px rgba(33,44,41,.06);
 }
 :root[data-theme="dark"]{
   color-scheme:dark;
-  --bg:#181a19;--paper:#222524;--soft:#2b2f2d;--ink:#ecefed;--muted:#a4aea8;--line:#3b413e;
-  --sage:#96b29f;--sage-deep:#b2cab9;--sage-pale:#2a352f;
-  --coral:#df9384;--coral-pale:#3a2b28;
-  --inv:#7ab4d6;--dqi:#cfa0cb;--dft:#8fc49c;
-  --shadow:0 14px 40px rgba(0,0,0,.25);
+  --bg:#161817;--paper:#202322;--soft:#282c2a;--soft2:#303533;--ink:#ecefed;--muted:#a1aca6;--line:#39403d;
+  --sage:#92b29d;--sage-deep:#b5ceb9;--sage-pale:#26322b;
+  --coral:#e09080;--coral-pale:#3a2825;
+  --inv:#7ab4d6;--inv-pale:#223039;
+  --dqi:#cfa0cb;--dqi-pale:#322631;
+  --dft:#8fc49c;--dft-pale:#243328;
+  --qrom:#ddb174;--qrom-pale:#362d20;
+  --shadow:0 14px 40px rgba(0,0,0,.28);
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:84px}
-body{margin:0;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.78}
+body{margin:0;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.8}
 a{color:inherit}
 button,input,select{font:inherit}
-code{font-family:var(--mono);font-size:.9em;background:var(--soft);padding:1px 5px;border-radius:5px;border:1px solid var(--line)}
+code{font-family:var(--mono);font-size:.88em;background:var(--soft);padding:1px 6px;border-radius:5px;border:1px solid var(--line)}
+sub,sup{font-size:.75em;line-height:0}
 
 .top-progress{position:fixed;inset:0 0 auto;height:3px;z-index:60}
-.top-progress span{display:block;height:100%;width:0;background:var(--coral)}
+.top-progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--sage),var(--coral))}
 
 .topbar{position:sticky;top:0;z-index:40;height:64px;padding:0 max(20px,calc((100vw - 1440px)/2 + 20px));display:flex;align-items:center;justify-content:space-between;gap:16px;background:color-mix(in srgb,var(--paper) 92%,transparent);border-bottom:1px solid var(--line);backdrop-filter:blur(14px)}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:750;letter-spacing:-.02em}
-.brand-mark{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--sage);color:#fff;font:700 16px Georgia,serif}
+.brand-mark{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--sage);color:#fff;font:700 16px var(--serif)}
 .brand-sub{padding-left:10px;border-left:1px solid var(--line);color:var(--muted);font-size:12px;font-weight:500}
 .top-nav{display:flex;align-items:center;gap:8px}
-.top-nav a,.top-nav button{border:1px solid var(--line);border-radius:999px;padding:6px 13px;background:var(--paper);color:var(--ink);text-decoration:none;cursor:pointer;font-size:12px}
+.top-nav a,.top-nav button{border:1px solid var(--line);border-radius:999px;padding:6px 13px;background:var(--paper);color:var(--ink);text-decoration:none;cursor:pointer;font-size:12px;transition:border-color .15s}
 .top-nav a.primary{background:var(--coral-pale);border-color:var(--coral);color:var(--coral);font-weight:700}
 .top-nav a:hover,.top-nav button:hover{border-color:var(--sage)}
 
-.layout{max-width:1440px;margin:0 auto;padding:30px 20px 80px;display:grid;grid-template-columns:236px minmax(0,1fr);gap:30px;align-items:start}
-.sidebar{position:sticky;top:86px;max-height:calc(100vh - 104px);overflow:auto;padding-right:4px}
+.layout{max-width:1440px;margin:0 auto;padding:28px 20px 84px;display:grid;grid-template-columns:252px minmax(0,1fr);gap:30px;align-items:start}
+.sidebar{position:sticky;top:84px;max-height:calc(100vh - 100px);overflow:auto;padding-right:6px}
 .sidebar-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
-.sidebar-head b{font-size:15px}
+.sidebar-head b{font-size:14.5px}
 .sidebar-head span{font-size:11px;color:var(--muted)}
 .search-wrap{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;background:var(--paper);padding:7px 10px;margin-bottom:12px;color:var(--muted)}
 .search-wrap input{width:100%;border:0;outline:0;background:transparent;color:var(--ink);font-size:12px}
 .nav-list{display:grid;gap:3px}
-.nav-link{display:flex;align-items:baseline;gap:8px;padding:7px 9px;border-left:2px solid transparent;border-radius:0 8px 8px 0;text-decoration:none;color:var(--muted);font-size:12.5px;line-height:1.4}
-.nav-link span{font-family:var(--mono);font-size:10.5px;color:var(--coral)}
+.nav-link{display:flex;align-items:baseline;gap:8px;padding:7px 10px;border-left:2px solid transparent;border-radius:0 8px 8px 0;text-decoration:none;color:var(--muted);font-size:12.5px;line-height:1.4;transition:background .15s,color .15s}
+.nav-link span{font-family:var(--mono);font-size:10.5px;color:var(--coral);flex:0 0 auto}
 .nav-link:hover,.nav-link.active{color:var(--ink);background:var(--sage-pale);border-left-color:var(--sage)}
 .side-foot{margin-top:18px;padding-top:12px;border-top:1px solid var(--line);font-size:11px;color:var(--muted);display:grid;gap:6px}
 .side-bar{height:4px;background:var(--line);border-radius:4px;overflow:hidden}
@@ -60,86 +68,116 @@ code{font-family:var(--mono);font-size:.9em;background:var(--soft);padding:1px 5
 .main{min-width:0}
 .hero{padding:34px 38px;border:1px solid var(--line);border-radius:20px;background:var(--paper);box-shadow:var(--shadow);margin-bottom:20px}
 .eyebrow{font:700 11px/1.3 var(--mono);letter-spacing:.12em;color:var(--coral);text-transform:uppercase;margin:0 0 10px}
-.hero h1{margin:0;font-size:clamp(30px,4vw,46px);line-height:1.18;letter-spacing:-.04em}
+.hero h1{margin:0;font-size:clamp(28px,3.8vw,44px);line-height:1.2;letter-spacing:-.035em}
 .hero h1 em{color:var(--sage-deep);font-style:normal}
-.hero p.lead{color:var(--muted);font-size:14.5px;max-width:780px;margin:14px 0 18px}
-.kpi-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.kpi{padding:13px 15px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}
-.kpi span{display:block;font-size:11px;color:var(--muted)}
-.kpi strong{display:block;font-size:21px;color:var(--coral);margin:3px 0 2px;font-variant-numeric:tabular-nums}
-.kpi small{font-size:11px;color:var(--muted)}
+.hero p.lead{color:var(--muted);font-size:14.5px;max-width:860px;margin:14px 0 18px}
+.prereq-bar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.p-card{padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}
+.p-card span{display:block;font:700 10.5px/1.2 var(--mono);color:var(--coral);letter-spacing:.06em;text-transform:uppercase}
+.p-card strong{display:block;font-size:14.5px;color:var(--ink);margin:4px 0 2px}
+.p-card small{font-size:12px;color:var(--muted);line-height:1.45;display:block}
 
-.card-sec{scroll-margin-top:84px;margin:0 0 18px;padding:30px 34px;background:var(--paper);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+.card-sec{scroll-margin-top:84px;margin:0 0 20px;padding:32px 36px;background:var(--paper);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+.card-sec.accent-top{border-left:3px solid var(--coral)}
 .card-sec.accent-inv{border-left:3px solid var(--inv)}
 .card-sec.accent-dqi{border-left:3px solid var(--dqi)}
 .card-sec.accent-dft{border-left:3px solid var(--dft)}
-.card-sec.accent-top{border-left:3px solid var(--coral)}
+.card-sec.accent-qrom{border-left:3px solid var(--qrom)}
 .kicker{font:700 10.5px/1.2 var(--mono);letter-spacing:.14em;color:var(--coral);text-transform:uppercase}
-.card-sec h2{margin:6px 0 6px;font-size:24px;letter-spacing:-.03em;line-height:1.35}
-.card-sec .summary{margin:0 0 20px;color:var(--muted);font-size:13.5px}
-.card-sec h3{margin:24px 0 8px;font-size:16.5px;letter-spacing:-.015em}
-.card-sec h3:first-of-type{margin-top:4px}
-.card-sec p{margin:8px 0}
+.card-sec h2{margin:6px 0 6px;font-size:24px;letter-spacing:-.025em;line-height:1.32}
+.card-sec .summary{margin:0 0 18px;color:var(--muted);font-size:13.5px}
+.card-sec h3{margin:26px 0 10px;font-size:17px;letter-spacing:-.015em;padding-bottom:6px;border-bottom:1px dashed var(--line)}
+.card-sec h3:first-of-type{margin-top:10px}
+.card-sec h4{margin:16px 0 6px;font-size:14.5px;color:var(--sage-deep)}
+.card-sec p{margin:9px 0}
 .card-sec ul,.card-sec ol{margin:8px 0;padding-left:20px}
 .card-sec li{margin:6px 0}
 
 .tag-row{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
 .tag{font:700 11px/1.3 var(--mono);padding:3px 10px;border-radius:999px;background:var(--sage-pale);color:var(--sage-deep)}
+.tag.inv{background:var(--inv-pale);color:var(--inv)}
+.tag.dqi{background:var(--dqi-pale);color:var(--dqi)}
+.tag.dft{background:var(--dft-pale);color:var(--dft)}
+.tag.qrom{background:var(--qrom-pale);color:var(--qrom)}
 .tag.warn{background:var(--coral-pale);color:var(--coral)}
-.formula{overflow-x:auto;margin:12px 0;padding:12px 14px;border-radius:10px;background:var(--soft);text-align:center;font-family:var(--mono);font-size:14.5px;font-weight:600}
-.callout{margin:14px 0;padding:13px 16px;border-radius:0 10px 10px 0;border-left:3px solid var(--sage);background:var(--sage-pale);font-size:14px}
+
+.formula{overflow-x:auto;margin:13px 0;padding:13px 16px;border-radius:10px;background:var(--soft);border:1px solid var(--line);text-align:center;font-family:var(--mono);font-size:14px;font-weight:600;line-height:1.65}
+.formula .subnote{display:block;margin-top:5px;font-family:inherit;font-size:12px;font-weight:400;color:var(--muted)}
+.callout{margin:15px 0;padding:14px 17px;border-radius:0 11px 11px 0;border-left:3px solid var(--sage);background:var(--sage-pale);font-size:14px}
 .callout.warn{border-left-color:var(--coral);background:var(--coral-pale)}
+.callout.thm{border-left-color:var(--inv);background:var(--inv-pale)}
 .callout b{color:var(--sage-deep)}
 .callout.warn b{color:var(--coral)}
+.callout.thm b{color:var(--inv)}
+
+.fig-box{margin:16px 0;padding:16px 18px 12px;border:1px solid var(--line);border-radius:14px;background:var(--soft)}
+.fig-box svg{display:block;width:100%;height:auto;max-height:310px}
+.fig-cap{margin-top:10px;font-size:12.5px;color:var(--muted);line-height:1.55}
+.fig-cap b{color:var(--ink)}
 
 .grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}
 .grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
-.mini{padding:15px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}
-.mini h4{margin:4px 0 6px;font-size:15px}
-.mini p{margin:4px 0 0;font-size:13px;color:var(--muted)}
-.mini .mtag{font:700 10.5px/1.2 var(--mono);color:var(--coral)}
+.mini{padding:15px 16px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}
+.mini h4{margin:5px 0 7px;font-size:15px;color:var(--ink)}
+.mini p{margin:5px 0 0;font-size:13px;color:var(--muted);line-height:1.65}
+.mini p b{color:var(--ink)}
+.mini .mtag{font:700 10.5px/1.2 var(--mono);color:var(--coral);letter-spacing:.05em}
 
 .tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:11px;margin:14px 0}
-table{width:100%;border-collapse:collapse;font-size:13px;min-width:540px}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:560px}
 th{background:var(--soft);color:var(--sage-deep);font-weight:700;text-align:left}
 th,td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
 tr:last-child td{border-bottom:0}
 td.num{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
 
-.lab-box{border:1px solid var(--line);border-radius:14px;background:var(--soft);padding:18px}
-.lab-btns{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 16px}
-.lab-btn{border:1px solid var(--line);border-radius:999px;padding:6px 13px;background:var(--paper);color:var(--ink);cursor:pointer;font-size:12px}
-.lab-btn.active{border-color:var(--sage-deep);background:var(--sage-pale);color:var(--sage-deep);font-weight:700}
-.lab-out{display:grid;grid-template-columns:1.1fr 1fr;gap:20px;padding-top:16px;border-top:1px solid var(--line)}
-.lab-score{font-size:24px;font-weight:750;color:var(--coral);font-variant-numeric:tabular-nums;margin:4px 0}
-.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:11px;font-weight:700}
-.badge.pass{background:var(--sage-pale);color:var(--sage-deep)}
-.badge.kill{background:var(--coral-pale);color:var(--coral)}
-.bars{display:grid;align-content:center;gap:12px}
-.bar-row{display:grid;grid-template-columns:56px 1fr 56px;align-items:center;gap:8px;font-size:12px}
-.bar-row b{text-align:right;font-family:var(--mono)}
-.track{height:8px;border-radius:8px;background:var(--line);overflow:hidden}
-.track span{display:block;height:100%;background:var(--sage);transition:width .25s}
-#bar-total{background:var(--coral)}
+.derivation{margin:12px 0;border:1px solid var(--line);border-radius:12px;background:var(--soft);overflow:hidden}
+.derivation summary{cursor:pointer;padding:11px 15px;font-weight:650;font-size:13.5px;color:var(--sage-deep);list-style:none;display:flex;justify-content:space-between;align-items:center}
+.derivation summary::-webkit-details-marker{display:none}
+.derivation[open] summary{border-bottom:1px dashed var(--line)}
+.derivation .deriv-body{padding:12px 16px 14px;font-size:13.5px;color:var(--muted)}
+.derivation .deriv-body p{margin:6px 0}
+.derivation .deriv-body b{color:var(--ink)}
+
+/* Interactive Theory Lab */
+.lab-shell{border:1px solid var(--line);border-radius:14px;background:var(--soft);overflow:hidden}
+.lab-tabs{display:flex;flex-wrap:wrap;border-bottom:1px solid var(--line);background:var(--soft2)}
+.lab-tab{border:0;background:transparent;color:var(--muted);padding:11px 16px;cursor:pointer;font-size:13px;font-weight:600;border-bottom:2px solid transparent;transition:color .15s,border-color .15s}
+.lab-tab:hover{color:var(--ink)}
+.lab-tab.active{color:var(--ink);border-bottom-color:var(--coral);background:var(--soft)}
+.lab-pane{display:none;padding:20px 22px}
+.lab-pane.active{display:block}
+.lab-grid{display:grid;grid-template-columns:1fr 1.15fr;gap:22px;align-items:start}
+.ctrl-list{display:grid;gap:14px}
+.ctrl label{display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px;color:var(--ink)}
+.ctrl label b{font-family:var(--mono);color:var(--coral)}
+.ctrl input[type="range"]{width:100%;accent-color:var(--coral);cursor:pointer}
+.ctrl small{display:block;font-size:11.5px;color:var(--muted);margin-top:3px}
+.metric-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.m-box{padding:11px 13px;border:1px solid var(--line);border-radius:10px;background:var(--paper)}
+.m-box span{display:block;font-size:11px;color:var(--muted)}
+.m-box strong{display:block;font-size:19px;font-family:var(--mono);color:var(--coral);margin-top:2px;font-variant-numeric:tabular-nums}
+.m-box strong.good{color:var(--sage-deep)}
+.lab-svg-wrap{border:1px solid var(--line);border-radius:10px;background:var(--paper);padding:10px 12px}
+.lab-svg-wrap svg{display:block;width:100%;height:auto}
+.lab-insight{margin-top:10px;font-size:13px;color:var(--muted);line-height:1.6}
+.lab-insight b{color:var(--ink)}
 
 .quiz-list{display:grid;gap:10px}
 .quiz-item{padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}
 .quiz-item summary{cursor:pointer;font-weight:650;font-size:14px;list-style:none;display:flex;justify-content:space-between;gap:12px}
 .quiz-item summary::-webkit-details-marker{display:none}
 .quiz-item summary span.qnum{font-family:var(--mono);color:var(--coral);margin-right:8px}
-.quiz-item .ans{margin:10px 0 0;padding-top:10px;border-top:1px dashed var(--line);font-size:13.5px;color:var(--muted)}
+.quiz-item .ans{margin:10px 0 0;padding-top:10px;border-top:1px dashed var(--line);font-size:13.5px;color:var(--muted);line-height:1.72}
+.quiz-item .ans b{color:var(--ink)}
 
-details.basics-fold{margin:22px 0 12px;border:1px dashed var(--line);border-radius:16px;background:var(--paper);overflow:hidden}
-details.basics-fold>summary{cursor:pointer;list-style:none;padding:18px 24px;font-weight:700;font-size:14px;color:var(--muted);display:flex;justify-content:space-between;align-items:center}
-details.basics-fold>summary::-webkit-details-marker{display:none}
-details.basics-fold>summary:hover{color:var(--ink);background:var(--soft)}
-details.basics-fold[open]>summary{border-bottom:1px solid var(--line);color:var(--ink)}
-.basics-body{padding:18px 24px 22px}
+.ref-list{display:grid;gap:8px;margin-top:12px}
+.ref-item{padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--soft);font-size:13px}
+.ref-item .rcat{display:inline-block;font:700 10.5px/1.2 var(--mono);padding:2px 7px;border-radius:6px;background:var(--paper);border:1px solid var(--line);color:var(--coral);margin-right:8px}
 
 .hidden{display:none!important}
-footer{margin-top:24px;padding:16px 4px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--muted)}
-@media(max-width:960px){.layout{grid-template-columns:1fr}.sidebar{display:none}.kpi-strip{grid-template-columns:repeat(2,1fr)}.grid-3,.lab-out{grid-template-columns:1fr}}
-@media(max-width:560px){.kpi-strip,.grid-2{grid-template-columns:1fr}.hero,.card-sec{padding:22px 18px}.brand-sub{display:none}}
+footer{margin-top:26px;padding:16px 4px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--muted)}
+@media(max-width:980px){.layout{grid-template-columns:1fr}.sidebar{display:none}.prereq-bar{grid-template-columns:repeat(2,1fr)}.grid-3,.lab-grid{grid-template-columns:1fr}}
+@media(max-width:560px){.prereq-bar,.grid-2,.metric-grid{grid-template-columns:1fr}.hero,.card-sec{padding:22px 18px}.brand-sub{display:none}}
 </style>
 <link rel="stylesheet" href="../competition-book.css">
 </head>
@@ -147,27 +185,26 @@ footer{margin-top:24px;padding:16px 4px;display:flex;justify-content:space-betwe
 <div class="shelf-navigation" role="navigation" aria-label="书籍导航"><a class="close-book" href="../?close=quantum26">‹ 合上书</a> <a href="experiment.html">实验进展</a></div>
 <div class="top-progress"><span id="prog"></span></div>
 <header class="topbar">
-  <a class="brand" href="#top"><span class="brand-mark">Q</span><span>quantum26 · 进阶讲解</span><span class="brand-sub">field-study · 2026-12-02</span></a>
+  <a class="brand" href="#top"><span class="brand-mark">Q</span><span>quantum26 · 领域知识手册</span><span class="brand-sub">Field Study · 进阶学科体系</span></a>
   <div class="top-nav">
-    <a class="primary" href="experiment.html">切换到：最新实验进展 →</a>
+    <a class="primary" href="experiment.html">切换到：竞赛实验与进展 →</a>
     <button id="theme-btn" type="button">☀ 浅色</button>
   </div>
 </header>
 
 <div class="layout" id="top">
   <aside class="sidebar">
-    <div class="sidebar-head"><b>进阶目录</b><span id="sec-count">8 个核心模块</span></div>
-    <label class="search-wrap"><span>⌕</span><input id="search" type="search" placeholder="搜索瓶颈 / 汇率 / 概念"></label>
+    <div class="sidebar-head"><b>领域知识目录</b><span id="sec-count">8 个核心模块</span></div>
+    <label class="search-wrap"><span>⌕</span><input id="search" type="search" placeholder="搜索定理 / 算法 / 代数概念"></label>
     <nav class="nav-list" id="nav-list">
-      <a class="nav-link" href="#economics"><span>01</span>提分经济学与天花板</a>
-      <a class="nav-link" href="#invsqrt"><span>02</span>invsqrt：36Q 与路由墙</a>
-      <a class="nav-link" href="#dqi"><span>03</span>dqi：失败物理与反向鸿沟</a>
-      <a class="nav-link" href="#dfthcsos"><span>04</span>dfthcsos：7-bit 与编译器税</a>
-      <a class="nav-link" href="#specialties"><span>05</span>五门进阶专攻地图</a>
-      <a class="nav-link" href="#review-rules"><span>06</span>验证阶梯与审稿铁律</a>
-      <a class="nav-link" href="#lab"><span>07</span>交互盈亏推演实验室</a>
-      <a class="nav-link" href="#quiz"><span>08</span>进阶审稿自测题</a>
-      <a class="nav-link" href="#basics"><span>附</span>核心基础速查（折叠）</a>
+      <a class="nav-link" href="#foundations"><span>01</span>容错模型、MBU 与可验证性</a>
+      <a class="nav-link" href="#arithmetic"><span>02</span>量子算术与旋转门合成</a>
+      <a class="nav-link" href="#dqi-algebra"><span>03</span>DQI、有限域与可逆 RS 译码</a>
+      <a class="nav-link" href="#chemistry"><span>04</span>量子化学块编码与 DF-THC-SOS</a>
+      <a class="nav-link" href="#qrom-synthesis"><span>05</span>QROM 与 GF(2) 乘法复杂度</a>
+      <a class="nav-link" href="#field-map"><span>06</span>交叉学科图谱与经典文献</a>
+      <a class="nav-link" href="#theory-lab"><span>07</span>交互式原理与缩放律实验台</a>
+      <a class="nav-link" href="#quiz"><span>08</span>核心原理深度自测</a>
     </nav>
     <div class="side-foot">
       <span>阅读进度 · <b id="prog-txt">0%</b></span>
@@ -177,308 +214,1050 @@ footer{margin-top:24px;padding:16px 4px;display:flex;justify-content:space-betwe
 
   <main class="main">
     <section class="hero">
-      <p class="eyebrow">FRONTIER STUDY GUIDE · PURE CHINESE · UPDATED 2026-12-02</p>
-      <h1>跳过冗余入门，<br><em>直击 33.24 → 35.05 提分瓶颈。</em></h1>
-      <p class="lead">本页合并了原有的学习笔记、学习路线、学科地图与图解手册，剔除了重复的量子入门科普，直接聚焦当前阶段真正决定分数的进阶工程与数学：边际汇率、流式 k-shift 路由墙、泊松 R-成本盈亏线、非镜像反向鸿沟、7-bit 噪声地板、KKT 反平行边界与 lb=4 布尔逻辑综合。</p>
-      <div class="kpi-strip">
-        <div class="kpi"><span>当前提交 v30</span><strong>33.24048</strong><small>第 1,135 / 4,007 名（12-01）</small></div>
-        <div class="kpi"><span>公开前沿集合</span><strong>33.40293</strong><small>第 75–192 名（重采涨 ~1,000 名）</small></div>
-        <div class="kpi"><span>前 20 / 金牌线</span><strong>33.47939</strong><small>单任务需再砍 ~2.1% 成本</small></div>
-        <div class="kpi"><span>榜单第 1 名</span><strong>35.04794</strong><small>单任务等效砍 14.69% 成本</small></div>
+      <p class="eyebrow">DOMAIN STUDY HANDBOOK · FAULT-TOLERANT VERIFIABLE QUANTUM COMPILATION</p>
+      <h1>剔除入门科普，<br><em>构建容错量子编译的进阶学科体系。</em></h1>
+      <p class="lead">本手册假定读者已具备基础线性代数、布尔逻辑与基本量子门（X/Z/H/CNOT/Toffoli）常识，刻意跳过薛定谔方程、布洛赫球、量子纠缠科普与物理硬件细节，系统梳理<strong>可验证容错量子线路编译</strong>背后的五大核心学科：可逆计算与测量式反计算理论、定点量子算术与门合成、DQI 与特征 2 有限域代数译码、分子哈密顿量块编码与光谱放大、以及面向 QROM 的 <code>GF(2)</code> 布尔乘法复杂度综合。（具体竞赛版本与实验日志请见右侧 <a href="experiment.html" style="text-decoration:underline">experiment.html</a>。）</p>
+      <div class="prereq-bar">
+        <div class="p-card"><span>CORE PILLAR I</span><strong>容错架构与可验证性</strong><small>Clifford+T 体积、Logical-AND / MBU、KickMix 单项式群与 2√ε 迹距离界</small></div>
+        <div class="p-card"><span>CORE PILLAR II</span><strong>量子算术与门合成</strong><small>CDKM/Gidney/CSA、有符号 Horner 与原地开方、Mixed-Fallback 合成</small></div>
+        <div class="p-card"><span>CORE PILLAR III</span><strong>有限域与可逆译码</strong><small>DQI 傅里叶对偶、GF(2ᵐ) 塔式域求逆、EEA / BM / Schur 与 Bézout 消逆</small></div>
+        <div class="p-card"><span>CORE PILLAR IV–V</span><strong>化学块编码与布尔综合</strong><small>SOS 光谱放大、DF-THC 与 Givens 树、ANF 乘法复杂度与双线性配对 QROM</small></div>
       </div>
     </section>
 
-    <!-- 01 -->
-    <section class="card-sec accent-top searchable" id="economics">
-      <div class="kicker">MODULE 01 · ECONOMICS &amp; CEILINGS</div>
-      <h2>提分经济学：几何平均换算与三任务硬天花板</h2>
-      <p class="summary">从 1× 到 25× 靠换大算法；从 33.24 往上冲，靠的是在紧约束边界上算清每一份成本的边际汇率与理论上限。</p>
-      <div class="formula">Score = (R_invsqrt · R_dqi · R_dfthcsos)^(1/3)　⇒　单任务成本砍 3% ≈ 总分涨 1%</div>
-      <div class="tbl-wrap"><table>
-        <thead><tr><th>任务</th><th>v30 基线</th><th>核心边际汇率</th><th>实测天花板（单任务）</th><th>我方工具链相对公开前沿的缺口</th></tr></thead>
-        <tbody>
-          <tr>
-            <td><b>invsqrt</b></td>
-            <td class="num">60,927.55 (34.09×)<br>Q=37, C=1,646.7</td>
-            <td>1 qubit = <b>44.5 T-eq</b> (2.70%)<br>零误差旋转裕度上限 = 18.88 T-eq</td>
-            <td>公开已达 36Q / 60,566 (−0.59%)<br>镜像反计算占 41.5% (700.3 T)</td>
-            <td>无自有 37Q/36Q 生成器；公开已推进至 36 比特</td>
-          </tr>
-          <tr>
-            <td><b>dqi</b></td>
-            <td class="num">3.050e11 (80.12×)<br>Q=900, T=316,123</td>
-            <td>1 qubit ≈ <b>700 T</b> (0.22%)<br>1 fail/draw ≈ <b>1,310 T</b> (0.42%)</td>
-            <td>反向阶段多 <b>20,277 T</b> (6.4%，总分上限 +2.2%)<br>新盐失败惩罚上限 0.42%</td>
-            <td>自研生成器 T=403,806 vs 316,123（但窄 9Q：891 vs 900）</td>
-          </tr>
-          <tr>
-            <td><b>dfthcsos</b></td>
-            <td class="num">2.495e8 (13.45×)<br>Q=405, T=13,130</td>
-            <td>15 加载器 × ΔT<br>λ_eff 距下界仅剩 <b>0.27%</b>（已榨干）</td>
-            <td>加载器 221 vs 计数下界 ~180 (<b>9.4% T</b>，总分上限 +3.3%)</td>
-            <td>自研加载器 ~254 vs 公开 221 (<b>+7.3% 编译器税</b>)；自有 7-bit 拟合未过线</td>
-          </tr>
-        </tbody>
-      </table></div>
-      <div class="callout"><b>进阶第一铁律：先算天花板与盈亏线，再写代码。</b>任何改动必须同时满足：(1) 理论天花板大于目标缺口（优化 λ_eff 最多省 0.27%，救不了 2% 的缺口）；(2) 净收益跨过边际汇率（dqi 护栏若花 1,000 T 只消除 0.3 fail/draw，就是净亏）。</div>
-    </section>
+    <!-- ==================== MODULE 01 ==================== -->
+    <section class="card-sec accent-top searchable" id="foundations">
+      <div class="kicker">MODULE 01 · FAULT-TOLERANT MODEL, UNCOMPUTATION &amp; VERIFIABILITY</div>
+      <h2>容错资源模型、测量式反计算与 KickMix 可验证理论</h2>
+      <p class="summary">理解为什么容错量子编译的核心矛盾是“非 Clifford 门数 × 逻辑比特宽度”的时空体积，以及为什么一类庞大的经典算术子程序可以在经典机上获得严格量子正确性保证。</p>
+      <div class="tag-row"><span class="tag">Clifford+T 层次</span><span class="tag">Bennett Pebbling</span><span class="tag">Logical-AND / MBU</span><span class="tag">2√ε 相干误差定理</span><span class="tag">Clopper–Pearson 界</span></div>
 
-    <!-- 02 -->
-    <section class="card-sec accent-inv searchable" id="invsqrt">
-      <div class="kicker">MODULE 02 · INVSQRT FRONTIER</div>
-      <h2>invsqrt 进阶：37→36→35 比特前沿、Digit-Ring 与 k-Shift 路由墙</h2>
-      <p class="summary">为什么流式不存商数（ID-0143）必然撞墙，36 比特的精确预算，以及 12-01 全量 313 万输入 C 模拟的结论。</p>
-      <div class="tag-row"><span class="tag">1Q = 44.5 T-eq (2.70%)</span><span class="tag warn">ID-0143 证伪</span><span class="tag">公开前沿: 36Q / 60,566</span></div>
-
-      <h3>1. 为什么 Q=35 流式不存商数必然失败：k-Shift 绝对帧路由墙</h3>
+      <h3>1.1 容错时代的资源度量：为什么 Clifford “免费” 而 Toffoli / T 昂贵？</h3>
+      <p>在物理噪声远高于算法深度阈值的量子计算机上，大规模算法运行于<strong>量子纠错码（如表面码 Surface Code）编码的逻辑比特</strong>之上。根据 Eastin–Knill 定理，没有任何量子纠错码能同时以简单横截（transversal）方式实现通用门集：</p>
       <ul>
-        <li><b>编译期固定角 vs 量子移位量 k：</b>每个 <code>Z_POW</code> 旋转角在编译期固定，但归一化商数第 i 位相对数字的绝对位权是 <code>2^(k − 11 − i)</code>，其中归一化指数 <code>k ∈ [0, 10]</code> 是<b>量子叠加值</b>。</li>
-        <li><b>35 位窗口并集（全量 3,133,452 输入验证）：</b>单个 x 只需 24–25 位商数，但所有 k 的并集覆盖 <code>2⁻¹ .. 2⁻³⁵</code> 共 <b>35 个绝对位置</b>。因 k 是量子态，线路不能跳过行，必须每方向多跑 <b>+10 行除法器</b>。</li>
-        <li><b>盈亏击穿：</b>双方向 +10 行约需 <b>~+208 Toffoli</b>，远超 Q 37→35 的盈亏预算 <code>+94.1 T-eq</code>（即使压到每行 5 T 仍亏）。因此 `pub37` 先存商数再用 97 T 做桶形 k-移位，比流式绝对帧便宜一倍以上。</li>
+        <li><b>Clifford 门（H, S, X, Z, CNOT, CZ）与泡利基测量：</b>可在表面码上通过横截操作或晶格手术（Lattice Surgery）直接实现，时空开销低，在算法级资源估算中通常计为 <b>0 成本</b>。</li>
+        <li><b>非 Clifford 门（T, Toffoli / CCX, CCZ, 任意旋转 Z<sup>α</sup>）：</b>无法横截实现，必须依赖专门的<strong>魔态蒸馏工厂（Magic State Distillation Factory）</strong>离线提纯 |T⟩ 或 |CCZ⟩ 魔法态，再通过态注入（State Injection）消耗到主电路中。工厂占用了整机相当比例的物理比特与运行时间。</li>
+        <li><b>1 Toffoli = 4 T 的催化等价：</b>教科书里标准 Toffoli 分解需要 7 个 T 门，但在容错架构下，Jones (2013) 与 Gidney–Fowler (2019) 证明可以直接蒸馏 |CCZ⟩ 态（其代价约为 4 个 T 态，或配合临时清洁位用 4 个 T 门实现逻辑与）。因此在现代容错编译中，通用换算率为 <code>C = Toffolis + T / 4</code>。</li>
+        <li><b>时空体积（Spacetime Volume）的三种形式：</b>逻辑比特数 <code>Q</code> 决定芯片面积（空间），非 Clifford 门数 <code>T</code> 或 <code>C</code> 决定运行时间（时间）。不同算法瓶颈对应不同乘积结构：通用子程序为 <code>Q · C</code>；当空间引发码距增长或布线拥塞时呈 <code>R · Q² · T</code>（宽度平方惩罚）；而在量子相位估计/块编码中，还需乘以迭代查询放大倍数 <code>λ<sub>eff</sub> · T · Q</code>。</li>
       </ul>
-      <div class="callout warn"><b>重开条件（Reopen Line）：</b>除非找到把 k-路由压到双方向每行 <b>&lt; 5 Toffoli</b> 的新构造，否则“不存商数流式旋转”一律直接证伪。</div>
 
-      <h3>2. 37 → 36 比特的硬门槛与 329 段峰值占用</h3>
-      <p>降到 <b>Q=36</b> 允许的成本增量为 <code>+45.7 T-eq</code>（即 <code>C ≤ 1,692.4</code>）。全周期线占用普查显示 `pub37` 有 <b>329 段（9,874 拍）</b>处于 37 线满载，横跨 normalize（59 拍）、phase、divider clean、product undo 与 normalize undo（353 拍）。公开前沿（maoxin123）已实现 <b>36 比特 60,566</b>（−0.59% 成本，+0.20% 总分）。</p>
-
-      <h3>3. Digit-Ring 与全量 313 万输入 LP 审计（12-01 探针）</h3>
-      <p>12-01 的多线程 C 模拟器（<code>rot_ring.c</code> / <code>audit_all_x.c</code>）在全部 3,133,452 个输入上审计了 33 个非 Clifford 旋转：它们分布在 8 根线（<code>q0, q4, q23, q24, q26, q30, q35, q36</code>）上，构成 4 组交错步长-4 的 <b>Digit-Ring</b>。最坏输入 <code>x = 252</code> 占满 <b>99.94718%</b> 容差（裕度 <code>1.984e-12</code>）；即使零算术误差，纯旋转角 LP 优化的天花板也仅 <b>18.88 T-eq（1.15%）</b>。</p>
-
-      <h3>4. 最大未破天花板：41.5% 镜像反计算（700.3 T）</h3>
-      <p>`pub37` 反向清理完全镜像前向除法器，占总 C 的 41.5%。如果能构造不重跑除法器的非镜像反计算（700 → ~400 T），单任务可砍 18% 成本，但目前尚无已知构造。</p>
-    </section>
-
-    <!-- 03 -->
-    <section class="card-sec accent-dqi searchable" id="dqi">
-      <div class="kicker">MODULE 03 · DQI FRONTIER</div>
-      <h2>dqi 进阶：确定性失败物理、泊松 R-盈亏与非镜像反向鸿沟</h2>
-      <p class="summary">为什么公榜 0 失败反而是小改进的阻力，如何用 1,310 T/(fail/draw) 定价护栏，以及最大的 20,277 T 突破口。</p>
-      <div class="tag-row"><span class="tag">1Q ≈ 700 T (0.22%)</span><span class="tag warn">1 fail/draw ≈ 1,310 T</span><span class="tag">反向鸿沟: +20,277 T (6.4%)</span></div>
-
-      <h3>1. 13 个确定性失败 Shot 的精确解剖（12-01 C 追踪器）</h3>
-      <p>11 次官方完整抽样（每次 102,400 shots，本地复现 125 秒）捕获 `pub900` 全部 13 次失败（分布 <code>4,0,1,4,0,0,0,1,0,0,3</code>），全部 256/256 确定性复现、辅助位清零、仅综合征出错。<code>trace_failshots.c</code> / <code>trace_by_lane.c</code> 对照 307 条通过的 law lane 将其拆成三类：</p>
-      <div class="tbl-wrap"><table>
-        <thead><tr><th>子类</th><th>触发机制</th><th>失效率</th><th>等效价值</th><th>工程决策</th></tr></thead>
-        <tbody>
-          <tr><td><b>S-class（结构低权）</b></td><td>所有权重 <code>k ≤ 17</code> 必败（256/256），<code>k ≥ 18</code> 正常</td><td class="num">0.0790 / draw（精确）</td><td class="num">101 T-eq</td><td><b>绝不单独加护栏！</b>免费修也只值 101 T，仅可顺带（≤50 T）。</td></tr>
-          <tr><td><b>F-class（前向高权）</b></td><td>k=30–34，前向阶段偶然零 <code>GF(2¹²)/GF(2²⁴)</code> 操作数/奇异主元</td><td class="num" rowspan="2">合计 0.91 / draw<br>（无 Euclid 度数缺口）</td><td class="num" rowspan="2">~1,190 T-eq</td><td rowspan="2">仅当单一热点占 ≥4/10（≥0.36/draw）、护栏 ≤470 T 且不破 60 辅助位时才修。</td></tr>
-          <tr><td><b>R-class（反向高权）</b></td><td>k=29–31，反向阶段内部零值分叉</td></tr>
-        </tbody>
-      </table></div>
-
-      <h3>2. 泊松 R-成本精确盈亏线与公/私榜陷阱</h3>
-      <div class="formula">护栏盈亏线 ≈ 1,310 T / (每消除 1 次 fail/draw)　·　pub900 新盐期望惩罚 = 0.42% (~1,330 T-eq)</div>
-      <p>官方验证器以电路哈希做随机种子，`pub900` 在公榜恰好抽到 0 失败（哈希中奖）。这意味着：<b>任何省不到 0.4% 的字节改动都会破坏公榜 0-fail 运气而导致公榜分数显跌</b>；而私榜最终选型必须按多盐实测失效率，绝不能赌公榜运气。</p>
-
-      <h3>3. 最大突破口：反向阶段 +20,277 T 鸿沟与 60-Ancilla 墙</h3>
+      <h3>1.2 反计算理论进阶：从鹅卵石博弈到测量式反计算（MBU）</h3>
+      <p>任何把中间变量写入辅助位（Ancilla）的量子算术，若直接丢弃辅助位，就会把垃圾比特与计算主干纠缠在一起。数学上，若主干处于叠加态 ∑ α<sub>x</sub>|x⟩|g(x)⟩，对垃圾寄存器求偏迹会彻底破坏不同分支 x 之间的相干干涉。因此所有临时寄存器必须严格复原回 |0⟩。</p>
       <ul>
-        <li><b>为什么不能镜像前向：</b>实测前向 1,964 个擦除点中有 <b>1,944 个不可重放</b>，镜像反计算已死。</li>
-        <li><b>真正杠杆：</b>(1) <b>词级语义反编译（ID-0146）</b>把 6,980 万条扁平门还原为 <code>GF(2¹²)</code> 词级代数，重写非镜像反向阶段（ID-0149，总分天花板 +2.2%）；(2) <b>延迟相位修复（Deferred phase repair）</b>，12-01 公开 33.40 前沿已采用该思路，合并 HMR 相位修正。</li>
-        <li><b>60 辅助位饱和墙：</b>除 840 根综合征线外，剩余 60 根工作辅助位在 <b>40% 的指令拍上满载</b>，单纯重染色已无松弛；要减宽（1Q ≈ 700 T）必须改算法（参考我方自研 891 比特架构 <code>id0135_frame</code>）。</li>
+        <li><b>Bennett 鹅卵石博弈（Pebbling Game, 1973/1989）：</b>若将计算抽象为有向无环图（DAG），放置一颗鹅卵石代表分配一个中间寄存器并计算它，移走鹅卵石代表反向反计算释放它。朴素“全算完再镜像反转”只需 2× 时间，但占用 O(T) 空间；Bennett 递归策略允许以 O(S log T) 空间换取 T<sup>1+ε</sup> 时间。现代量子编译器的<strong>寄存器生命期规划（Register Lifetime Scheduling）</strong>本质上是在 DAG 上求解带约束的最小化时空体积鹅卵石策略。</li>
+        <li><b>测量式反计算（Measurement-Based Uncomputation, MBU / HMR）：</b>Gidney (2018) 指出，对于把逻辑与 <code>t ← a ∧ b</code> 写入干净辅助位 |0⟩ 的操作，反计算不需要第二个 Toffoli！只需对 <code>t</code> 施加 Hadamard 门并在计算基测量复位（<code>HMR</code>），根据经典测量结果 <code>m ∈ {0, 1}</code> 施加条件 Clifford 门 <code>CZ(a, b)</code> 即可。</li>
       </ul>
-    </section>
 
-    <!-- 04 -->
-    <section class="card-sec accent-dft searchable" id="dfthcsos">
-      <div class="kicker">MODULE 04 · DFTHCSOS FRONTIER</div>
-      <h2>dfthcsos 进阶：7-bit 噪声地板、KKT 边界与 lb=4 加载器编译</h2>
-      <p class="summary">λ_eff 距下界仅剩 0.27% 已榨干；化学任务的真正战场在 7-bit 量化噪声地板与 254→221→180 的 QROM 编译器。</p>
-      <div class="tag-row"><span class="tag">编译器税: +7.3% (254 vs 221)</span><span class="tag">计数下界: ~180/loader</span><span class="tag warn">ID-0144 证伪 (1.44×)</span></div>
+      <div class="fig-box">
+        <svg viewBox="0 0 860 220" role="img" aria-label="镜像反计算与测量式反计算等价示意图">
+          <defs>
+            <marker id="arr1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M0,1 L8,5 L0,9 z" fill="var(--coral)"/>
+            </marker>
+          </defs>
+          <!-- Left panel: Mirror uncompute -->
+          <rect x="10" y="10" width="355" height="200" rx="12" fill="var(--paper)" stroke="var(--line)"/>
+          <text x="26" y="34" fill="var(--muted)" font-size="12" font-family="var(--mono)" font-weight="700">A. 传统镜像反计算（2 Toffoli）</text>
+          <g stroke="var(--ink)" stroke-width="1.6" stroke-opacity=".7">
+            <line x1="52" y1="78" x2="342" y2="78"/>
+            <line x1="52" y1="122" x2="342" y2="122"/>
+            <line x1="52" y1="166" x2="342" y2="166"/>
+          </g>
+          <g fill="var(--ink)" font-size="12.5" font-family="var(--mono)">
+            <text x="24" y="82">|a⟩</text><text x="24" y="126">|b⟩</text><text x="20" y="170">|0⟩</text>
+          </g>
+          <!-- First CCX -->
+          <line x1="115" y1="78" x2="115" y2="177" stroke="var(--coral)" stroke-width="2"/>
+          <circle cx="115" cy="78" r="4.5" fill="var(--coral)"/><circle cx="115" cy="122" r="4.5" fill="var(--coral)"/>
+          <circle cx="115" cy="166" r="11" fill="var(--paper)" stroke="var(--coral)" stroke-width="2"/>
+          <line x1="108" y1="166" x2="122" y2="166" stroke="var(--coral)" stroke-width="2"/>
+          <line x1="115" y1="159" x2="115" y2="173" stroke="var(--coral)" stroke-width="2"/>
+          <text x="115" y="196" text-anchor="middle" fill="var(--coral)" font-size="11" font-family="var(--mono)">CCX (1 Tof)</text>
+          <!-- Middle Op -->
+          <rect x="166" y="146" width="64" height="40" rx="7" fill="var(--sage-pale)" stroke="var(--sage)" stroke-width="1.6"/>
+          <text x="198" y="170" text-anchor="middle" fill="var(--sage-deep)" font-size="12" font-family="var(--mono)" font-weight="700">Phase</text>
+          <!-- Second CCX -->
+          <line x1="280" y1="78" x2="280" y2="177" stroke="var(--coral)" stroke-width="2"/>
+          <circle cx="280" cy="78" r="4.5" fill="var(--coral)"/><circle cx="280" cy="122" r="4.5" fill="var(--coral)"/>
+          <circle cx="280" cy="166" r="11" fill="var(--paper)" stroke="var(--coral)" stroke-width="2"/>
+          <line x1="273" y1="166" x2="287" y2="166" stroke="var(--coral)" stroke-width="2"/>
+          <line x1="280" y1="159" x2="280" y2="173" stroke="var(--coral)" stroke-width="2"/>
+          <text x="280" y="196" text-anchor="middle" fill="var(--coral)" font-size="11" font-family="var(--mono)">CCX (1 Tof)</text>
 
-      <h3>1. 7-bit 量化噪声地板 N₇ 与 Givens 树非线性放大（12-01 Colab 实证）</h3>
-      <div class="formula">e2_quant² ≈ e2_cont² + N₇ ≤ 400 mHa²　（公开 7-bit 表 N₇ ≈ 187 mHa² ⇒ 连续拟合需 ≤ 13.5 mHa）</div>
-      <p>12-01 Colab GPU 实验（<code>colab_2026-12-01</code>）验证了三条常规量化路径全部撞墙：平滑 <code>sin²</code> 罚项停在 <b>41.05 mHa</b>；真 7-bit 直通 QAT 停在 <b>37.39 mHa</b>；即使从 <b>13.40 mHa</b> 的优秀连续解出发做 6 层逐层深度冻结补偿，最终仍跳升至 <b>68.54 mHa</b>（<code>N₇ = 4,518 mHa²</code>）。结论：Givens 旋转树会非线性放大浅层量化误差，必须用离散/基敏感度感知搜索压低 N₇（6-bit 更面临 N₆ ≥ 374/400 的硬锁死）。</p>
+          <!-- Equivalence arrow -->
+          <line x1="376" y1="112" x2="416" y2="112" stroke="var(--coral)" stroke-width="2.4" marker-end="url(#arr1)"/>
+          <text x="396" y="98" text-anchor="middle" fill="var(--coral)" font-size="11" font-family="var(--mono)" font-weight="700">省 50%</text>
 
-      <h3>2. KKT 反平行梯度边界与 0.007 mHa 廉价拐点（ID-0141）</h3>
-      <div class="tbl-wrap"><table>
-        <thead><tr><th>error₂ 安全裕度</th><th>λ_eff 增量</th><th>化学成本</th><th>总分影响</th><th>机制说明</th></tr></thead>
-        <tbody>
-          <tr><td class="num">0.00000012 mHa（公开原权重）</td><td class="num">0%</td><td class="num">249,473,888</td><td class="num">33.2421</td><td>跨机浮点差仅 5e-13 Ha，但违背安全裕度规则</td></tr>
-          <tr><td class="num"><b>0.007 mHa（v30 选点）</b></td><td class="num"><b>+0.0149%</b></td><td class="num"><b>249,511,025</b></td><td class="num"><b>33.2405</b></td><td>KKT 廉价拐点：E_gap 仍高出下界 2.35e-4</td></tr>
-          <tr><td class="num">0.010 mHa</td><td class="num">+0.06%</td><td class="num">~249.62M</td><td class="num">~33.235</td><td>进入 error₂ 与 E_gap 反平行惩罚陡坡</td></tr>
-          <tr><td class="num">0.0209 mHa</td><td class="num">+0.2265%</td><td class="num">250,038,904</td><td class="num">33.217</td><td>代价暴涨 15 倍</td></tr>
-        </tbody>
-      </table></div>
-
-      <h3>3. 形状切分容量定理：为什么 (18,63,23) 卡死在 1.44×（ID-0144）</h3>
-      <p>理论成本可降 10.8%–18.0% 的切分形状 <code>(18,63,23)</code>，数学上是 <code>(9,126,46)</code> 把每对合并分组权重矩阵 W 的非对角交叉块置零后的<b>严格子族</b>（权重从 52,578 腰斩到 26,082）。1,800 次等量 L-BFGS 对照卡死在 <b>79.21 vs 54.34 mHa（1.44×，过线需 ≤1.07×）</b>，增加迭代预算也无法追平容量缺口。</p>
-
-      <h3>4. 打破 +7.3% 加载器编译器税：lb=4 GF(2) 有线综合（12-02 探针）</h3>
-      <p>15 个加载器每个为 1,219 个地址输出 7-bit 角度。我方旧编译器 ~<b>254 T/loader</b>，公开前沿 <b>221</b>，计数下界 <b>~180</b>（对应 9.4% T = +3.3% 总分天花板）。不先消灭这 33 T/loader 的 <b>+7.3% 编译器税</b>，任何新表都要先倒贴 7.3%。12-02 启动的洁净室 <code>emitter_lb4.py</code> 直击三大核心：</p>
-      <ul>
-        <li><b>2,400 个 dead words 无关项：</b><code>audit_loaders.py</code> 在 <code>pub405</code> 上审计出 2,400 个可自由赋值的无关输出槽。</li>
-        <li><b>lb=4 分解 + GF(2) 实时线性基：</b>将地址拆为 <code>BANK = ADDR &gt;&gt; 4</code> 与 <code>LOW = ADDR &amp; 15</code>，用线性基跟踪器优先用免费 CNOT/XOR 表达目标函数。</li>
-        <li><b>二次/高次积基共享（QUADS + LOW_ANDS）：</b>预计算低 4 位公共与项基，让 30 个非 bit-6 槽共享 Toffoli。</li>
-      </ul>
-    </section>
-
-    <!-- 05 -->
-    <section class="card-sec searchable" id="specialties">
-      <div class="kicker">MODULE 05 · FRONTIER FIELD MAP</div>
-      <h2>五门进阶专攻地图：指挥智能体真正要懂的学科</h2>
-      <p class="summary">基础学科解释“线路怎么工作”；下面五门专攻让你能直接否决注定撞墙的提案、锁定高杠杆方向。</p>
-      <div class="grid-2">
-        <div class="mini"><span class="mtag">F1 · INVSQRT</span><h4>峰值线宽调度与量子移位路由</h4><p><b>学什么：</b>全周期活跃线宽剖析、固定门角与量子移位 k 的冲突、全量输入旋转角 LP。<br><b>能判断：</b>流式方案 k-路由 ≥5 T/行即杀；严格按 +45.7 T 预算审 36Q 提案。</p></div>
-        <div class="mini"><span class="mtag">F2 · DQI</span><h4>确定性罕见失败追踪与泊松 R 定价</h4><p><b>学什么：</b>逐通道 C 差分追踪（对照 307 条通过样本）、S/F/R 分类、泊松 R 边际汇率。<br><b>能判断：</b>执行 1,310 T/(fail/draw) 红线；绝不单修 S-class；私榜按多盐实测选型。</p></div>
-        <div class="mini"><span class="mtag">F3 · DQI</span><h4>词级语义反编译与延迟相位修复</h4><p><b>学什么：</b>将 6,980 万条扁平门反编译回 GF(2¹²) 词级代数、非镜像反向路由、HMR 相位延迟合并。<br><b>能判断：</b>跳过已死的窥孔与 60-ancilla 重染色，把算力投向 +20,277 T 反向鸿沟。</p></div>
-        <div class="mini"><span class="mtag">F4 · DFTHCSOS</span><h4>KKT 边界量化拟合与子族容量下界</h4><p><b>学什么：</b>正交噪声预算（e2²+N₇≤400）、反平行 KKT 梯度拐点、块稀疏子族容量界。<br><b>能判断：</b>同迭代比值 &gt;1.07× 即杀；停止在已榨干的 λ_eff（0.27%）上耗算力。</p></div>
-        <div class="mini" style="grid-column:1/-1"><span class="mtag">F5 · DFTHCSOS</span><h4>面向 QROM 加载器的 GF(2) 二次布尔综合</h4><p><b>学什么：</b>lb=4 高低位拆解、GF(2) 线性张成空间跟踪、公共二次积基共享（QUADS/LOW_ANDS）、dead words 无关项化简。<br><b>能判断：</b>在新拟合任何化学表前，先消灭 +7.3% 编译器税（254→221→~180），这是化学任务最大杠杆。</p></div>
+          <!-- Right panel: MBU -->
+          <rect x="428" y="10" width="422" height="200" rx="12" fill="var(--paper)" stroke="var(--sage)" stroke-width="1.5"/>
+          <text x="444" y="34" fill="var(--sage-deep)" font-size="12" font-family="var(--mono)" font-weight="700">B. 测量式反计算 MBU / HMR（1 Toffoli + 0 T 擦除）</text>
+          <g stroke="var(--ink)" stroke-width="1.6" stroke-opacity=".7">
+            <line x1="470" y1="78" x2="825" y2="78"/>
+            <line x1="470" y1="122" x2="825" y2="122"/>
+            <line x1="470" y1="166" x2="665" y2="166"/>
+          </g>
+          <g fill="var(--ink)" font-size="12.5" font-family="var(--mono)">
+            <text x="442" y="82">|a⟩</text><text x="442" y="126">|b⟩</text><text x="438" y="170">|0⟩</text>
+          </g>
+          <!-- Logical AND -->
+          <line x1="520" y1="78" x2="520" y2="166" stroke="var(--sage)" stroke-width="2"/>
+          <circle cx="520" cy="78" r="4.5" fill="var(--sage)"/><circle cx="520" cy="122" r="4.5" fill="var(--sage)"/>
+          <rect x="498" y="149" width="44" height="34" rx="6" fill="var(--sage-pale)" stroke="var(--sage)" stroke-width="1.8"/>
+          <text x="520" y="170" text-anchor="middle" fill="var(--sage-deep)" font-size="11.5" font-family="var(--mono)" font-weight="700">AND</text>
+          <text x="520" y="198" text-anchor="middle" fill="var(--sage-deep)" font-size="10.5" font-family="var(--mono)">1 Tof (4T)</text>
+          <!-- Middle Op -->
+          <rect x="566" y="149" width="52" height="34" rx="6" fill="var(--soft)" stroke="var(--line)" stroke-width="1.5"/>
+          <text x="592" y="170" text-anchor="middle" fill="var(--ink)" font-size="11.5" font-family="var(--mono)">Phase</text>
+          <!-- HMR box -->
+          <rect x="642" y="147" width="66" height="38" rx="7" fill="var(--inv-pale)" stroke="var(--inv)" stroke-width="1.8"/>
+          <text x="675" y="164" text-anchor="middle" fill="var(--inv)" font-size="11" font-family="var(--mono)" font-weight="700">H → M_Z</text>
+          <text x="675" y="179" text-anchor="middle" fill="var(--inv)" font-size="10" font-family="var(--mono)">reset |0⟩</text>
+          <!-- Classical wire double line -->
+          <line x1="708" y1="163" x2="770" y2="163" stroke="var(--inv)" stroke-width="1.3"/>
+          <line x1="708" y1="168" x2="770" y2="168" stroke="var(--inv)" stroke-width="1.3"/>
+          <line x1="768" y1="166" x2="768" y2="122" stroke="var(--inv)" stroke-width="1.3" stroke-dasharray="3 2"/>
+          <line x1="772" y1="166" x2="772" y2="122" stroke="var(--inv)" stroke-width="1.3" stroke-dasharray="3 2"/>
+          <text x="739" y="156" text-anchor="middle" fill="var(--inv)" font-size="11" font-family="var(--mono)">m ∈ {0,1}</text>
+          <!-- Conditioned CZ -->
+          <line x1="770" y1="78" x2="770" y2="122" stroke="var(--inv)" stroke-width="2.2"/>
+          <circle cx="770" cy="78" r="5" fill="var(--inv)"/><circle cx="770" cy="122" r="5" fill="var(--inv)"/>
+          <text x="770" y="64" text-anchor="middle" fill="var(--inv)" font-size="11.5" font-family="var(--mono)" font-weight="700">CZ^m (0 T)</text>
+          <text x="770" y="198" text-anchor="middle" fill="var(--muted)" font-size="10.5" font-family="var(--mono)">消去 (-1)^(m·ab)</text>
+        </svg>
+        <div class="fig-cap"><b>图 1 · 测量式反计算（MBU）的代数机理：</b>对装有 <code>a ∧ b</code> 的比特施加 <code>H</code> 门并测量 <code>m</code>，量子态变为 <code>(-1)^(m·a·b)|a,b⟩|0⟩</code>。由于额外相位是关于 <code>a,b</code> 的二次布尔函数且系数为 π（符号翻转），经典控制的 Clifford 门 <code>CZ^m</code> 即可无损复原。</div>
       </div>
+
+      <details class="derivation">
+        <summary><span>展开严格推导：MBU 的推广模式（多线性相位修复、条件清零位与死写折叠）</span><span>▾</span></summary>
+        <div class="deriv-body">
+          <p><b>1. 一般布尔函数的 MBU 擦除：</b>设某辅助位承载任意布尔函数 <code>f(x)</code>，且之后不再参与其他经典写入。对其执行 <code>HMR</code> 得经典比特 <code>m</code>，剩余量子态多出一个条件相位 <code>(-1)^{m·f(x)}</code>。如果 <code>f(x)</code> 的代数次数 ≤ 2（即线性项与二次项之异或），则相位修复只需 <code>Z</code> 与 <code>CZ</code>（全部 <b>0 Toffoli</b>！）；若 <code>f(x)</code> 含三次项，则需 <code>CCZ</code>，此时 MBU 未必比直接反算更省。</p>
+          <p><b>2. 延迟相位修复（Deferred Phase Repair）：</b>若电路连续对多个二次函数辅助位 <code>t_1 = f_1(x), ..., t_k = f_k(x)</code> 做 HMR，经典测量向量 <code>m</code> 诱导的总相位是 <code>(-1)^{∑ m_i f_i(x)}</code>。在 GF(2) 上合并同类项，许多交叉 <code>CZ</code> 对可相互抵消，或用经典线性变换后统一执行。</p>
+          <p><b>3. 条件清零辅助位（Conditionally Clean Ancilla, Khattar–Gidney 2024）：</b>在多控门链（如 <code>C^k X</code>）中，部分中间与位在控制链未触发时可能不是 |0⟩，但在触发分支上必为已知态。利用这种“条件干净”性质构建阶梯，可将多控门的 Toffoli 成本压低且不增加全局峰值宽度。</p>
+          <p><b>4. 死写/测量提前改写（Measure-First Rewrite）：</b>若一个 Toffoli <code>t ← t ⊕ (a ∧ b)</code> 的目标位 <code>t</code> 紧接着就被 <code>HMR</code> 测量复位，则可直接先测 <code>t</code> 得 <code>m</code>，将 <code>CCX(a,b,t)</code> 替换为经典控制的 <code>CZ^m(a,b)</code>——彻底消灭该 Toffoli！</p>
+        </div>
+      </details>
+
+      <h3>1.3 KickMix 可验证线路族与 2√ε 相干误差定理</h3>
+      <p>通用量子电路的经典验证是 QMA/BQP 困难的（通常 >40 比特即不可模拟）。但容错量子算法中占 80%–95% 成本的算术、查表与译码子程序，几乎都属于<strong>广义单项式（Generalized Monomial / KickMix）门集</strong>：可逆经典逻辑（<code>X, CX, CCX, SWAP, CSWAP</code>）、对角相位门（<code>Z, CZ, CCZ, Z_POW</code>）与测量式反计算（<code>HMR, R</code> + 经典条件块 <code>PUSH_CONDITION</code>）。</p>
+      <div class="formula">U |x⟩|0⟩ = e<sup>iφ(x)</sup> |f(x)⟩|0⟩　⇒　单基态演化不分裂叠加，可经典位切片（SIMD）以亿门/秒精确模拟</div>
+      <div class="callout thm">
+        <b>核心定理（从经典抽样失效率 ε 到量子态保真度）：</b>设算法输入的量子叠加态为 <code>|ψ⟩ = ∑<sub>x</sub> √p<sub>x</sub> e<sup>iθ<sub>x</sub></sup> |x⟩</code>，令理想酉算子为 <code>U</code>、实际编译线路为 <code>Ũ</code>。若在概率分布 <code>{p<sub>x</sub>}</code> 下，经典基态 <code>|x⟩</code> 发生错误（输出错、辅助位未清零或相位错）的总权重为 <code>ε = ∑<sub>x∈E</sub> p<sub>x</sub></code>，则量子输出态的 ℓ<sub>2</sub> 距离满足：
+        <div class="formula" style="margin:10px 0 6px;background:var(--paper)">‖ (U − Ũ)|ψ⟩ ‖<sub>2</sub> = √( ∑<sub>x∈E</sub> p<sub>x</sub> ‖(U − Ũ)|x⟩‖<sub>2</sub>² ) ≤ √( ∑<sub>x∈E</sub> 4 p<sub>x</sub> ) = 2√ε</div>
+        <b>深刻启示：</b>(1) 量子叠加态的正确性完全归约到计算基上的逐输入验证（线性性保证无需验证叠加态本身）；(2) 近似编译在容错计算中是合法的，但量子振幅误差按 <b>√ε</b> 缩放（例如 ε = 10<sup>−4</sup> 对应高达 2% 的振幅距离！），这决定了统计检验必须压低置信上界 ε<sub>+</sub>。
+      </div>
+      <ul>
+        <li><b>Fiat–Shamir 哈希加盐验证：</b>验证器对电路规范二进制表示取 SHA-256 并拼接不可预测的秘密盐值 <code>salt</code>，由此衍生所有随机输入与 HMR 测量结果的伪随机种子。任何微小电路改动都会彻底刷新抽样序列，杜绝针对固定测试集作弊。</li>
+        <li><b>单侧 Clopper–Pearson 置信上界：</b>在 <code>N</code> 次独立抽样中观察到 <code>k</code> 次失败，以极高置信度 <code>1 − δ</code>（如 <code>δ = 2<sup>−128</sup></code>）求解二项尾概率方程 <code>∑<sub>j=0..k</sub> C(N,j) ε<sub>+</sub><sup>j</sup> (1−ε<sub>+</sub>)<sup>N−j</sup> = δ</code>。即使零失败（<code>k=0</code>），统计学上也只能断言 <code>ε<sub>+</sub> = 1 − δ<sup>1/N</sup> ≈ ln(1/δ)/N</code>（在 N=102,400, δ=2<sup>−128</sup> 时 ε<sub>+</sub> ≈ 8.66×10<sup>−4</sup>）。</li>
+      </ul>
     </section>
 
-    <!-- 06 -->
-    <section class="card-sec searchable" id="review-rules">
-      <div class="kicker">MODULE 06 · VERIFICATION &amp; AUDIT</div>
-      <h2>验证阶梯与智能体提案 7 条审稿铁律</h2>
-      <p class="summary">只认到达 L3 的结果；L3 以下一律视为假设。审阅任何智能体报告时按顺序核对以下 7 项。</p>
+    <!-- ==================== MODULE 02 ==================== -->
+    <section class="card-sec accent-inv searchable" id="arithmetic">
+      <div class="kicker">MODULE 02 · QUANTUM ARITHMETIC &amp; SINGLE-QUBIT GATE SYNTHESIS</div>
+      <h2>量子算术编译、定点函数逼近与单比特旋转合成</h2>
+      <p class="summary">以第一量子化等离子体/库仑势模拟中的 1/√x 相位回踢为典型范式，系统拆解容错加法器谱系、三大定点函数算法与现代概率门合成的联合误差预算理论。</p>
+      <div class="tag-row"><span class="tag inv">CDKM vs Gidney 加法器</span><span class="tag inv">有符号 Horner</span><span class="tag inv">原地无恢复开方/除法</span><span class="tag inv">Mixed-Fallback 合成</span><span class="tag inv">联合误差预算</span></div>
+
+      <h3>2.1 物理问题抽象：第一量子化网格上的库仑相位</h3>
+      <p>在惯性约束聚变（ICF）暖稠密物质阻止本领的第一量子化平面波模拟中（Rubin et al., PNAS 2024），Trotter 步需要在动量/位置网格上对全部 <code>η(η−1)/2</code> 对电子施加库仑相互作用相位 <code>|x⟩ ↦ exp(2πi β / √x)|x⟩</code>（其中 <code>x = |ν − ν'|²</code> 为离散网格距离平方，相对精度要求达到 <code>2<sup>−24</sup></code>）。因为每步执行数万次，该相位子程序主导整机 T 门消耗。</p>
+
+      <h3>2.2 容错量子加法器与乘加器的时空谱系</h3>
+      <p>绝大多数非线性算术最终都分解为受控/无控的定点加法。不同加法器架构在 Toffoli 与临时比特间呈现极端权衡：</p>
       <div class="tbl-wrap"><table>
-        <thead><tr><th>阶梯</th><th>检查内容</th><th>可信度</th></tr></thead>
+        <thead><tr><th>加法器架构</th><th>n 位 Toffoli 成本</th><th>临时辅助位</th><th>核心机理与适用场景</th></tr></thead>
         <tbody>
-          <tr><td class="num"><b>L0 · 估价</b></td><td>按线路统计或角度字套公式估算成本，不跑模拟</td><td>仅说明“如果做成值多少”</td></tr>
-          <tr><td class="num"><b>L1 · 精确</b></td><td>穷举检查（invsqrt）或小规模/符号精确验证</td><td>逻辑正确</td></tr>
-          <tr><td class="num"><b>L2 · 实验台</b></td><td>实验室完整检查 + 新盐值抽样</td><td>大概率真实</td></tr>
-          <tr><td class="num"><b>L3 · 官方</b></td><td>官方验证器在空盐 <code>''</code> 与新盐下全量通过，且构建可复现</td><td><b>真正算数的结果</b></td></tr>
-          <tr><td class="num"><b>L4 · 组合</b></td><td>打入提交 zip 并复测通过</td><td>可上传</td></tr>
+          <tr><td><b>Cuccaro (CDKM, 2004)</b></td><td class="num">2n − O(1)</td><td class="num">1</td><td>原地三门 MAJ/UMA 行波进位，反向必须重算进位链。空间最紧凑，适合宽度极其紧缺（Q 权重高）的峰值阶段。</td></tr>
+          <tr><td><b>Gidney (2018) Logical-AND</b></td><td class="num">n − 1</td><td class="num">n − 1</td><td>前向用 Logical-AND 把每级进位写入独立辅助位；反向全部通过 HMR + 条件 CZ 擦除进位链，Toffoli 严格减半。</td></tr>
+          <tr><td><b>受控加法（Controlled Add）</b></td><td class="num">~2n</td><td class="num">n − 1</td><td>将单控制位融入进位或先做 <code>c ∧ reg</code> 与门临时写入（再 MBU 擦除）；若能把控制逻辑折叠进有符号加减，则退化为无控加法！</td></tr>
+          <tr><td><b>进位保留加法（CSA）</b></td><td class="num">n（3→2 压缩）</td><td class="num">n</td><td>把三个数压成“和向量 + 进位向量”而不传播行波进位，大幅缩短延迟，多个部分积累加末尾再做一次最终行波合并。</td></tr>
+          <tr><td><b>混合位宽帽加法器（Hybrid）</b></td><td class="num">n .. 2n 可调</td><td class="num">受限于 Q<sub>cap</sub></td><td>当剩余可用临时位 <code>k &lt; n−1</code> 时，低 k 位用 Gidney，高位切换为 CDKM，实现平滑的 T–Q 帕累托前沿。</td></tr>
         </tbody>
       </table></div>
+
+      <h3>2.3 定点 1/√x 逼近的三种算法范式</h3>
+      <p>在输入 <code>x ∈ [1, 2<sup>2n</sup>)</code> 上直接逼近奇异函数 <code>1/√x</code> 会因跨越多达 11 个数量级而导致多项式次数爆炸。因此所有高效电路第一步均为<strong>指数归一化</strong>：提取前导零对数 <code>s</code>（或二分搜索移位 <code>s</code> 与奇偶位 <code>e</code>），将输入映射到紧区间 <code>M ∈ [1, 2)</code> 或 <code>[1, 4)</code>，满足 <code>1/√x = 2<sup>−s</sup> · 2<sup>−e/2</sup> / √M</code>。归一化后形成三条截然不同的算术路线：</p>
+      <div class="grid-3">
+        <div class="mini">
+          <span class="mtag">PARADIGM A · 迭代法</span>
+          <h4>Newton–Raphson 迭代</h4>
+          <p>给定低精度初值 <code>y<sub>0</sub> ≈ 1/√M</code>，执行 <code>y<sub>1</sub> = ½ y<sub>0</sub>(3 − M y<sub>0</sub>²)</code>。二次收敛精度极高，但需依次存储 <code>y<sub>0</sub>²</code>、<code>M y<sub>0</sub>²</code>、乘积 <code>y<sub>0</sub>z</code> 等多条全宽寄存器，<b>峰值比特宽（高 Q）且反计算沉重</b>。</p>
+        </div>
+        <div class="mini">
+          <span class="mtag">PARADIGM B · 查表+多项式</span>
+          <h4>半对数查表 + ±1 有符号 Horner</h4>
+          <p>用高位 <code>(e, M<sub>hi</sub>)</code> 查 QROM 加载分段极小极大（Chebyshev/Remez）二次系数 <code>(K<sub>0</sub>, K<sub>1</sub>, C<sub>2</sub>)</code>。将低位偏移 <code>δ</code> 编码为 <b>±1 进制（有符号数字）</b>并把常数偏置吸收入表，使 Horner 每步 <code>R ← K<sub>1</sub> − C<sub>2</sub>δ</code> 变成<b>纯加减法（无需受控乘积寄存器）</b>！</p>
+        </div>
+        <div class="mini">
+          <span class="mtag">PARADIGM C · 串行逐位法</span>
+          <h4>原地无恢复开方 + 短除法</h4>
+          <p>直接对归一化尾数原地逐位运行无恢复（Non-restoring）开方求 <code>√M</code>，再运行短除法得商 <code>1/√M</code>。大幅消除多系数与中间乘积寄存器，将<b>峰值比特数压到理论极限附近</b>，以串行位迭代的 Toffoli 换取巨幅空间缩减。</p>
+        </div>
+      </div>
+
+      <div class="callout warn">
+        <b>关键结构权衡——量子叠加移位量 k 与编译期固定旋转角的冲突：</b>
+        产生相位 <code>exp(2πi · y)</code> 时，如果输出寄存器 <code>y</code> 的二进制表示已经对齐到绝对位权 <code>2<sup>−j</sup></code>，则第 <code>j</code> 位只需施加一个编译期固定角度的 <code>Z_POW(2<sup>−j</sup>)</code> 门。若试图省去输出寄存器而在归一化帧内“边算边施加相位”，由于归一化移位量 <code>k</code> 本身处于<b>量子叠加态</b>，商数第 <code>i</code> 位的绝对权重 <code>2<sup>k−c−i</sup></code> 不确定——电路无法条件跳过迭代行，必须覆盖所有可能 <code>k</code> 的绝对位权并集窗口或支付高昂动态移位路由代价。因此必须在“存商数 + 桶形移位”与“流式路由”之间做严格时空乘积权衡。
+      </div>
+
+      <h3>2.4 单比特任意旋转合成与联合误差预算理论</h3>
+      <p>除 Clifford 门（0 T）与 π/4 相位门（1 T）外，任意角度 <code>R<sub>z</sub>(θ)</code> 必须由 Clifford+T 序列近似合成，单门消耗 T 门数取决于允许的算子范数误差 <code>ε</code>：</p>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>合成理论</th><th>单旋转 T 门渐近公式</th><th>ε = 10<sup>−10</sup> 时估算</th><th>数学机理</th></tr></thead>
+        <tbody>
+          <tr><td><b>Solovay–Kitaev (1997)</b></td><td class="num">O(log<sup>3.97</sup>(1/ε))</td><td class="num">~10<sup>4</sup> T</td><td>群换位子递归逼近 SU(2)，通用但常数极大。</td></tr>
+          <tr><td><b>Ross–Selinger (gridsynth, 2014)</b></td><td class="num">3 log<sub>2</sub>(1/ε) + O(log log)</td><td class="num">~105 T</td><td>将合成归约到数论环 Z[1/√2, i] 的丢番图网格点搜索，确定性合成的渐近最优常数。</td></tr>
+          <tr><td><b>Mixed-Fallback (Kliuchnikov 2022)</b></td><td class="num">0.56 log<sub>2</sub>(1/ε) + 5.3</td><td class="num">~24 T (≈ 6 Tof)</td><td>利用辅助位与概率凸组合（随机选择多条逼近轨道使一阶相干误差抵消为二阶 O(ε²)），突破确定性 3 log₂ 下界约 5 倍！</td></tr>
+        </tbody>
+      </table></div>
+      <div class="formula">联合误差预算约束：　max<sub>x</sub> |err<sub>arith</sub>(x)| + (n<sub>rot</sub> · ε) / π ≤ tol(x)
+        <span class="subnote">由于单旋转算子范数误差 ε 最多引入 2ε 弧度（即 ε/π 圈）相对相位误差，n<sub>rot</sub> 个旋转与定点算术截断误差共享同一总容差。</span>
+      </div>
+      <p><b>对数定律的工程含义：</b>因为合成成本仅与 <code>log<sub>2</sub>(1/ε)</code> 线性相关，把剩余算术容差裕度压缩 100 倍（例如从 50% 压到 0.5%），每个旋转在 Mixed-Fallback 下也只多花 <code>0.56 × log<sub>2</sub>(100) ≈ 3.7 T ≈ 0.93 Toffoli</code>；而每彻底删掉一个冗余的低位旋转门，则直接节省完整的 <code>~6–7 Toffoli-eq</code>。在全量输入上可通过<strong>线性规划（LP）或切比雪夫逼近</strong>联合优化旋转角集合与位宽截断。</p>
+    </section>
+
+    <!-- ==================== MODULE 03 ==================== -->
+    <section class="card-sec accent-dqi searchable" id="dqi-algebra">
+      <div class="kicker">MODULE 03 · DQI, FINITE FIELD ALGEBRA &amp; REVERSIBLE REED–SOLOMON DECODING</div>
+      <h2>解码量子干涉（DQI）、GF(2<sup>m</sup>) 有限域代数与可逆 RS 译码</h2>
+      <p class="summary">剖析量子组合优化新范式 DQI 如何通过量子傅里叶对偶把困难优化化归为纠错码译码，并深入特征 2 有限域算术与三大可逆 Reed–Solomon 译码架构的代数精髓。</p>
+      <div class="tag-row"><span class="tag dqi">OPI → QFT → RS 对偶</span><span class="tag dqi">GF(2ᵐ) 塔式域求逆</span><span class="tag dqi">双线性插值乘法</span><span class="tag dqi">EEA / BM / Schur</span><span class="tag dqi">Bézout 无除法扫根</span></div>
+
+      <h3>3.1 DQI 理论：为什么优化问题会变成纠错码译码？</h3>
+      <p><strong>最优多项式相交（Optimal Polynomial Intersection, OPI）</strong>问题定义在有限域 <code>F<sub>q</sub></code>（如 <code>q = 2<sup>12</sup></code>）上：给定 <code>m = q − 1</code> 个非零点上各自的允许输出子集 <code>F<sub>i</sub> ⊂ F<sub>q</sub></code>（大小均为 <code>r ≈ q/2</code>，例如弯函数 Bent Function 支撑集 <code>r = (q − √q)/2</code>），目标是寻找次数 <code>&lt; k</code> 的多项式 <code>P(x)</code>，使其在尽可能多的点上满足 <code>P(α<sup>i</sup>) ∈ F<sub>i</sub></code>。</p>
+      <ul>
+        <li><b>DQI 的核心思想（Jordan et al., Nature 2025）：</b>构造目标函数 <code>f(P)</code> 的量子振幅多项式 <code>∑<sub>k=0..ℓ</sub> w<sub>k</sub> |D<sub>k</sub>⟩</code>，其中 <code>|D<sub>k</sub>⟩</code> 是汉明权重恰好为 <code>k</code> 的错误图样均匀叠加态。对其施加有限域上的量子傅里叶变换（QFT）后，干涉将振幅集中到高满足率的多项式 <code>P</code> 上。</li>
+        <li><b>最优权重谱与三对角矩阵：</b>可证明最优权重向量 <code>w = (w<sub>0</sub>, ..., w<sub>ℓ</sub>)</code> 是 <code>(ℓ+1)×(ℓ+1)</code> 对称三对角矩阵 <code>A</code> 的主特征向量，其中对角元 <code>A<sub>k,k</sub> = k(q − 2r)/√(r(q−r))</code>，次对角元 <code>A<sub>k−1,k</sub> = √(k(m − k + 1))</code>。当 <code>ℓ = n/2</code> 为最大可纠错半径时，概率分布 <code>w<sub>k</sub>²</code> 高度向高权重倾斜（例如 <code>m=4095, ℓ=35</code> 时均值 <code>E[k] ≈ 31.05</code>，高权区 <code>k ≥ 31</code> 占 63% 以上）。</li>
+        <li><b>为什么瓶颈是可逆译码器：</b>为了防止错误图样寄存器 <code>|e⟩</code> 与综合征寄存器 <code>|S = He⟩</code> 纠缠破坏 QFT 干涉，必须把 <code>|e⟩</code> 反计算清零。优化的 DQI（Khattar et al., arXiv:2510.10967）先对 <code>|e⟩</code> 执行测量式反计算（MBUC）得到经典掩码 <code>M<sub>0</sub>..M<sub>m−1</sub></code>，从而把整个核心瓶颈归约到如下纯 KickMix 任务：
+          <div class="formula">|S<sub>0</sub>, ..., S<sub>2t−1</sub>⟩ ↦ (−1)<sup>∑<sub>j</sub> popcount(e<sub>j</sub> ∧ M<sub>j</sub>)</sup> |S<sub>0</sub>, ..., S<sub>2t−1</sub>⟩
+            <span class="subnote">给定 2t 个有限域综合征 S<sub>i</sub> = ∑<sub>j</sub> e<sub>j</sub> α<sup>(i+1)j</sup>，可逆地还原唯一权重 ≤ t 的错误向量 e，施加二元内积奇偶相位，并完整恢复 S、清零全部辅助位。</span>
+          </div>
+        </li>
+      </ul>
+
+      <h3>3.2 特征 2 有限域 GF(2<sup>m</sup>) 的容错量子算术</h3>
+      <p>在 <code>GF(2<sup>m</sup>)</code>（特征为 2 的二元扩域）上编译量子电路，必须牢牢区分<strong>零 Toffoli 线性操作</strong>与<strong>收费非线性操作</strong>：</p>
+      <ul>
+        <li><b>免费线性层（0 Toffoli，纯 CNOT 网络）：</b>
+          (1) <b>域加法</b>即按位 XOR；(2) <b>乘已知常数 c</b> 等价于 <code>F<sub>2</sub><sup>m</sup></code> 上的固定线性矩阵 <code>M<sub>c</sub></code>，通过 PLU 分解或启发式 XOR 综合（Paar / Boyar–Peralta 算法）可原地或异地零 Toffoli 完成；(3) <b>Frobenius 平方 <code>x ↦ x²</code></b>：在特征 2 下满足 <code>(a + b)² = a² + b²</code>，平方居然是纯线性变换（0 Toffoli）！
+        </li>
+        <li><b>通用双变量乘法与双线性秩（Bilinear Rank）：</b>朴素多项式乘法需 <code>m²</code> 个 AND（<code>m=12</code> 时为 144）；经典递归 Karatsuba 需约 63 个 AND。进阶方法利用<strong>子域扩张上的双线性插值（Toom–Cook / Chudnovsky 思路）</strong>：例如将 <code>GF(2<sup>12</sup>)</code> 同构表示为 <code>GF(8)[θ]/(p(θ))</code>（4 次多项式环），两 3 次多项式乘积为 6 次，只需在 7 个（含 ∞ 点）求值点上分别做一次 6-AND 的 <code>GF(8)</code> Karatsuba 乘法再线性插值回原基，总计仅需 <b>7 × 6 = 42 AND</b>！</li>
+        <li><b>复合塔式域求逆（Composite Tower Field Inversion）：</b>利用费马小定理 <code>z<sup>−1</sup> = z<sup>2<sup>m</sup>−2</sup></code> 的 Itoh–Tsujii 加法链需 <code>⌊log<sub>2</sub>(m−1)⌋ + hw(m−1) − 1</code> 次全宽域乘法（<code>m=12</code> 需 4 次乘法，加脚手架需 300+ Toffoli）。而将域分解为<strong>二次塔式扩张</strong> <code>GF(2<sup>12</sup>) ≅ GF((2<sup>6</sup>)²) ≅ GF(((2<sup>3</sup>)²)²)</code>，每级利用范数共轭公式即可把求逆降维一半：</li>
+      </ul>
+
+      <div class="fig-box">
+        <svg viewBox="0 0 860 225" role="img" aria-label="GF(2^12) 复合塔式域求逆数据流图">
+          <defs>
+            <marker id="arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M0,1 L8,5 L0,9 z" fill="var(--dqi)"/>
+            </marker>
+          </defs>
+          <rect x="8" y="8" width="844" height="209" rx="12" fill="var(--paper)" stroke="var(--line)"/>
+          <text x="24" y="31" fill="var(--dqi)" font-size="12" font-family="var(--mono)" font-weight="700">复合塔式域求逆：z = a + bω ∈ GF((2⁶)²)　⇒　z⁻¹ = N(z)⁻¹ · ((a + b) + bω)</text>
+
+          <!-- Input node -->
+          <rect x="24" y="64" width="112" height="82" rx="9" fill="var(--dqi-pale)" stroke="var(--dqi)" stroke-width="1.6"/>
+          <text x="80" y="92" text-anchor="middle" fill="var(--ink)" font-size="12.5" font-family="var(--mono)" font-weight="700">z ∈ GF(2¹²)</text>
+          <text x="80" y="112" text-anchor="middle" fill="var(--muted)" font-size="11" font-family="var(--mono)">同构拆分 (0 T)</text>
+          <text x="80" y="131" text-anchor="middle" fill="var(--dqi)" font-size="11.5" font-family="var(--mono)">a, b ∈ GF(2⁶)</text>
+
+          <!-- Norm computation -->
+          <line x1="136" y1="88" x2="184" y2="88" stroke="var(--dqi)" stroke-width="1.8" marker-end="url(#arr2)"/>
+          <rect x="190" y="52" width="176" height="72" rx="9" fill="var(--soft)" stroke="var(--dqi)" stroke-width="1.5"/>
+          <text x="278" y="75" text-anchor="middle" fill="var(--ink)" font-size="12" font-family="var(--mono)" font-weight="700">范数 N(z) ∈ GF(2⁶)</text>
+          <text x="278" y="95" text-anchor="middle" fill="var(--dqi)" font-size="11.5" font-family="var(--mono)">a² ⊕ λb² ⊕ (a·b)</text>
+          <text x="278" y="113" text-anchor="middle" fill="var(--muted)" font-size="10.5" font-family="var(--mono)">平方/乘λ=0T · 仅1次GF(2⁶)乘</text>
+
+          <!-- Subfield inversion -->
+          <line x1="366" y1="88" x2="414" y2="88" stroke="var(--dqi)" stroke-width="1.8" marker-end="url(#arr2)"/>
+          <rect x="420" y="52" width="176" height="72" rx="9" fill="var(--coral-pale)" stroke="var(--coral)" stroke-width="1.6"/>
+          <text x="508" y="75" text-anchor="middle" fill="var(--coral)" font-size="12" font-family="var(--mono)" font-weight="700">递归子域求逆</text>
+          <text x="508" y="95" text-anchor="middle" fill="var(--ink)" font-size="11.5" font-family="var(--mono)">GF(2⁶) → GF(2³)</text>
+          <text x="508" y="113" text-anchor="middle" fill="var(--muted)" font-size="10.5" font-family="var(--mono)">底层 GF(8) 仅 3 AND!</text>
+
+          <!-- Conjugate path -->
+          <path d="M136,128 L164,128 L164,174 L420,174" fill="none" stroke="var(--sage)" stroke-width="1.8" stroke-dasharray="4 3"/>
+          <rect x="420" y="146" width="176" height="52" rx="9" fill="var(--sage-pale)" stroke="var(--sage)" stroke-width="1.5"/>
+          <text x="508" y="169" text-anchor="middle" fill="var(--sage-deep)" font-size="12" font-family="var(--mono)" font-weight="700">共轭 z̄ = (a⊕b) + bω</text>
+          <text x="508" y="187" text-anchor="middle" fill="var(--muted)" font-size="10.5" font-family="var(--mono)">仅 6 个 CNOT（0 Toffoli）</text>
+
+          <!-- Output combine -->
+          <line x1="596" y1="88" x2="646" y2="112" stroke="var(--dqi)" stroke-width="1.8" marker-end="url(#arr2)"/>
+          <line x1="596" y1="172" x2="646" y2="136" stroke="var(--sage)" stroke-width="1.8" marker-end="url(#arr2)"/>
+          <rect x="652" y="78" width="182" height="92" rx="9" fill="var(--dqi-pale)" stroke="var(--dqi)" stroke-width="1.8"/>
+          <text x="743" y="104" text-anchor="middle" fill="var(--ink)" font-size="12.5" font-family="var(--mono)" font-weight="700">2 次 GF(2⁶) 乘</text>
+          <text x="743" y="124" text-anchor="middle" fill="var(--dqi)" font-size="11.5" font-family="var(--mono)">u = N⁻¹·(a⊕b)</text>
+          <text x="743" y="142" text-anchor="middle" fill="var(--dqi)" font-size="11.5" font-family="var(--mono)">v = N⁻¹·b</text>
+          <text x="743" y="160" text-anchor="middle" fill="var(--muted)" font-size="10.5" font-family="var(--mono)">总计 ~66 Tof（vs 315+）</text>
+        </svg>
+        <div class="fig-cap"><b>图 2 · 塔式域求逆的维度坍缩：</b>由于特征 2 下平方与常数乘法均为零 Toffoli 线性映射，二次扩张范数 <code>N(z) = a² + ab + λb²</code> 仅耗费 1 次半宽乘法，将 <code>GF(2<sup>12</sup>)</code> 求逆压缩为 3 次 <code>GF(2<sup>6</sup>)</code> 乘法与 1 次 <code>GF(2<sup>6</sup>)</code> 递归求逆（最终落至 3-AND 的 <code>GF(8)</code> 求逆）。</div>
+      </div>
+
+      <h3>3.3 三大可逆 Reed–Solomon 译码架构深度对比</h3>
+      <p>已知综合征多项式 <code>S(x) = ∑<sub>i=0..2t−1</sub> S<sub>i</sub> x<sup>i</sup></code>，译码核心是求解<strong>关键方程（Key Equation）</strong>：寻找错误定位多项式 <code>σ(x) = ∏<sub>r</sub>(1 − X<sub>r</sub> x)</code>（次数 ≤ t）与错误估值多项式 <code>ω(x)</code>（次数 &lt; t），满足 <code>σ(x) S(x) ≡ ω(x) (mod x<sup>2t</sup>)</code>。</p>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>译码架构</th><th>迭代复杂度</th><th>持久化空间宽度</th><th>可逆编译核心机理与优劣</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><b>同步扩展欧几里得 (EEA)</b></td>
+            <td class="num">~3(2t) 步</td>
+            <td class="num">~2.2× 综合征宽</td>
+            <td>Sugiyama 算法同步缩减余式次数；为避免量子数据相关分支，必须展开为固定状态机，导致大量全寄存器文件 CSWAP 与多项式带余除法脚手架。</td>
+          </tr>
+          <tr>
+            <td><b>可逆 Berlekamp–Massey (BM)</b></td>
+            <td class="num">2t 步固定</td>
+            <td class="num">~2.0×（双份状态）或原地降维</td>
+            <td>每步计算线性递推差异 <code>Δ<sub>r</sub></code> 并更新 <code>(σ, B)</code>；通过状态归一化与有界回溯实现无历史反向步。配合<b>三角原地卷积 <code>S ← σ·S</code></b>，高半部 <code>t</code> 个字因 <code>deg ω &lt; t</code> 自动清零释放为免费工作空间！</td>
+          </tr>
+          <tr>
+            <td><b>原地连分式 / Schur 递归</b></td>
+            <td class="num">2t 步原地</td>
+            <td class="num"><b>1.0× + O(1) 辅助</b></td>
+            <td>直接把 <code>2t</code> 个综合征寄存器作为主状态阵列原地消元演进（不另辟完整 <code>σ, B</code> 副本），辅以极点标志的 MBU 传递与局部窗口化，在 <code>Q²</code> 空间惩罚下占据绝对主导优势。</td>
+          </tr>
+        </tbody>
+      </table></div>
+
+      <h3>3.4 消除逐点求逆：Chien–Forney 的代数重构与近似译码定价</h3>
+      <ul>
+        <li><b>Forney 公式与 Bézout 无除法扫根：</b>传统 Chien 搜索遍历全部 <code>m</code> 个位置 <code>y = α<sup>−j</sup></code>（只需原地乘常数 <code>α<sup>−1</sup></code>，<b>0 Toffoli</b>），判定 <code>σ(y) = 0</code>，再用 Forney 公式 <code>e<sub>j</sub> = −ω(y)/(y σ'(y))</code> 求错误值——若逐点求逆需 <code>m</code> 次有限域求逆！进阶代数重构利用无重根性质 <code>gcd(σ, σ') = 1</code>，先用<b>一次半次欧几里得算法</b>算出 Bézout 逆多项式 <code>Ψ(x) ≡ (σ'(x))<sup>−1</sup> (mod σ(x))</code>，则在任意根处 <code>e<sub>j</sub> = −y<sup>−1</sup> ω(y) Ψ(y)</code>，<b>将 m 次求逆彻底降为 0 次</b>！</li>
+        <li><b>双线性相位配对与线性投影：</b>DQI 并不需要显式写出 <code>e<sub>j</sub></code>，只需要施加相位 <code>(−1)<sup>popcount(e<sub>j</sub> ∧ M<sub>j</sub>)</sup></code>。对于固定经典掩码 <code>M<sub>j</sub></code>，映射 <code>(u, v) ↦ popcount((u·v) ∧ M<sub>j</sub>) mod 2</code> 是关于比特向量的 <code>F<sub>2</sub></code>-双线性型，可直接用<b>纯 Clifford CZ 网络（0 Toffoli）</b>完成，无需乘法器！更进一步，将相位中对综合征 <code>S</code> 呈线性的分量投影回单比特 <code>Z</code> 门，还可直接跳过约 <code>2t</code> 个扫描点；或采用<strong>合流 Hermite 提取（Confluent Hermite Extraction）</strong>在较少节点同时提取值与导数。</li>
+        <li><b>有界失效率的精确统计定价：</b>由于 DQI 最终采样出的候选多项式可在经典机上毫秒级验算，解码器允许极低失效率 <code>ε</code>（例如跳过极罕见退化分支或超低权重边界），其代价是提高重复采样倍率：
+          <div class="formula">R(ε<sub>+</sub>) = ln(2) / −ln( ½ + 2√ε<sub>+</sub> )　（要求 ε<sub>+</sub> &lt; 1/16）</div>
+          注意 <code>2√ε<sub>+</sub></code> 在 <code>ε<sub>+</sub> → 0</code> 处导数发散（平方根奇点）：每增加微小的失效率 <code>Δε</code> 都会造成可观的重复开销，因此近似译码的唯一准则是“省下的门/比特收益严格大于 <code>ΔR/R</code> 带来的重复惩罚”。
+        </li>
+      </ul>
+    </section>
+
+    <!-- ==================== MODULE 04 ==================== -->
+    <section class="card-sec accent-dft searchable" id="chemistry">
+      <div class="kicker">MODULE 04 · QUANTUM CHEMISTRY BLOCK ENCODING &amp; DF-THC-SOS</div>
+      <h2>容错量子化学、光谱放大与 DF-THC-SOS 张量分解</h2>
+      <p class="summary">从第二量子化电子哈密顿量出发，深入剖析 LCU/Qubitization 块编码的查询复杂度、平方和（SOS）光谱放大如何打破 Λ 线性壁垒、DF-THC 张量结构以及 Givens 旋转树的量化误差动力学。</p>
+      <div class="tag-row"><span class="tag dft">LCU / Qubitization</span><span class="tag dft">SOS 光谱放大</span><span class="tag dft">对称性平移与 C-规范</span><span class="tag dft">DF-THC 张量分解</span><span class="tag dft">Givens 旋转树量化</span></div>
+
+      <h3>4.1 电子结构哈密顿量与 Qubitization 块编码</h3>
+      <p>在第二量子化下，具有 <code>N</code> 个空间轨道、<code>η</code> 个电子的强关联分子（如固氮酶活性中心 FeMoCo，<code>N=76, η=113</code>）哈密顿量为：</p>
+      <div class="formula">H = E<sub>core</sub> + ∑<sub>p,q</sub> h<sub>pq</sub> E<sub>pq</sub> + ½ ∑<sub>p,q,r,s</sub> (pq|rs) E<sub>pq</sub> E<sub>rs</sub>
+        <span class="subnote">其中 E<sub>pq</sub> = a<sub>p↑</sub><sup>†</sup>a<sub>q↑</sub> + a<sub>p↓</sub><sup>†</sup>a<sub>q↓</sub> 为自旋无关激发算符，四阶双电子排斥积分张量 (pq|rs) 含 O(N<sup>4</sup>) 个元素。</span>
+      </div>
+      <p>现代容错基态能量估算采用<strong>量子相位估计（QPE）叠加 Qubitization 量子游走</strong>：先将哈密顿量分解为酉算子的线性组合 <code>H = ∑<sub>ℓ</sub> c<sub>ℓ</sub> U<sub>ℓ</sub></code>（其 ℓ<sub>1</sub> 范数为 <code>Λ = ∑<sub>ℓ</sub> |c<sub>ℓ</sub>|</code>），再构造 <code>PREPARE</code>（制备幅度 <code>√(|c<sub>ℓ</sub>|/Λ)</code>）与 <code>SELECT</code>（按索引执行 <code>U<sub>ℓ</sub></code>）以实现<strong>块编码</strong> <code>(⟨0|⊗I) U<sub>H</sub> (|0⟩⊗I) = H / Λ</code>。量子游走算子 <code>W = (2|0⟩⟨0| − I) U<sub>H</sub></code> 的本征相位为 <code>±arccos(E<sub>k</sub>/Λ)</code>，由此达到化学精度 <code>ϵ</code> 所需调用次数为 <code>O(Λ/ϵ)</code>。</p>
+
+      <h3>4.2 平方和下界（SOS）与光谱放大：如何将复杂度从 Λ 降至 √(Λ · E<sub>gap</sub>)？</h3>
+      <p>传统块编码的核心瓶颈在于 <code>Λ</code> 随分子增大快速增长（FeMoCo 典型 <code>Λ ≈ 300+ Ha</code>）。Low et al. (PRX 2025) 引入的<strong>平方和光谱放大（Sum-of-Squares Spectral Amplification）</strong>实现了跨越式压缩：</p>
+      <div class="formula">H − E<sub>SOS</sub> I = ∑<sub>k</sub> A<sub>k</sub><sup>†</sup> A<sub>k</sub> ⪰ 0　⇒　λ<sub>eff</sub> = √( E<sub>gap</sub> · (2Λ − E<sub>gap</sub>) ),　E<sub>gap</sub> = E<sub>upper</sub> − E<sub>SOS</sub></div>
+      <ul>
+        <li><b>数学机理与几何加速：</b>若把哈密顿量改写为若干半正定算符的平方和加常数 <code>E<sub>SOS</sub></code>，则 <code>E<sub>SOS</sub></code> 构成严格的全局基态能量下界；结合经典变分法（如 DMRG/CCSD）给出的严格能量上界 <code>E<sub>upper</sub> ≥ E<sub>0</sub></code>，基态必落于窄窗口 <code>[E<sub>SOS</sub>, E<sub>upper</sub>]</code>（宽度 <code>E<sub>gap</sub> = E<sub>upper</sub> − E<sub>SOS</sub></code>）。通过对平方和因子构造块编码实现算子 <code>√((H − E<sub>SOS</sub>)/2Λ)</code>，本征值 <code>E<sub>k</sub></code> 在低能端被平方根映射拉伸，使有效归一化常数从 <code>Λ</code> 降至 <code>λ<sub>eff</sub> = √(E<sub>gap</sub>(2Λ − E<sub>gap</sub>))</code>。当 <code>Λ ≈ 300, E<sub>gap</sub> ≈ 4</code> 时，<code>λ<sub>eff</sub> ≈ 49</code>——<b>直接省去约 6 倍 QPE 步数！</b></li>
+        <li><b>对称性平移（Symmetry Shift）：</b>由于物理基态位于固定电子数扇区 <code>N̂ = η</code>，任何形如 <code>(N̂ − η) · (∑ S<sub>pq</sub> E<sub>pq</sub>)</code> 与 <code>β<sub>1</sub>(N̂ − η)</code> 的算符在该子空间上恒为零，却能重新分配一体项 <code>h<sub>1</sub>'</code> 与二体张量 <code>V − ½(S⊗I + I⊗S)</code>，大幅削减 <code>Λ</code> 并收紧 <code>E<sub>SOS</sub></code>。</li>
+        <li><b>精确 C-正交规范不变性：</b>在每个分解组 <code>ρ</code> 内，对权重矩阵施加任意正交变换 <code>w<sub>ρ</sub> ↦ w<sub>ρ</sub> Q<sub>ρ</sub></code>、<code>W<sub>ρ</sub> ↦ W<sub>ρ</sub> Q<sub>ρ</sub></code>（<code>Q<sub>ρ</sub> ∈ O(C)</code>）严格保持重构张量 <code>∑<sub>c</sub> X<sup>(ρc)</sup>⊗X<sup>(ρc)</sup></code> 与 <code>E<sub>SOS</sub></code> <b>比特级不变</b>，却能改变 ℓ<sub>1</sub> 范数 <code>Λ</code>——相当于在零精度损失流形上自由压低 <code>Λ</code>！</li>
+      </ul>
+
+      <h3>4.3 张量分解演化与 DF-THC 数学结构</h3>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>分解家族</th><th>二体张量表达</th><th>轨道基向量数 L</th><th>电路编译特征</th></tr></thead>
+        <tbody>
+          <tr><td><b>Cholesky / 单分解</b></td><td><code>V ≈ ∑<sub>ℓ</sub> L<sup>(ℓ)</sup> ⊗ L<sup>(ℓ)</sup></code></td><td class="num">O(N<sup>2</sup>)</td><td>矩阵维度大，直接分解 ℓ<sub>1</sub> 范数高。</td></tr>
+          <tr><td><b>双分解 (DF)</b></td><td><code>L<sup>(ℓ)</sup> = ∑<sub>m</sub> λ<sub>m</sub><sup>(ℓ)</sup> u<sub>m</sub><sup>(ℓ)</sup> u<sub>m</sub><sup>(ℓ)T</sup></code></td><td class="num">O(N<sup>2</sup>) ~ 数万</td><td>每个 Cholesky 向量独立对角化，需加载海量 Givens 向量。</td></tr>
+          <tr><td><b>张量超收缩 (THC)</b></td><td><code>V<sub>pqrs</sub> ≈ ∑<sub>μν</sub> χ<sub>pμ</sub> χ<sub>qμ</sub> ζ<sub>μν</sub> χ<sub>rν</sub> χ<sub>sν</sub></code></td><td class="num">M = O(N)</td><td>全局共享非正交基，地址极少但非正交性会推高 Λ 与态制备误差。</td></tr>
+          <tr><td><b>双分解 THC (DF-THC)</b></td><td><code>X<sup>(ρc)</sup> = ∑<sub>b=1..B</sub> w<sub>b</sub><sup>(ρc)</sup> u<sub>b</sub><sup>(ρ)</sup> u<sub>b</sub><sup>(ρ)T</sup></code></td><td class="num"><b>L = N + R · B</b></td><td>将通道分为 <code>R</code> 组，每组 <code>C</code> 个通道<b>共享同一套 <code>B</code> 个单位向量</b>！兼得 DF 的紧凑 SOS 结构与 THC 的极小地址数 <code>L</code>。</td></tr>
+        </tbody>
+      </table></div>
+      <p><b>(R, B, C) 与 KKT 耦合约束：</b>每组 <code>ρ ∈ [1,R]</code> 维护 <code>B</code> 个单位向量 <code>u<sub>b</sub><sup>(ρ)</sup> ∈ S<sup>N−1</sup></code>，通过 <code>C</code> 组权重构成 <code>X<sup>(ρc)</sup></code> 并以 <code>∑<sub>ρ,c</sub> X<sup>(ρc)</sup> ⊗ X<sup>(ρc)</sup></code> 逼近移位后的二体积分；同时标量偏移 <code>W<sup>(ρc)</sup></code> 耦合进入一体有效矩阵 <code>h<sub>1</sub>' = H<sub>1</sub><sup>THC</sup> − ½η S + β<sub>1</sub> I − ∑<sub>ρc</sub> W<sup>(ρc)</sup> X<sup>(ρc)</sup></code> 与 <code>E<sub>SOS</sub></code> 的 <code>−½∑ (W<sup>(ρc)</sup>)²</code> 项。在优化边界上，二体 Frobenius 误差约束 <code>error<sub>2</sub> ≤ ϵ<sub>2</sub></code> 与能隙下界约束 <code>E<sub>gap</sub> &gt; E<sub>floor</sub></code> 往往呈反平行梯度（KKT 活跃约束面），微调权重需在拉格朗日流形上精细权衡。</p>
+
+      <h3>4.4 Givens 旋转树与量化误差动力学</h3>
+      <p>量子电路中制备/旋转单电子轨道态 <code>|u⟩ = ∑<sub>p=0..N−1</sub> u<sub>p</sub> |p⟩</code>，等价于以基向量 <code>e<sub>0</sub></code> 为根，沿一棵包含 <code>N−1</code> 条边 <code>(parent, child)</code> 的<strong>生成树</strong>依次施加二维平面 Givens 旋转 <code>G(p, c, θ<sub>t</sub>)</code>，每个角度量化为 <code>β<sub>rot</sub></code> 比特整数 <code>θ<sub>t</sub> = π · word<sub>t</sub> / 2<sup>β<sub>rot</sub>−1</sup></code>：</p>
+
+      <div class="fig-box">
+        <svg viewBox="0 0 860 225" role="img" aria-label="Givens 生成树拓扑对比与误差放大机制">
+          <rect x="8" y="8" width="844" height="209" rx="12" fill="var(--paper)" stroke="var(--line)"/>
+          <!-- Left: Log-depth tree -->
+          <text x="26" y="32" fill="var(--dft)" font-size="12" font-family="var(--mono)" font-weight="700">A. 对数深度 Givens 树（深度 O(log N)，并发旋转）</text>
+          <g stroke="var(--dft)" stroke-width="1.8">
+            <line x1="175" y1="68" x2="100" y2="112"/><line x1="175" y1="68" x2="250" y2="112"/>
+            <line x1="100" y1="112" x2="62" y2="162"/><line x1="100" y1="112" x2="138" y2="162"/>
+            <line x1="250" y1="112" x2="212" y2="162"/><line x1="250" y1="112" x2="288" y2="162"/>
+          </g>
+          <g font-family="var(--mono)" font-size="11" text-anchor="middle">
+            <circle cx="175" cy="68" r="16" fill="var(--coral-pale)" stroke="var(--coral)" stroke-width="1.8"/>
+            <text x="175" y="72" fill="var(--coral)" font-weight="700">e₀</text>
+            <circle cx="100" cy="112" r="14" fill="var(--dft-pale)" stroke="var(--dft)" stroke-width="1.5"/>
+            <text x="100" y="116" fill="var(--ink)">p₁</text>
+            <circle cx="250" cy="112" r="14" fill="var(--dft-pale)" stroke="var(--dft)" stroke-width="1.5"/>
+            <text x="250" y="116" fill="var(--ink)">p₂</text>
+            <circle cx="62" cy="162" r="13" fill="var(--soft)" stroke="var(--line)"/><text x="62" y="166" fill="var(--muted)">v₃</text>
+            <circle cx="138" cy="162" r="13" fill="var(--soft)" stroke="var(--line)"/><text x="138" y="166" fill="var(--muted)">v₄</text>
+            <circle cx="212" cy="162" r="13" fill="var(--soft)" stroke="var(--line)"/><text x="212" y="166" fill="var(--muted)">v₅</text>
+            <circle cx="288" cy="162" r="13" fill="var(--soft)" stroke="var(--line)"/><text x="288" y="166" fill="var(--muted)">v₆</text>
+          </g>
+          <text x="128" y="84" fill="var(--coral)" font-size="10.5" font-family="var(--mono)">θ₀ (高敏)</text>
+          <text x="224" y="84" fill="var(--coral)" font-size="10.5" font-family="var(--mono)">θ₁</text>
+          <text x="26" y="201" fill="var(--muted)" font-size="11.5">浅层旋转角扰动 δθ 会乘性传播到整棵子树分量</text>
+
+          <!-- Divider -->
+          <line x1="370" y1="24" x2="370" y2="202" stroke="var(--line)" stroke-dasharray="4 4"/>
+
+          <!-- Right: Quantization error budget & pi-gauge -->
+          <text x="394" y="32" fill="var(--inv)" font-size="12" font-family="var(--mono)" font-weight="700">B. 量化噪声正交合成与自由度</text>
+          <rect x="394" y="48" width="436" height="44" rx="8" fill="var(--soft)" stroke="var(--line)"/>
+          <text x="612" y="75" text-anchor="middle" fill="var(--ink)" font-size="13" font-family="var(--mono)" font-weight="700">error₂(quant)² ≈ error₂(cont)² + N(β_rot)　(N(β−1) ≈ 3–4× N(β))</text>
+
+          <rect x="394" y="106" width="210" height="94" rx="9" fill="var(--sage-pale)" stroke="var(--sage)"/>
+          <text x="408" y="127" fill="var(--sage-deep)" font-size="12" font-weight="700">1. π-规范符号自由度</text>
+          <text x="408" y="147" fill="var(--muted)" font-size="11.5">u 与 −u 给出相同外积 u·uᵀ</text>
+          <text x="408" y="165" fill="var(--muted)" font-size="11.5">⇒ 每行可自由翻转全局符号</text>
+          <text x="408" y="183" fill="var(--ink)" font-size="11.5" font-family="var(--mono)">θ₀ ↦ θ₀ + π (最高位自由!)</text>
+
+          <rect x="618" y="106" width="212" height="94" rx="9" fill="var(--qrom-pale)" stroke="var(--qrom)"/>
+          <text x="632" y="127" fill="var(--qrom)" font-size="12" font-weight="700">2. 对易边重排与子域范围</text>
+          <text x="632" y="147" fill="var(--muted)" font-size="11.5">无公共顶点的边严格对易</text>
+          <text x="632" y="165" fill="var(--muted)" font-size="11.5">内部子边角度仅落于 [0, π/2)</text>
+          <text x="632" y="183" fill="var(--ink)" font-size="11.5" font-family="var(--mono)">高位恒 0 ⇒ 可借作干净辅助位</text>
+        </svg>
+        <div class="fig-cap"><b>图 3 · Givens 生成树与量化结构：</b>除第一条边外，所有内部树边旋转角可限制在半区 <code>[0, π/2)</code>，其编码最高位恒零；同时无公共顶点的边可自由重排至同一批加载，结合 <code>u ↔ −u</code> 的 π-规范，为后续 QROM 编译器释放大量自由度。</div>
+      </div>
+      <ul>
+        <li><b>为何低位宽量化不能靠普通舍入或朴素 QAT：</b>每减少 1 比特 <code>β<sub>rot</sub></code>，单角度量化步长翻倍，经 Givens 树乘性传播与张量平方 <code>X⊗X</code> 放大后，均方量化噪声 <code>N(β<sub>rot</sub>)</code> 急剧上升。在极限位宽（如 7–8 bit）下，普通直通估计（STE-QAT）或逐层冻结常因浅层非线性敏感度而陷入高误差局部极小，必须采用<b>渐进分批冻结重拟合（Progressive Rounding）</b>与利用二阶曲率的<b>高斯-牛顿离散舍入搜索（Discrete Coordinate Descent over ±1 rounding choices）</b>协同抵消不同向量的量化误差。</li>
+      </ul>
+    </section>
+
+    <!-- ==================== MODULE 05 ==================== -->
+    <section class="card-sec accent-qrom searchable" id="qrom-synthesis">
+      <div class="kicker">MODULE 05 · QROM ARCHITECTURES &amp; GF(2) MULTIPLICATIVE COMPLEXITY</div>
+      <h2>量子只读存储器（QROM）与 GF(2) 布尔乘法复杂度综合</h2>
+      <p class="summary">跨任务的核心底层编译学科：如何把大规模经典数据表编译为极低 Toffoli 成本的可逆量子查表电路，并借助代数范式（ANF）、双线性配对与无关项突破 L−2 的一元迭代下界。</p>
+      <div class="tag-row"><span class="tag qrom">Unary Iteration</span><span class="tag qrom">SelectSwap / QROAM</span><span class="tag qrom">ANF / Reed–Muller</span><span class="tag qrom">乘法复杂度 MC(f)</span><span class="tag qrom">双线性积配对</span><span class="tag qrom">Don't-Care 化简</span></div>
+
+      <h3>5.1 数据无关 QROM 的时空权衡：Unary Iteration vs SelectSwap</h3>
+      <p>QROM 执行经典数据表 <code>T[0..L−1]</code>（每条 <code>W</code> 比特）的可逆异或加载：<code>|a⟩|z⟩ ↦ |a⟩|z ⊕ T[a]⟩</code>。在完全不分析表内容时，存在两条经典路线：</p>
+      <ul>
+        <li><b>一元迭代（Unary Iteration, Babbush et al. 2018）：</b>沿地址比特构建深度 <code>n = ⌈log<sub>2</sub> L⌉</code> 的二叉逻辑与树。访问左子树付出 1 个 Logical-AND，切换到右子树只需对当前叶控制位做一次免费 CNOT（<code>parent ⊕ left = right</code>），退栈全部由 HMR+CZ 免费擦除。总计严格 <b><code>L − 2</code> 个 Toffoli</b>，仅需 <code>n − 1</code> 个辅助位。</li>
+        <li><b>SelectSwap / QROAM（Low et al. 2018 / Berry et al. 2019）：</b>把地址拆为高位（<code>⌈L/λ⌉</code> 个块）和低位（块内 <code>λ</code> 选 1）。用一元迭代一次把 <code>λ</code> 条数据全读进宽缓冲（<code>λW</code> 比特），再用受控交换树（CSWAP）把目标条换出到输出寄存器，末尾用 MBU 擦除缓冲。Toffoli 降至 <code>⌈L/λ⌉ + (λ − 1)W</code>，取 <code>λ ≈ √(L/W)</code> 时达到 <b><code>O(√(LW))</code></b>！但当单电路比特上限受死约束（如总宽度 ≤ 128 比特）时，<code>λ</code> 无法放大，SelectSwap 反而不如数据感知布尔综合。</li>
+      </ul>
+
+      <h3>5.2 核心转化：量子查表编译 = GF(2) 联合乘法复杂度（MC）最小化</h3>
+      <p>任何 <code>n</code> 位地址到 <code>W</code> 位输出的查表函数 <code>f: F<sub>2</sub><sup>n</sup> → F<sub>2</sub><sup>W</sup></code> 均可唯一写成<strong>代数范式（Algebraic Normal Form, ANF / Reed–Muller 多项式）</strong>，即各项地址比特乘积（单项式）在 <code>GF(2)</code> 上的异或和。在 Clifford+T 模型下：</p>
+      <div class="callout thm">
+        <b>编译等价原理：</b>XOR 门（CNOT）与常量 1（X）均为 0 Toffoli，唯独 AND（Toffoli）收费；并且所有临时生成的乘积位在输出写入完毕后，若不再被高次门依赖，皆可通过 MBU（HMR+CZ）以 <b>0 Toffoli</b> 擦除！因此，极小化量子查表的 Toffoli 数，在数学上严格等价于理论计算机科学中的经典问题——最小化多输出布尔函数族的<strong>联合乘法复杂度（Joint Multiplicative Complexity, Boyar–Peralta–Subramanian）</strong>！
+      </div>
+      <p>从信息论角度看，每加入一个新 Toffoli（计算当前线性张成空间中任意两个仿射组合之积 <code>L<sub>1</sub> · L<sub>2</sub></code>），最多能为后续自由线性组合增加有限的信息自由度。根据 <strong>Shannon / Lupanov 计数下界</strong>，给定有效地址数 <code>L</code> 与输出有效熵比特数 <code>H<sub>eff</sub></code>，可定量估算出任何编译器都无法突破的理论 Toffoli 计数下界——该下界往往远低于一元迭代的 <code>L − 2</code>（通常可低至 <code>0.15L ~ 0.25L</code>）。</p>
+
+      <h3>5.3 突破 L−2 下界的四大进阶布尔综合技术</h3>
+      <div class="fig-box">
+        <svg viewBox="0 0 860 235" role="img" aria-label="高低位张量切分与双线性配对 QROM 架构图">
+          <defs>
+            <marker id="arr3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M0,1 L8,5 L0,9 z" fill="var(--qrom)"/>
+            </marker>
+          </defs>
+          <rect x="8" y="8" width="844" height="219" rx="12" fill="var(--paper)" stroke="var(--line)"/>
+          <text x="24" y="31" fill="var(--qrom)" font-size="12" font-family="var(--mono)" font-weight="700">高低位切分 (a = BANK ∥ LOW) + GF(2) 线性基 + 跨块双线性积配对（1 Toffoli 产 2 混合项）</text>
+
+          <!-- Address split -->
+          <rect x="24" y="54" width="136" height="60" rx="8" fill="var(--inv-pale)" stroke="var(--inv)"/>
+          <text x="92" y="79" text-anchor="middle" fill="var(--inv)" font-size="12" font-family="var(--mono)" font-weight="700">高位 BANK (h)</text>
+          <text x="92" y="99" text-anchor="middle" fill="var(--muted)" font-size="10.5" font-family="var(--mono)">前缀闭包缓存单项式</text>
+
+          <rect x="24" y="138" width="136" height="60" rx="8" fill="var(--sage-pale)" stroke="var(--sage)"/>
+          <text x="92" y="163" text-anchor="middle" fill="var(--sage-deep)" font-size="12" font-family="var(--mono)" font-weight="700">低位 LOW (l)</text>
+          <text x="92" y="183" text-anchor="middle" fill="var(--muted)" font-size="10.5" font-family="var(--mono)">公共二次/高次与项基</text>
+
+          <!-- Linear span -->
+          <line x1="160" y1="84" x2="210" y2="84" stroke="var(--inv)" stroke-width="1.6" marker-end="url(#arr3)"/>
+          <line x1="160" y1="168" x2="210" y2="168" stroke="var(--sage)" stroke-width="1.6" marker-end="url(#arr3)"/>
+          <rect x="216" y="50" width="170" height="152" rx="10" fill="var(--soft)" stroke="var(--line)"/>
+          <text x="301" y="74" text-anchor="middle" fill="var(--ink)" font-size="12" font-weight="700">GF(2) 实时线性基</text>
+          <text x="301" y="98" text-anchor="middle" fill="var(--muted)" font-size="11">1. 已生成的高位单项式 {h_i}</text>
+          <text x="301" y="118" text-anchor="middle" fill="var(--muted)" font-size="11">2. 已生成的低位与项 {l_j}</text>
+          <text x="301" y="138" text-anchor="middle" fill="var(--muted)" font-size="11">3. 任意线性组合（纯 CNOT）</text>
+          <rect x="230" y="152" width="142" height="36" rx="6" fill="var(--paper)" stroke="var(--sage)"/>
+          <text x="301" y="174" text-anchor="middle" fill="var(--sage-deep)" font-size="11" font-family="var(--mono)" font-weight="700">落入张成空间 ⇒ 0 T!</text>
+
+          <!-- Pairing core -->
+          <line x1="386" y1="126" x2="432" y2="126" stroke="var(--qrom)" stroke-width="2" marker-end="url(#arr3)"/>
+          <rect x="438" y="50" width="230" height="152" rx="10" fill="var(--qrom-pale)" stroke="var(--qrom)" stroke-width="1.7"/>
+          <text x="553" y="75" text-anchor="middle" fill="var(--qrom)" font-size="12.5" font-weight="700">双线性积配对核心（1 CCX）</text>
+          <text x="553" y="102" text-anchor="middle" fill="var(--ink)" font-size="12" font-family="var(--mono)" font-weight="700">(h₁ ⊕ l₂) · (h₂ ⊕ l₁)</text>
+          <text x="553" y="124" text-anchor="middle" fill="var(--ink)" font-size="11.5" font-family="var(--mono)">= h₁l₁ ⊕ h₂l₂ ⊕ h₁h₂ ⊕ l₁l₂</text>
+          <line x1="454" y1="138" x2="652" y2="138" stroke="var(--qrom)" stroke-opacity=".35"/>
+          <text x="553" y="158" text-anchor="middle" fill="var(--muted)" font-size="11">h₁h₂ ∈ 高位基、l₁l₂ ∈ 低位基（免费消去）</text>
+          <text x="553" y="178" text-anchor="middle" fill="var(--qrom)" font-size="11" font-weight="700">拟阵奇偶性 / MinRank 寻最优配对</text>
+          <text x="553" y="194" text-anchor="middle" fill="var(--muted)" font-size="10.5">缓存末态全部 HMR + CZ 零 T 擦除</text>
+
+          <!-- Output -->
+          <line x1="668" y1="126" x2="706" y2="126" stroke="var(--qrom)" stroke-width="2" marker-end="url(#arr3)"/>
+          <rect x="712" y="64" width="124" height="124" rx="10" fill="var(--paper)" stroke="var(--coral)" stroke-width="1.6"/>
+          <text x="774" y="92" text-anchor="middle" fill="var(--coral)" font-size="12" font-family="var(--mono)" font-weight="700">输出 word_k</text>
+          <text x="774" y="114" text-anchor="middle" fill="var(--muted)" font-size="11">纯 CNOT 汇总</text>
+          <text x="774" y="134" text-anchor="middle" fill="var(--muted)" font-size="11">叠加 Don't-Care</text>
+          <text x="774" y="154" text-anchor="middle" fill="var(--muted)" font-size="11">差分 Δ_k 加载</text>
+          <text x="774" y="174" text-anchor="middle" fill="var(--coral)" font-size="11" font-family="var(--mono)" font-weight="700">&lt; 0.25 T/addr</text>
+        </svg>
+        <div class="fig-cap"><b>图 4 · 突破 L−2 下界的现代 QROM 综合流水线：</b>先通过 <code>GF(2)</code> 线性张成追踪消灭所有线性冗余，再利用特征 2 下的双线性恒等式将成对混合积折叠进单个 Toffoli，把查表成本压向信息论计数下界。</div>
+      </div>
+
       <ol>
-        <li><b>到达哪一级阶梯？</b>没有官方 L3 双盐日志的改进一律按假设处理。</li>
-        <li><b>公式重算对得上吗？</b>自己把 Q、T、R 或 λ 乘一遍，核对是否属于同一版本。</li>
-        <li><b>边际交换划算吗？</b>invsqrt 1Q = 44.5 T；dqi 1Q = 700 T、1 fail/draw = 1,310 T；跨不过即亏。</li>
-        <li><b>跨过结构性证伪线了吗？</b>流式 k-路由 &lt;5 T/行、同迭代对照比值 ≤1.07×、扣除 +7.3% 加载器编译器税后仍净赚。</li>
-        <li><b>还剩多少安全裕度？</b>化学 error₂ 须留 ≥0.005 mHa（v30 留 0.007 mHa），E_gap 高出下界 ≥1e-4。</li>
-        <li><b>新盐值下成立吗？</b>dqi 必须看多盐平均失效率，防止过拟合公榜单个哈希种子。</li>
-        <li><b>什么变差了？</b>要求给出改前/改后完整对比表（Q、T、失败率、裕度），只报好消息的报告不合格。</li>
+        <li><b>高低位张量分解（Split-Address / Tensor QROM）：</b>将地址拆成高位 <code>h</code> 与低位 <code>l</code>，真值表等价于二元矩阵 <code>M[h, l]</code>。若把每个输出位表示为双线性形式 <code>∑ g<sub>r</sub>(h) q<sub>r</sub>(l)</code>，在预计算高位单项式前缀闭包与低位与项基后，计算量由跨块项的秩与共享度决定。</li>
+        <li><b>双线性配对恒等式与线性拟阵奇偶性（Linear Matroid Parity / MinRank）：</b>在特征 2 下展开 <code>(h<sub>1</sub> ⊕ l<sub>2</sub>)(h<sub>2</sub> ⊕ l<sub>1</sub>) = h<sub>1</sub>l<sub>1</sub> ⊕ h<sub>2</sub>l<sub>2</sub> ⊕ h<sub>1</sub>h<sub>2</sub> ⊕ l<sub>1</sub>l<sub>2</sub></code>。由于纯高位积 <code>h<sub>1</sub>h<sub>2</sub></code> 与纯低位积 <code>l<sub>1</sub>l<sub>2</sub></code> 已在基内（或可极廉价生成），<b>单次 Toffoli 即可输出两个跨块积之和</b>！要在多输出位间最大化共享配对，本质是在 <code>GF(2)</code> 向量空间上求解核关系 / 线性拟阵奇偶性或低秩矩阵分解（MinRank）问题。</li>
+        <li><b>配对累加器（Pair Accumulator）与行最简秩压缩：</b>令 <code>a = 2x + y</code>（或 4 路拆解 <code>a = 4x + y</code>），对减半的高位地址 <code>x</code> 做一次迭代，同时向输出异或 <code>h<sub>0</sub>(x)</code>、向工作区异或 <code>h<sub>1</sub>(x)</code>，再以单个控制位 <code>y</code> 执行 <code>z ⊕= y ∧ A</code>，最后对 <code>A</code> 做 HMR + 相位表擦除。关键压缩在于：<code>A</code> 只需容纳矩阵 <code>{h<sub>1</sub>(x)}</code> 的 <b><code>GF(2)</code> 秩</b>（行最简形式），而非全部输出位宽！</li>
+        <li><b>无关项（Don't Cares）与跨批差分协同：</b>
+          <ul>
+            <li><b>地址无关项：</b>当 <code>L &lt; 2<sup>n</sup></code> 时，越界地址 <code>[L, 2<sup>n</sup>−1]</code> 的真值可任取，用以大幅化简 ANF 高次单项式；</li>
+            <li><b>语义死字（Dead Words）：</b>若某些地址/通道对应的物理振幅为零（或旋转角不影响输出），对应词槽成为额外自由无关项；</li>
+            <li><b>序列差分加载与编码低位：</b>连续批次加载 <code>Δ<sub>k</sub> = B<sub>k</sub> ⊕ B<sub>k−1</sub></code>（避免每批先清零再重写），并对低敏最低位施加一阶 Reed–Muller 仿射约束（每个地址块内呈线性函数，零 Toffoli 生成）。</li>
+          </ul>
+        </li>
       </ol>
-      <div class="callout"><b>明确可以跳过、不涨分的内容：</b>薛定谔方程与超导/离子阱物理、布洛赫球几何推导、密度矩阵与纠缠理论、表面码内部解码、Shor/Grover/QFT 推导、Qiskit/Cirq 通用教程、Hartree–Fock / FeMoCo 哈密顿量推导。</div>
     </section>
 
-    <!-- 07 -->
-    <section class="card-sec accent-top searchable" id="lab">
-      <div class="kicker">MODULE 07 · INTERACTIVE LAB</div>
-      <h2>交互实验室：前沿方案盈亏与总分推演</h2>
-      <p class="summary">切换真实的前沿候选方案，实时查看单任务成本变化、几何平均总分增量与审稿结论（基准：v30 = 33.24048）。</p>
-      <div class="lab-box">
-        <div class="lab-btns">
-          <button class="lab-btn active" data-lab="readopt">重采 12-01 公开前沿</button>
-          <button class="lab-btn" data-lab="inv36">invsqrt Q37→36 (+30T)</button>
-          <button class="lab-btn" data-lab="inv35">invsqrt Q37→35 流式 (ID-0143)</button>
-          <button class="lab-btn" data-lab="dqis">dqi 只修 S-class (150T)</button>
-          <button class="lab-btn" data-lab="dqirev">dqi 反向阶段砍半 (-10k T)</button>
-          <button class="lab-btn" data-lab="chemld">dfthcsos 加载器 221→190</button>
-          <button class="lab-btn" data-lab="chemsplit">dfthcsos 切分 (18,63,23)</button>
+    <!-- ==================== MODULE 06 ==================== -->
+    <section class="card-sec searchable" id="field-map">
+      <div class="kicker">MODULE 06 · INTERDISCIPLINARY MAP &amp; LITERATURE CANON</div>
+      <h2>交叉学科知识图谱与经典研读文献</h2>
+      <p class="summary">容错量子线路编译是一门横跨理论计算机科学、数值分析、代数编码、计算化学与硬件逻辑综合的硬核交叉学科。下表给出各分支的核心工具与必读奠基文献。</p>
+
+      <div class="grid-2">
+        <div class="mini">
+          <span class="mtag">DISCIPLINE 01 · 容错架构</span>
+          <h4>容错门集、Pebbling 与 MBU 代数</h4>
+          <p><b>核心数学：</b>Clifford 群与 Pauli 稳定子、DAG 鹅卵石博弈、测量诱导二次相位多项式。<br><b>关键能力：</b>识别何时用 HMR+CZ 替换反向 Toffoli、设计条件清零位与寄存器生命期图。</p>
         </div>
-        <div class="lab-out">
-          <div>
-            <div style="font-size:11px;color:var(--muted)">预计总分与审稿结论</div>
-            <div class="lab-score" id="lab-score">33.403 (+0.49%)</div>
-            <span class="badge pass" id="lab-badge">ADVANCE · 立刻涨 ~1,000 名</span>
-            <p id="lab-desc" style="font-size:13.5px;color:var(--muted);margin-top:8px"></p>
+        <div class="mini">
+          <span class="mtag">DISCIPLINE 02 · 数值逼近与门合成</span>
+          <h4>定点量子算术与数论旋转合成</h4>
+          <p><b>核心数学：</b>Remez/Chebyshev 极小极大逼近、有符号数系、Z[1/√2, i] 丢番图逼近与概率凸混合合成。<br><b>关键能力：</b>在比特宽度、截断误差与单旋转合成误差间建立全局联合误差预算。</p>
+        </div>
+        <div class="mini">
+          <span class="mtag">DISCIPLINE 03 · 有限域与编码理论</span>
+          <h4>特征 2 扩域算术与代数几何译码</h4>
+          <p><b>核心数学：</b>复合塔式域同构、双线性张量秩、关键方程（EEA / BM / Schur）、Bézout 多项式预逆。<br><b>关键能力：</b>将经典编码译码器无垃圾、原地化并压低非线性乘法与求逆次数。</p>
+        </div>
+        <div class="mini">
+          <span class="mtag">DISCIPLINE 04 · 量子多体与张量优化</span>
+          <h4>哈密顿量块编码与 SOS 光谱放大</h4>
+          <p><b>核心数学：</b>LCU/Qubitization、半正定平方和下界、流形 L-BFGS 与 KKT 约束、Givens 群分解。<br><b>关键能力：</b>联合优化低秩张量分解的精度、ℓ₁ 范数、能隙下界与低位宽离散量化鲁棒性。</p>
+        </div>
+        <div class="mini">
+          <span class="mtag">DISCIPLINE 05 · 布尔复杂度与 EDA</span>
+          <h4>GF(2) 乘法复杂度与 QROM 逻辑综合</h4>
+          <p><b>核心数学：</b>Reed–Muller / ANF 展开、Boyar–Peralta 乘法复杂度、线性拟阵奇偶性、MinRank、Don't-Care 极小化。<br><b>关键能力：</b>把高维多输出查表电路压缩至远低于 L−2 的计数下界附近。</p>
+        </div>
+        <div class="mini">
+          <span class="mtag">DISCIPLINE 06 · 概率验证与形式审计</span>
+          <h4>单项式线路仿真与统计完备性</h4>
+          <p><b>核心数学：</b>SIMD 位切片追踪、迹距离 2√ε 界、Fiat–Shamir 哈希承诺、Clopper–Pearson 精确置信界。<br><b>关键能力：</b>区分确定性/穷举验证与随机抽样界，构造防测量分支漏网的符号校验器。</p>
+        </div>
+      </div>
+
+      <h3>经典奠基文献索引（按专题）</h3>
+      <div class="ref-list">
+        <div class="ref-item"><span class="rcat">MBU / 加法器</span><b>Gidney (2018)</b>, <i>Halving the cost of quantum addition</i>, Quantum 2, 74 — 提出 Logical-AND 与测量式反计算（MBU），奠定现代容错算术基础。</div>
+        <div class="ref-item"><span class="rcat">条件清零位</span><b>Khattar &amp; Gidney (2024)</b>, <i>Rise of conditionally clean ancillae for optimizing quantum circuits</i> — 推广条件干净辅助位构建超紧凑多控门。</div>
+        <div class="ref-item"><span class="rcat">旋转合成</span><b>Ross &amp; Selinger (2014)</b> (gridsynth, 3 log₂(1/ε)) 与 <b>Kliuchnikov et al. (2022, arXiv:2203.10064)</b> — 混合回退概率合成将单比特旋转压至 0.56 log₂(1/ε) + 5.3 T。</div>
+        <div class="ref-item"><span class="rcat">第一量子化</span><b>Rubin et al. (2024, PNAS)</b> &amp; <b>arXiv:2308.12352</b> — 惯性约束聚变暖稠密物质阻止本领的容错量子模拟与 1/√x 库仑相位子程序。</div>
+        <div class="ref-item"><span class="rcat">DQI 算法</span><b>Jordan et al. (2025, Nature)</b>, <i>Optimization by Decoded Quantum Interferometry</i> &amp; <b>Khattar et al. (2025, arXiv:2510.10967)</b> — OPI 问题、半圆律与可逆 RS 译码器编译。</div>
+        <div class="ref-item"><span class="rcat">化学块编码</span><b>Babbush et al. (2018, PRX)</b> (一元迭代 QROM) &amp; <b>Low et al. (2025, PRX)</b> — 平方和光谱放大与 DF-THC-SOS 分子哈密顿量块编码。</div>
+        <div class="ref-item"><span class="rcat">可验证编译</span><b>Babbush et al. (2026, arXiv:2603.28846)</b> &amp; <b>Khattar et al. (2026, arXiv:2610.23832)</b> — KickMix 单项式可验证线路族、2√ε 误差界与三大基准形式化。</div>
+        <div class="ref-item"><span class="rcat">乘法复杂度</span><b>Boyar, Peralta &amp; Subramanian</b> (MC 理论与电路极小化) &amp; <b>Low, Kliuchnikov &amp; Schaeffer (2018)</b> (SelectSwap / QROAM 时空权衡)。</div>
+      </div>
+
+      <div class="callout"><b>本领域进阶阶段可直接跳过的内容：</b>连续时间薛定谔方程求解、布洛赫球几何与单比特态层析、密度矩阵与纠缠熵推导、超导/离子阱物理门脉冲控制、表面码内部最小权完美匹配解码器实现、Shor/Grover 科普以及量子编程框架（Qiskit/Cirq）入门语法。</div>
+    </section>
+
+    <!-- ==================== MODULE 07 ==================== -->
+    <section class="card-sec accent-top searchable" id="theory-lab">
+      <div class="kicker">MODULE 07 · INTERACTIVE THEORY &amp; SCALING LAW LAB</div>
+      <h2>交互式领域原理与缩放律实验台</h2>
+      <p class="summary">纯数学定理与复杂度公式的实时推演工具：直观感受旋转合成的对数律、DQI 的 2√ε 奇点惩罚、SOS 光谱放大的半圆几何以及 QROM 三大范式的时空权衡。</p>
+
+      <div class="lab-shell">
+        <div class="lab-tabs" role="tablist">
+          <button class="lab-tab active" data-tab="rot" type="button">① 旋转合成与联合误差预算</button>
+          <button class="lab-tab" data-tab="dqi" type="button">② DQI 失效率与 2√ε 惩罚</button>
+          <button class="lab-tab" data-tab="sos" type="button">③ SOS 光谱放大几何</button>
+          <button class="lab-tab" data-tab="qrom" type="button">④ QROM 三范式时空权衡</button>
+        </div>
+
+        <!-- Tab 1: Rotation Synthesis -->
+        <div class="lab-pane active" id="pane-rot">
+          <div class="lab-grid">
+            <div class="ctrl-list">
+              <div class="ctrl">
+                <label><span>非 Clifford 旋转门数 n<sub>rot</sub></span><b id="rot-n-val">35</b></label>
+                <input id="rot-n" type="range" min="10" max="60" step="1" value="35">
+                <small>例如定点相位寄存器中高位去掉 Clifford/T 后的剩余精细旋转位数。</small>
+              </div>
+              <div class="ctrl">
+                <label><span>目标总相对精度位数 b (tol = 2<sup>−b</sup>)</span><b id="rot-b-val">24 bit</b></label>
+                <input id="rot-b" type="range" min="16" max="32" step="1" value="24">
+                <small>总允许相位误差 2<sup>−b</sup> 圈，由定点算术误差与旋转合成误差共同瓜分。</small>
+              </div>
+              <div class="ctrl">
+                <label><span>算术截断误差占总容差比例 ρ</span><b id="rot-r-val">90.0%</b></label>
+                <input id="rot-r" type="range" min="10" max="99.9" step="0.1" value="90">
+                <small>剩余 1−ρ 分配给 n<sub>rot</sub> 个旋转门平分：ε = π · (1−ρ) · tol / n<sub>rot</sub>。</small>
+              </div>
+              <div class="lab-insight" id="rot-insight"></div>
+            </div>
+            <div>
+              <div class="metric-grid">
+                <div class="m-box"><span>Mixed-Fallback 单旋转</span><strong id="rot-mf-each" class="good">—</strong></div>
+                <div class="m-box"><span>Mixed-Fallback 总 Toffoli-eq</span><strong id="rot-mf-tot">—</strong></div>
+                <div class="m-box"><span>Ross–Selinger 单旋转</span><strong id="rot-rs-each">—</strong></div>
+                <div class="m-box"><span>Mixed-Fallback 节省比例</span><strong id="rot-save" class="good">—</strong></div>
+              </div>
+              <div class="lab-svg-wrap"><svg id="svg-rot" viewBox="0 0 460 190"></svg></div>
+            </div>
           </div>
-          <div class="bars">
-            <div class="bar-row"><span>单任务Δ</span><div class="track"><span id="bar-task" style="width:0%"></span></div><b id="val-task">0%</b></div>
-            <div class="bar-row"><span>总分Δ</span><div class="track"><span id="bar-total" style="width:0%"></span></div><b id="val-total">0%</b></div>
+        </div>
+
+        <!-- Tab 2: DQI R(eps+) -->
+        <div class="lab-pane" id="pane-dqi">
+          <div class="lab-grid">
+            <div class="ctrl-list">
+              <div class="ctrl">
+                <label><span>抽样总次数 N (×1024 shots)</span><b id="dqi-n-val">102,400</b></label>
+                <input id="dqi-n" type="range" min="10" max="400" step="10" value="100">
+                <small>验证器以独立随机错误图样抽样 N 次，N 越大统计置信上界 ε<sub>+</sub> 越紧。</small>
+              </div>
+              <div class="ctrl">
+                <label><span>观测失败次数 k</span><b id="dqi-k-val">0</b></label>
+                <input id="dqi-k" type="range" min="0" max="40" step="1" value="0">
+                <small>哪怕 k=0，有限抽样仍受 Clopper–Pearson 置信上界制约（R &gt; 1）。</small>
+              </div>
+              <div class="ctrl">
+                <label><span>置信参数 −log<sub>2</sub>(δ)</span><b id="dqi-d-val">128</b></label>
+                <input id="dqi-d" type="range" min="32" max="160" step="16" value="128">
+                <small>单侧置信度 1 − 2<sup>−128</sup> 对应密码学级防误判保证。</small>
+              </div>
+              <div class="lab-insight" id="dqi-insight"></div>
+            </div>
+            <div>
+              <div class="metric-grid">
+                <div class="m-box"><span>置信上界 ε<sub>+</sub></span><strong id="dqi-eps">—</strong></div>
+                <div class="m-box"><span>量子迹距离界 2√ε<sub>+</sub></span><strong id="dqi-td">—</strong></div>
+                <div class="m-box"><span>重复倍率 R(ε<sub>+</sub>)</span><strong id="dqi-r">—</strong></div>
+                <div class="m-box"><span>较 k=0 额外惩罚</span><strong id="dqi-pen" class="good">—</strong></div>
+              </div>
+              <div class="lab-svg-wrap"><svg id="svg-dqi" viewBox="0 0 460 190"></svg></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 3: SOS Spectral Amplification -->
+        <div class="lab-pane" id="pane-sos">
+          <div class="lab-grid">
+            <div class="ctrl-list">
+              <div class="ctrl">
+                <label><span>原始 LCU 1-范数 Λ (Ha)</span><b id="sos-lam-val">308 Ha</b></label>
+                <input id="sos-lam" type="range" min="60" max="500" step="2" value="308">
+                <small>未放大 Qubitization 的查询步数直接正比于 Λ。</small>
+              </div>
+              <div class="ctrl">
+                <label><span>SOS 能隙 E<sub>gap</sub> = E<sub>upper</sub> − E<sub>SOS</sub> (Ha)</span><b id="sos-gap-val">4.0 Ha</b></label>
+                <input id="sos-gap" type="range" min="0.5" max="40" step="0.5" value="4.0">
+                <small>平方和下界越紧，能隙 E<sub>gap</sub> 越小，低能谱放大倍数越高。</small>
+              </div>
+              <div class="lab-insight" id="sos-insight"></div>
+            </div>
+            <div>
+              <div class="metric-grid">
+                <div class="m-box"><span>有效范数 λ<sub>eff</sub></span><strong id="sos-leff" class="good">—</strong></div>
+                <div class="m-box"><span>光谱放大加速比 Λ / λ<sub>eff</sub></span><strong id="sos-spd" class="good">—</strong></div>
+                <div class="m-box"><span>弹性 ∂ln λ<sub>eff</sub> / ∂ln E<sub>gap</sub></span><strong id="sos-elg">—</strong></div>
+                <div class="m-box"><span>弹性 ∂ln λ<sub>eff</sub> / ∂ln Λ</span><strong id="sos-ell">—</strong></div>
+              </div>
+              <div class="lab-svg-wrap"><svg id="svg-sos" viewBox="0 0 460 190"></svg></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 4: QROM Paradigm Tradeoff -->
+        <div class="lab-pane" id="pane-qrom">
+          <div class="lab-grid">
+            <div class="ctrl-list">
+              <div class="ctrl">
+                <label><span>有效地址数 L</span><b id="qr-l-val">1,216</b></label>
+                <input id="qr-l" type="range" min="256" max="4096" step="64" value="1216">
+                <small>例如 DF-THC 轨道向量表总行数 L = N + R·B。</small>
+              </div>
+              <div class="ctrl">
+                <label><span>单批输出总位宽 W = J · β<sub>rot</sub></span><b id="qr-w-val">40 bit</b></label>
+                <input id="qr-w" type="range" min="16" max="96" step="4" value="40">
+                <small>每批同时加载的词数 J 与角度位宽 β<sub>rot</sub> 之积。</small>
+              </div>
+              <div class="ctrl">
+                <label><span>单电路比特硬上限 Q<sub>cap</sub></span><b id="qr-q-val">128 Q</b></label>
+                <input id="qr-q" type="range" min="80" max="512" step="16" value="128">
+                <small>限制 SelectSwap 并行副本数 λ，直观揭示宽度帽对 QROAM 的锁死效应。</small>
+              </div>
+              <div class="lab-insight" id="qr-insight"></div>
+            </div>
+            <div>
+              <div class="metric-grid">
+                <div class="m-box"><span>一元迭代 Unary (Tof)</span><strong id="qr-un">—</strong></div>
+                <div class="m-box"><span>受限 SelectSwap (Tof)</span><strong id="qr-ss">—</strong></div>
+                <div class="m-box"><span>GF(2) 配对综合估算</span><strong id="qr-gf" class="good">—</strong></div>
+                <div class="m-box"><span>最优 SelectSwap 并行度 λ</span><strong id="qr-lam">—</strong></div>
+              </div>
+              <div class="lab-svg-wrap"><svg id="svg-qrom" viewBox="0 0 460 190"></svg></div>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 08 -->
+    <!-- ==================== MODULE 08 ==================== -->
     <section class="card-sec searchable" id="quiz">
-      <div class="kicker">MODULE 08 · SELF TEST</div>
-      <h2>进阶审稿自测题（点击展开解析）</h2>
-      <p class="summary">全部来自真实实验中的关键决策点。答对这些，就能独立审阅并指挥智能体循环。</p>
+      <div class="kicker">MODULE 08 · CONCEPTUAL MASTERY CHECK</div>
+      <h2>核心领域原理深度自测（点击展开推导）</h2>
+      <p class="summary">检验你对容错量子编译第一性原理的掌握程度——所有问题均直指数学机理与算法本质。</p>
       <div class="quiz-list" id="quiz-list"></div>
     </section>
 
-    <!-- Collapsible concise basics -->
-    <details class="basics-fold" id="basics">
-      <summary>
-        <span>📚 附录：竞赛核心基础速查（成本公式 · 可逆与 HMR · QROM · GF(2ᵐ) · RS 译码 · Givens 量化 —— 默认折叠，按需展开）</span>
-        <span style="font-family:var(--mono);font-size:12px">展开 / 收起 ▾</span>
-      </summary>
-      <div class="basics-body">
-        <div class="grid-3">
-          <div class="mini"><span class="mtag">01 · 成本公式</span><h4>三个任务的硬标尺</h4><p><b>invsqrt：</b>Q × (Toffoli + T/4)<br><b>dqi：</b>R × Q² × T（宽度平方惩罚）<br><b>dfthcsos：</b>λ_eff × T × Q<br>总分 = 三项相对参考线路倍数的几何平均。</p></div>
-          <div class="mini"><span class="mtag">02 · 可逆与 KickMix</span><h4>计算基轨迹与 HMR</h4><p>KickMix 线路满足 <code>U|x⟩ = e^(iφ(x))|f(x)⟩</code>，可经典高效追踪。Clifford（X/Z/S/CNOT/CZ）免费，Toffoli/T 收费。HMR（测量式反计算）省 CCX 但引入条件 CZ 相位修正。</p></div>
-          <div class="mini"><span class="mtag">03 · 算术与 QROM</span><h4>加法、查表与 ANF</h4><p>行波进位 n 位加法约 n 个 Toffoli；普通 QROM 按地址查表约 2ᵏ T；将输出位写成代数范式（ANF）并共享与项、利用无关项，可把加载器压到每地址 &lt; 0.2 T。</p></div>
-          <div class="mini"><span class="mtag">04 · 有限域 GF(2¹²)</span><h4>加法免费、乘法收费</h4><p>加法（异或）、乘常数、平方均只用 CNOT（0 Toffoli）；两未知数相乘（42 T）与塔式域求逆（66 T）才花钱。读译码器报告只数乘法和求逆。</p></div>
-          <div class="mini"><span class="mtag">05 · RS 译码与 R 因子</span><h4>综合征与置信上界</h4><p>70 个 12-bit 综合征（840 Q）纠最多 35 错。102,400 次全过时按 2⁻¹²⁸ 置信上界仍有 R ≈ 1.1913；每多 1 次失败成本约 +0.45%。</p></div>
-          <div class="mini"><span class="mtag">06 · Givens 分解与取整</span><h4>75 角度与正交噪声</h4><p>分子能量表分解为 (R,B,C) 形状共 L=76+R·B 个 76 维单位向量，每个存为 75 个 Givens 旋转角；拟合误差与量化噪声按平方和合成（e2²+N_b≤400）。</p></div>
-        </div>
-      </div>
-    </details>
-
     <footer>
-      <span>quantum26 · field-study.html（纯中文精简版）</span>
-      <span><a href="experiment.html">前往：最新实验与 Agent 循环 →</a></span>
+      <span>quantum26 · field-study.html（容错量子线路编译领域知识手册 · 进阶版）</span>
+      <span><a href="experiment.html">前往：竞赛实验进展与 Agent 循环 →</a></span>
     </footer>
   </main>
 </div>
 
 <script>
-const labData={
-  readopt:['33.403 (+0.49%)','pass','ADVANCE · 立刻涨 ~1,000 名',1.45,0.49,'重新采纳 12-01 公开前沿（36Q invsqrt 60,566 + 更短化学加载器 / dqi 延迟相位修复），等效单任务砍 1.45%，排名从第 1,135 跃升至第 75–192。'],
-  inv36:['33.337 (+0.29%)','pass','ADVANCE · 36Q 窗口内净赚',0.88,0.29,'将 invsqrt 从 37Q 压到 36Q 且额外 Toffoli 控制在 +30 T（低于 +45.7 T 盈亏线），单任务净省 0.88%，总分 +0.29%。'],
-  inv35:['32.60 (−1.9% 净亏)','kill','KILL · 撞上 k-shift +10 行墙',-5.8,-1.9,'ID-0143 实测：流式不存商数省 2Q（预算 +94.1 T），但量子移位 k∈[0,10] 迫使双方向多跑 +10 行（~+208 T），净亏 3%–9%。'],
-  dqis:['33.239 (−0.005%)','kill','KILL · 低于 101 T-eq 价值线',-0.015,-0.005,'S-class（k≤17）精确失效率 0.079/draw，按 1,310 T/(fail/draw) 仅值 101 T-eq；花 150 T 必亏且破坏公榜 0-fail 哈希。'],
-  dqirev:['33.60 (+1.08%)','pass','ADVANCE · 最大单点杠杆',3.2,1.08,'通过词级反编译（ID-0146）把 dqi 反向阶段多出的 20,277 T 砍掉一半（-10k T），总分直冲 33.60（逼近前 10 线 33.626）。'],
-  chemld:['33.90 (+1.98%)','pass','ADVANCE · 逼近 180 计数下界',5.8,1.98,'用 lb=4 GF(2) 线性+二次积基与 2,400 dead words 将 15 个加载器从 221 压到 190 T/loader，单任务砍 ~5.8% T，总分冲进前 10。'],
-  chemsplit:['无法过 20 mHa 线','kill','KILL · 1.44× 容量墙证伪',0,0,'ID-0144 实测：(18,63,23) 作为块稀疏子族在 1,800 步 L-BFGS 下卡死在 79.2 vs 54.3 mHa（1.44×，需 ≤1.07×）。']
-};
-function setLab(k){
-  const d=labData[k];
-  document.getElementById('lab-score').textContent=d[0];
-  const b=document.getElementById('lab-badge');b.className='badge '+d[1];b.textContent=d[2];
-  document.getElementById('val-task').textContent=(d[3]>=0?'+':'')+d[3].toFixed(2)+'%';
-  document.getElementById('val-total').textContent=(d[4]>=0?'+':'')+d[4].toFixed(2)+'%';
-  document.getElementById('bar-task').style.width=Math.min(100,Math.abs(d[3])*14)+'%';
-  document.getElementById('bar-total').style.width=Math.min(100,Math.abs(d[4])*45)+'%';
-  document.getElementById('lab-desc').textContent=d[5];
-  document.querySelectorAll('.lab-btn').forEach(x=>x.classList.toggle('active',x.dataset.lab===k));
-}
-document.querySelectorAll('.lab-btn').forEach(b=>b.addEventListener('click',()=>setLab(b.dataset.lab)));
-setLab('readopt');
-
-const quiz=[
-  ['为什么 invsqrt 流式不存商数降到 Q=35（ID-0143）必然净亏？','Z_POW 门角在编译期固定，而归一化移位 k∈[0,10] 是量子态。全量 313 万输入的绝对位权并集跨 35 位，迫使每方向多跑 +10 行除法器（~+208 T），远超 Q=35 的 +94.1 T 预算。'],
-  ['为什么绝不能单独花 150 T 去修 dqi 的 S-class（k≤17）失败？','精确失效率仅 P(k≤17)×102,400 = 0.0790/draw，按 1,310 T/(fail/draw) 盈亏线仅值 101 T-eq；花 150 T 必亏。'],
-  ['为什么 pub900 在公榜 0 失败反而是小改进的阻力？','验证器按电路字节哈希抽样，pub900 在公榜恰好中奖 0 失败，但新盐期望惩罚是 0.42%（~1,330 T-eq）。任何小于 0.4% 的字节改动大概率掉出 0 失败，私榜必须按多盐实测失效率选型。'],
-  ['为什么 dqi 反向阶段多出的 20,277 T 不能直接靠镜像前向解决？','前向 1,964 个擦除点中有 1,944 个不可重放。必须先做词级反编译（ID-0146）还原 GF(2¹²) 代数，再重写非镜像反向阶段或采用延迟相位修复。'],
-  ['为什么 dfthcsos 0.007 mHa 裕度只要 +0.0149%，而 0.0209 mHa 要 +0.2265%？','公开权重位于 KKT 边界，error₂ 与 E_gap 梯度反平行。离开边界头 0.007 mHa 几乎免费，继续推远会直接撞上 E_gap 约束导致代价飙升 15 倍。'],
-  ['为什么 (18,63,23) 理论省 10.8%–18% 却在 1,800 步 L-BFGS 后被直接证伪？','它是 (9,126,46) 交叉块置零的严格子族，权重腰斩（26k vs 52k），同迭代误差卡死在 1.44×（过线需 ≤1.07×）。'],
-  ['为什么必须先补齐 lb=4 加载器编译器，再做新的化学表拟合？','我方旧编译器 ~254 T/loader vs 公开 221 T 构成 +7.3% 编译器税；不先用 GF(2) 线性基 + 二次积基 + 2,400 dead words 填平缺口，任何新表都要先倒贴 7.3%。'],
-  ['单任务砍 1.45% 成本（重采 12-01 公开前沿），总分和名次各涨多少？','几何平均涨约 +0.49%（33.240 → 33.403），但因为中间挤了上千支复现公开线的队伍，名次直接涨约 950–1,060 名（1,135 → 前 200 银牌区）。']
+// 1. Conceptual Mastery Quiz (100% Domain Knowledge)
+const quiz = [
+  [
+    '在测量式反计算（MBU / HMR）中，为什么擦除逻辑与 t = a ∧ b 只需要一个 Clifford 门 CZ，而不需要第二个 Toffoli？',
+    '<b>推导：</b>对 <code>|a,b⟩|a∧b⟩</code> 的第三位施加 <code>H</code> 门，得到 <code>(1/√2)|a,b⟩(|0⟩ + (−1)<sup>a∧b</sup>|1⟩)</code>。在计算基测量第三位得经典结果 <code>m ∈ {0,1}</code> 并复位至 <code>|0⟩</code>，主干态变为 <code>(−1)<sup>m·(a∧b)</sup>|a,b⟩</code>。当 <code>m=1</code> 时，所需抵消的相位恰好是二次二元多项式 <code>(−1)<sup>ab</sup></code>，这正是 Clifford 门 <code>CZ(a,b)</code> 的定义！因为擦除目标是二次布尔函数且只需符号（π 相位）修复，所以完全不消耗非 Clifford 门。'
+  ],
+  [
+    '为什么 KickMix 验证器把经典失效率 ε 换算成量子误差界时出现的是 2√ε 而不是 ε？',
+    '<b>推导：</b>量子态的欧氏距离是振幅差的平方和开根号。在输入态 <code>|ψ⟩ = ∑ √p<sub>x</sub> |x⟩</code> 中，每个基态的振幅模长是 <code>√p<sub>x</sub></code> 而非 <code>p<sub>x</sub></code>。一个发生符号翻转的基态满足 <code>‖(U−Ũ)|x⟩‖ = 2</code>，其对平方距离的贡献为 <code>4 p<sub>x</sub></code>。对所有错误输入求和再开根号，即得 <code>‖(U−Ũ)|ψ⟩‖ ≤ √(4 ∑<sub>x∈E</sub> p<sub>x</sub>) = 2√ε</code>。这种平方根放大解释了为何即使 10<sup>−4</sup> 的经典失效率也会引起 2% 量级的量子态偏差。'
+  ],
+  [
+    '为什么在 Mixed-Fallback 旋转合成下，把定点算术误差从占总容差 50% 压缩到 99%，几乎不会让单比特旋转门变贵？',
+    '<b>推导：</b>根据 Kliuchnikov et al. (2022)，单旋转 T 门数为 <code>0.56 log<sub>2</sub>(1/ε) + 5.3</code>，仅与合成误差 <code>ε</code> 成<b>对数关系</b>。算术误差从 50% 推到 99%，留给旋转合成的裕度缩小 50 倍，单旋转增量仅 <code>0.56 × log<sub>2</sub>(50) ≈ 3.16 T ≈ 0.79 Toffoli-eq</code>。相反，只要容差能吃下更窄的定点位宽或彻底删掉哪怕 1 个低位旋转门，立刻就能省下 6–7 个 Toffoli-eq 乃至整根逻辑比特。'
+  ],
+  [
+    '为什么在特征 2 有限域 GF(2ᵐ) 上乘常数和求平方都是 0 Toffoli，而复合塔式域能把求逆 Toffoli 从数百压缩至数十？',
+    '<b>推导：</b>在 <code>char(F)=2</code> 下，<code>(a+b)² = a² + b²</code>，因此 Frobenius 平方与乘常数均为 <code>F<sub>2</sub><sup>m</sup></code> 上的线性变换，只需纯 CNOT 网络（0 T）。将 <code>GF(2<sup>12</sup>)</code> 写成二次塔式扩张 <code>GF((2<sup>6</sup>)²)</code> 时，元素 <code>z = a + bω</code> 的范数 <code>N(z) = a² + ab + λb² ∈ GF(2<sup>6</sup>)</code> 中 <code>a²</code> 和 <code>λb²</code> 免费，只需 1 次 <code>GF(2<sup>6</sup>)</code> 乘法；于是 <code>z<sup>−1</sup> = N(z)<sup>−1</sup>((a+b)+bω)</code> 将求逆递归降维到更小子域，最终落到底层仅 3 个 AND 的 <code>GF(8)</code> 求逆，彻底避免费马小定理加法链的多次全宽乘法与庞大脚手架。'
+  ],
+  [
+    '在 Reed–Solomon 译码的 Chien–Forney 阶段，Bézout 多项式 Ψ ≡ (σ\')⁻¹ (mod σ) 如何彻底消除逐点有限域求逆？',
+    '<b>推导：</b>传统 Forney 公式 <code>e<sub>j</sub> = −ω(y)/(y σ\'(y))</code> 在每个码字位置 <code>y = α<sup>−j</sup></code> 都需计算 <code>σ\'(y)<sup>−1</sup></code>，共 <code>m</code> 次求逆。但因所有错误位置互异，定位多项式 <code>σ(x)</code> 无重根，故 <code>gcd(σ, σ\') = 1</code>。在开始扫根前仅做一次半次欧几里得算法，求出满足 <code>Ψ(x)σ\'(x) ≡ 1 (mod σ(x))</code> 的多项式 <code>Ψ(x)</code>；对任意真正的根 <code>σ(y)=0</code>，必有 <code>Ψ(y) = σ\'(y)<sup>−1</sup></code>！这样逐点计算就只剩多项式求值与乘积，完全消灭了 <code>m</code> 次域求逆。'
+  ],
+  [
+    'DF-THC-SOS 光谱放大公式 λ_eff = √(E_gap · (2Λ − E_gap)) 为什么在 E_gap ≪ Λ 时带来巨幅加速？此时降低 E_gap 和降低 Λ 谁的弹性更大？',
+    '<b>推导：</b>经典 LCU/Qubitization 的查询步数正比于全谱半宽 <code>Λ</code>；而 SOS 平方和分解把基态限制在距下界 <code>E<sub>SOS</sub></code> 仅 <code>E<sub>gap</sub></code> 宽的低能窗口内，经平方根谱映射后，有效归一化变为几何平均尺度的 <code>√(2Λ E<sub>gap</sub>)</code>，加速比约为 <code>√(Λ / (2 E<sub>gap</sub>))</code>。计算对数弹性：<code>∂ln λ<sub>eff</sub> / ∂ln E<sub>gap</sub> = (Λ − E<sub>gap</sub>)/(2Λ − E<sub>gap</sub>) ≈ 0.5</code>，<code>∂ln λ<sub>eff</sub> / ∂ln Λ = Λ/(2Λ − E<sub>gap</sub>) ≈ 0.5</code>——二者相对弹性几乎相等，但由于 <code>E<sub>gap</sub></code> 数值远小于 <code>Λ</code>（约 4 vs 300），压低绝对值 1 Ha 的 <code>E<sub>gap</sub></code> 效果相当于压低约 75 Ha 的 <code>Λ</code>！'
+  ],
+  [
+    '为什么 Givens 生成树浅层旋转角的低位宽量化误差会被强烈放大？π-规范和内部边范围又提供了哪些免费压缩自由度？',
+    '<b>推导：</b>从根 <code>e<sub>0</sub></code> 出发，浅层边 <code>G(p,c,θ)</code> 决定整个左右子树的范数分配，后续所有深层分量都乘以 <code>cos θ</code> 或 <code>sin θ</code>；该角度的量化扰动 <code>δθ</code> 会同步偏移整棵子树的坐标，再经 <code>u u<sup>T</sup></code> 和 <code>X ⊗ X</code> 四次方放大。免费自由度：(1) 外积 <code>(−u)(−u)<sup>T</sup> = u u<sup>T</sup></code>，翻转任意向量的全局符号不改变物理张量，等价于根旋转角 <code>θ<sub>0</sub> ↦ θ<sub>0</sub> + π</code>（最高位可自由设定）；(2) 内部子边只需将正范数分解到子节点，角度可严格限定在 <code>[0, π/2)</code>，其编码最高位恒零，可借作干净辅助位或免费省略。'
+  ],
+  [
+    '特征 2 下的双线性配对恒等式 (h₁ ⊕ l₂)(h₂ ⊕ l₁) 为什么能用 1 个 Toffoli 算出 2 个跨块乘积，从而突破一元迭代的 L−2 下界？',
+    '<b>推导：</b>展开该积（利用特征 2 下加法即异或）：<code>(h<sub>1</sub> ⊕ l<sub>2</sub>)(h<sub>2</sub> ⊕ l<sub>1</sub>) = h<sub>1</sub>h<sub>2</sub> ⊕ h<sub>1</sub>l<sub>1</sub> ⊕ l<sub>2</sub>h<sub>2</sub> ⊕ l<sub>2</sub>l<sub>1</sub></code>。因为地址被拆成高位 <code>h</code> 与低位 <code>l</code>，纯高位积 <code>h<sub>1</sub>h<sub>2</sub></code> 与纯低位积 <code>l<sub>1</sub>l<sub>2</sub></code> 属于规模极小的高/低位公共单项式基（只需预先一次性计算并跨全部输出位复用，末尾 HMR 免费擦除）。于是再异或这两个已有基项，<b>仅靠 1 个 Toffoli 就同时产出了两个跨块混合项的和 <code>h<sub>1</sub>l<sub>1</sub> ⊕ h<sub>2</sub>l<sub>2</sub></code></b>，使多输出 QROM 的均摊成本大幅跌破 <code>L − 2</code>。'
+  ]
 ];
-document.getElementById('quiz-list').innerHTML=quiz.map((q,i)=>`<details class="quiz-item"><summary><span><span class="qnum">Q${String(i+1).padStart(2,'0')}</span>${q[0]}</span><span>▾</span></summary><div class="ans">${q[1]}</div></details>`).join('');
+document.getElementById('quiz-list').innerHTML = quiz.map((q, i) =>
+  `<details class="quiz-item"><summary><span><span class="qnum">Q${String(i+1).padStart(2,'0')}</span>${q[0]}</span><span>▾</span></summary><div class="ans">${q[1]}</div></details>`
+).join('');
 
-const tbtn=document.getElementById('theme-btn');
-function applyTheme(t){document.documentElement.dataset.theme=t;tbtn.textContent=t==='dark'?'☀ 浅色':'☾ 深色';try{localStorage.setItem('q26-theme',t)}catch(e){}}
-tbtn.addEventListener('click',()=>applyTheme(document.documentElement.dataset.theme==='dark'?'light':'dark'));
-try{const sv=localStorage.getItem('q26-theme');if(sv)applyTheme(sv)}catch(e){}
+// 2. Interactive Theory Lab
+const NS = 'http://www.w3.org/2000/svg';
+function svgEl(tag, attrs, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
 
-document.getElementById('search').addEventListener('input',e=>{
-  const q=e.target.value.trim().toLowerCase();
-  let n=0;
-  document.querySelectorAll('.searchable').forEach(s=>{
-    const ok=!q||s.innerText.toLowerCase().includes(q);
-    s.classList.toggle('hidden',!ok);
-    if(ok)n++;
+// Tab switching
+document.querySelectorAll('.lab-tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.lab-tab').forEach(b => b.classList.toggle('active', b === btn));
+    document.querySelectorAll('.lab-pane').forEach(p => p.classList.toggle('active', p.id === 'pane-' + btn.dataset.tab));
   });
-  document.getElementById('sec-count').textContent=q?`${n} 个匹配模块`:'8 个核心模块';
 });
 
-function onScroll(){
-  const max=document.documentElement.scrollHeight-innerHeight;
-  const p=max>0?Math.min(100,Math.max(0,scrollY/max*100)):0;
-  document.getElementById('prog').style.width=p+'%';
-  document.getElementById('side-prog').style.width=p+'%';
-  document.getElementById('prog-txt').textContent=Math.round(p)+'%';
-  let cur='economics';
-  document.querySelectorAll('.searchable').forEach(s=>{if(!s.classList.contains('hidden')&&s.getBoundingClientRect().top<140)cur=s.id});
-  document.querySelectorAll('.nav-link').forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+cur));
+// Lab 1: Rotation synthesis & joint error budget
+function updateRot() {
+  const nRot = +document.getElementById('rot-n').value;
+  const b = +document.getElementById('rot-b').value;
+  const rho = +document.getElementById('rot-r').value / 100;
+  document.getElementById('rot-n-val').textContent = nRot;
+  document.getElementById('rot-b-val').textContent = b + ' bit';
+  document.getElementById('rot-r-val').textContent = (rho * 100).toFixed(1) + '%';
+
+  const tol = Math.pow(2, -b);
+  const margin = Math.max(1e-18, (1 - rho) * tol);
+  const eps = Math.PI * margin / nRot;
+  const logInvEps = Math.log2(1 / eps);
+  const mfEach = 0.56 * logInvEps + 5.3;
+  const rsEach = 3.0 * logInvEps + 10.0;
+  const mfTotTof = nRot * mfEach / 4;
+  const rsTotTof = nRot * rsEach / 4;
+  const savePct = (1 - mfEach / rsEach) * 100;
+
+  document.getElementById('rot-mf-each').textContent = mfEach.toFixed(1) + ' T';
+  document.getElementById('rot-mf-tot').textContent = mfTotTof.toFixed(1) + ' Tof';
+  document.getElementById('rot-rs-each').textContent = rsEach.toFixed(1) + ' T';
+  document.getElementById('rot-save').textContent = '−' + savePct.toFixed(1) + '%';
+
+  const eps50 = Math.PI * 0.5 * tol / nRot;
+  const deltaPerRot = (mfEach - (0.56 * Math.log2(1 / eps50) + 5.3)) / 4;
+  document.getElementById('rot-insight').innerHTML =
+    `当前单旋转合成误差上界 <code>ε ≈ ${eps.toExponential(2)}</code>（<code>log₂(1/ε) = ${logInvEps.toFixed(1)}</code>）。` +
+    `相对算术仅占 50% 容差时，单旋转增量仅 <b>${deltaPerRot >= 0 ? '+' : ''}${deltaPerRot.toFixed(2)} Tof</b>，` +
+    `而每删掉 1 个冗余旋转可直接省下 <b>${(mfEach/4).toFixed(2)} Tof</b>——这就是“优先删旋转/降位宽、容许高算术占比”的数学根源。`;
+
+  // Draw T-cost vs rho curve
+  const svg = document.getElementById('svg-rot');
+  svg.innerHTML = '';
+  const W = 460, H = 190, m = {l:46, r:16, t:18, b:30};
+  const xs = [10,20,30,40,50,60,70,80,85,90,94,97,99,99.5,99.9];
+  const mfPts = xs.map(r => {
+    const e = Math.PI * ((1 - r/100) * tol) / nRot;
+    return 0.56 * Math.log2(1/e) + 5.3;
+  });
+  const rsPts = xs.map(r => {
+    const e = Math.PI * ((1 - r/100) * tol) / nRot;
+    return 3.0 * Math.log2(1/e) + 10.0;
+  });
+  const ymax = Math.ceil(Math.max(...rsPts) / 20) * 20;
+  const X = r => m.l + (r - 10) / 90 * (W - m.l - m.r);
+  const Y = v => H - m.b - (v / ymax) * (H - m.t - m.b);
+  [0, ymax/2, ymax].forEach(v => {
+    svgEl('line', {x1:m.l, x2:W-m.r, y1:Y(v), y2:Y(v), stroke:'var(--line)'}, svg);
+    svgEl('text', {x:m.l-6, y:Y(v)+4, 'text-anchor':'end', fill:'var(--muted)', 'font-size':10, 'font-family':'var(--mono)'}, svg).textContent = Math.round(v)+'T';
+  });
+  [10,50,90,99.9].forEach(r => {
+    svgEl('text', {x:X(r), y:H-10, 'text-anchor':'middle', fill:'var(--muted)', 'font-size':10, 'font-family':'var(--mono)'}, svg).textContent = r+'%';
+  });
+  const mkPath = pts => pts.map((v,i) => (i?'L':'M') + X(xs[i]).toFixed(1) + ',' + Y(v).toFixed(1)).join(' ');
+  svgEl('path', {d:mkPath(rsPts), fill:'none', stroke:'var(--muted)', 'stroke-width':1.6, 'stroke-dasharray':'4 3'}, svg);
+  svgEl('path', {d:mkPath(mfPts), fill:'none', stroke:'var(--sage)', 'stroke-width':2.4}, svg);
+  svgEl('circle', {cx:X(rho*100), cy:Y(mfEach), r:5, fill:'var(--coral)', stroke:'var(--paper)', 'stroke-width':1.5}, svg);
+  svgEl('text', {x:W-m.r-4, y:Y(rsPts[rsPts.length-1])-5, 'text-anchor':'end', fill:'var(--muted)', 'font-size':10, 'font-family':'var(--mono)'}, svg).textContent = 'Ross–Selinger (3 log₂)';
+  svgEl('text', {x:W-m.r-4, y:Y(mfPts[mfPts.length-1])-7, 'text-anchor':'end', fill:'var(--sage-deep)', 'font-size':10.5, 'font-family':'var(--mono)', 'font-weight':700}, svg).textContent = 'Mixed-Fallback (0.56 log₂)';
 }
-addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',onScroll);onScroll();
+['rot-n','rot-b','rot-r'].forEach(id => document.getElementById(id).addEventListener('input', updateRot));
+
+// Lab 2: DQI Clopper-Pearson & R(eps+)
+function cpUpper(k, n, log2Delta) {
+  const logDelta = -log2Delta * Math.LN2;
+  if (k === 0) return -Math.expm1(logDelta / n);
+  const logComb = [0];
+  for (let j = 1; j <= k; j++) logComb.push(logComb[j-1] + Math.log(n - j + 1) - Math.log(j));
+  function logTail(p) {
+    let maxT = -Infinity;
+    const terms = [];
+    for (let j = 0; j <= k; j++) {
+      const t = logComb[j] + j * Math.log(p) + (n - j) * Math.log1p(-p);
+      terms.push(t);
+      if (t > maxT) maxT = t;
+    }
+    let s = 0;
+    for (let j = 0; j <= k; j++) s += Math.exp(terms[j] - maxT);
+    return maxT + Math.log(s);
+  }
+  let lo = k / n, hi = 1.0;
+  if (logTail(lo) < logDelta) lo = 0;
+  for (let it = 0; it < 56; it++) {
+    const mid = 0.5 * (lo + hi);
+    if (logTail(mid) > logDelta) lo = mid; else hi = mid;
+  }
+  return hi;
+}
+function rFactor(eps) {
+  if (eps >= 1/16) return Infinity;
+  return Math.LN2 / -Math.log(0.5 + 2 * Math.sqrt(eps));
+}
+function updateDqi() {
+  const n = +document.getElementById('dqi-n').value * 1024;
+  const k = +document.getElementById('dqi-k').value;
+  const ld = +document.getElementById('dqi-d').value;
+  document.getElementById('dqi-n-val').textContent = n.toLocaleString();
+  document.getElementById('dqi-k-val').textContent = k + ' 次';
+  document.getElementById('dqi-d-val').textContent = ld + ' (δ=2⁻' + ld + ')';
+
+  const eps = cpUpper(k, n, ld);
+  const eps0 = cpUpper(0, n, ld);
+  const r = rFactor(eps);
+  const r0 = rFactor(eps0);
+  const pen = isFinite(r) ? ((r / r0 - 1) * 100) : Infinity;
+
+  document.getElementById('dqi-eps').textContent = (eps * 100).toFixed(4) + '%';
+  document.getElementById('dqi-td').textContent = (2 * Math.sqrt(eps) * 100).toFixed(2) + '%';
+  document.getElementById('dqi-r').textContent = isFinite(r) ? r.toFixed(4) + '×' : '失效(≥1/16)';
+  document.getElementById('dqi-pen').textContent = isFinite(pen) ? '+' + pen.toFixed(2) + '%' : '∞';
+
+  const rNext = rFactor(cpUpper(k + 1, n, ld));
+  const marg = isFinite(rNext) && isFinite(r) ? ((rNext / r - 1) * 100).toFixed(2) + '%' : '∞';
+  document.getElementById('dqi-insight').innerHTML =
+    `即使 <code>k=0</code>，在 <code>N=${n.toLocaleString()}</code> 次抽样与 <code>1−2<sup>−${ld}</sup></code> 置信度下，仍存在统计基底 <code>R₀ = ${r0.toFixed(4)}×</code>。` +
+    `在当前 <code>k=${k}</code> 处，再多 1 次失败会使总重复成本边际上升 <b>+${marg}</b>。`;
+
+  const svg = document.getElementById('svg-dqi');
+  svg.innerHTML = '';
+  const W = 460, H = 190, m = {l:46, r:16, t:18, b:30};
+  const ks = [0,1,2,4,6,8,10,14,18,24,30,36,40];
+  const rs = ks.map(ki => Math.min(2.4, rFactor(cpUpper(ki, n, ld))));
+  const ymin = 1.0, ymax = Math.max(1.45, Math.ceil(Math.max(...rs) * 10) / 10);
+  const X = ki => m.l + (ki / 40) * (W - m.l - m.r);
+  const Y = v => H - m.b - ((v - ymin) / (ymax - ymin)) * (H - m.t - m.b);
+  [ymin, (ymin+ymax)/2, ymax].forEach(v => {
+    svgEl('line', {x1:m.l, x2:W-m.r, y1:Y(v), y2:Y(v), stroke:'var(--line)'}, svg);
+    svgEl('text', {x:m.l-6, y:Y(v)+4, 'text-anchor':'end', fill:'var(--muted)', 'font-size':10, 'font-family':'var(--mono)'}, svg).textContent = v.toFixed(2)+'×';
+  });
+  [0,10,20,30,40].forEach(ki => {
+    svgEl('text', {x:X(ki), y:H-10, 'text-anchor':'middle', fill:'var(--muted)', 'font-size':10, 'font-family':'var(--mono)'}, svg).textContent = 'k='+ki;
+  });
+  const d = rs.map((v,i) => (i?'L':'M') + X(ks[i]).toFixed(1) + ',' + Y(v).toFixed(1)).join(' ');
+  svgEl('path', {d, fill:'none', stroke:'var(--dqi)', 'stroke-width':2.4}, svg);
+  if (isFinite(r) && r <= ymax) {
+    svgEl('circle', {cx:X(k), cy:Y(r), r:5, fill:'var(--coral)', stroke:'var(--paper)', 'stroke-width':1.5}, svg);
+  }
+  svgEl('text', {x:W-m.r-4, y:m.t+10, 'text-anchor':'end', fill:'var(--dqi)', 'font-size':10.5, 'font-family':'var(--mono)', 'font-weight':700}, svg).textContent = 'R(ε₊) 随失败数 k 的上升曲线';
+}
+['dqi-n','dqi-k','dqi-d'].forEach(id => document.getElementById(id).addEventListener('input', updateDqi));
+
+// Lab 3: SOS Spectral Amplification
+function updateSos() {
+  const lam = +document.getElementById('sos-lam').value;
+  const gap = +document.getElementById('sos-gap').value;
+  document.getElementById('sos-lam-val').textContent = lam + ' Ha';
+  document.getElementById('sos-gap-val').textContent = gap.toFixed(1) + ' Ha';
+
+  const leff = Math.sqrt(gap * (2 * lam - gap));
+  const spd = lam / leff;
+  const elg = (lam - gap) / (2 * lam - gap);
+  const ell = lam / (2 * lam - gap);
+
+  document.getElementById('sos-leff').textContent = leff.toFixed(2) + ' Ha';
+  document.getElementById('sos-spd').textContent = spd.toFixed(2) + '×';
+  document.getElementById('sos-elg').textContent = elg.toFixed(3);
+  document.getElementById('sos-ell').textContent = ell.toFixed(3);
+
+  const ratioSens = (elg / gap) / (ell / lam);
+  document.getElementById('sos-insight').innerHTML =
+    `光谱放大将块编码有效范数从 <b>${lam} Ha</b> 压缩至 <b>${leff.toFixed(2)} Ha</b>（查询复杂度直降 <b>${spd.toFixed(2)}×</b>）。` +
+    `按绝对值计算，此时收紧 <code>1 Ha</code> 的 SOS 能隙 <code>E<sub>gap</sub></code> 等价于压低 <b>${ratioSens.toFixed(1)} Ha</b> 的原始 <code>Λ</code>！`;
+
+  const svg = document.getElementById('svg-sos');
+  svg.innerHTML = '';
+  const W = 460, H = 190, m = {l:46, r:16, t:18, b:30};
+  const gs = [];
+  for (let g = 0.5; g <= 40.01; g += 1.0) gs.push(g);
+  const vals = gs.map(g => Math.sqrt(g * (2 * lam - g)));
+  const ymax = Math.ceil(Math.max(lam * 0.65, ...vals) / 20) * 20;
+  const X = g => m.l + (g / 40) * (W - m.l - m.r);
+  const Y = v => H - m.b - (Math.min(v, ymax) / ymax) * (H - m.t - m.b);
+  [0, ymax/2, ymax].forEach(v => {
+    svgEl('line', {x1:m.l, x2:W-m.r, y1:Y(v), y2:Y(v), stroke:'var(--line)'}, svg);
+    svgEl('text', {x:m.l-6, y:Y(v)+4, 'text-anchor':'end', fill:'var(--muted)', 'font-size':10, 'font-family':'var(--mono)'}, svg).textContent = Math.round(v);
+  });
+  [0,10,20,30,40].forEach(g => {
+    svgEl('text', {x:X(g), y:H-10, 'text-anchor':'middle', fill:'var(--muted)', 'font-size':10, 'font-family':'var(--mono)'}, svg).textContent = g+' Ha';
+  });
+  const d = vals.map((v,i) => (i?'L':'M') + X(gs[i]).toFixed(1) + ',' + Y(v).toFixed(1)).join(' ');
+  svgEl('path', {d, fill:'none', stroke:'var(--dft)', 'stroke-width':2.5}, svg);
+  svgEl('circle', {cx:X(gap), cy:Y(leff), r:5.2, fill:'var(--coral)', stroke:'var(--paper)', 'stroke-width':1.5}, svg);
+  svgEl('text', {x:W-m.r-4, y:m.t+10, 'text-anchor':'end', fill:'var(--dft)', 'font-size':10.5, 'font-family':'var(--mono)', 'font-weight':700}, svg).textContent = 'λ_eff = √(E_gap(2Λ − E_gap))';
+}
+['sos-lam','sos-gap'].forEach(id => document.getElementById(id).addEventListener('input', updateSos));
+
+// Lab 4: QROM Three-Paradigm Tradeoff
+function updateQrom() {
+  const L = +document.getElementById('qr-l').value;
+  const Wbits = +document.getElementById('qr-w').value;
+  const Qcap = +document.getElementById('qr-q').value;
+  document.getElementById('qr-l-val').textContent = L.toLocaleString();
+  document.getElementById('qr-w-val').textContent = Wbits + ' bit';
+  document.getElementById('qr-q-val').textContent = Qcap + ' Q';
+
+  const sel = Math.ceil(Math.log2(L));
+  const unaryT = L - 2;
+
+  // Best SelectSwap under Qcap: sel + (sel - log2(lam)) + lam * Wbits <= Qcap
+  let bestSS = unaryT, bestLam = 1;
+  for (let lam = 1; lam <= 64; lam *= 2) {
+    const blocks = Math.ceil(L / lam);
+    const anc = Math.max(0, Math.ceil(Math.log2(Math.max(2, blocks))) - 1);
+    const qNeeded = sel + anc + lam * Wbits;
+    if (qNeeded <= Qcap) {
+      const cost = Math.max(0, blocks - 2) + (lam - 1) * Wbits;
+      if (cost < bestSS) { bestSS = cost; bestLam = lam; }
+    }
+  }
+  // Indicative GF(2) paired bilinear synthesis estimate (scales ~ 0.16..0.24 L + overhead for structured/sparse tables)
+  const gf2Est = Math.round(0.18 * L + 1.4 * Wbits);
+
+  document.getElementById('qr-un').textContent = unaryT.toLocaleString();
+  document.getElementById('qr-ss').textContent = bestSS.toLocaleString();
+  document.getElementById('qr-gf').textContent = '~' + gf2Est.toLocaleString();
+  document.getElementById('qr-lam').textContent = 'λ = ' + bestLam;
+
+  document.getElementById('qr-insight').innerHTML = bestLam === 1
+    ? `在 <code>Q<sub>cap</sub>=${Qcap}</code>、输出 <code>W=${Wbits}</code> 的硬限制下，SelectSwap 连 <code>λ=2</code>（需 ≥<code>${sel + 2*Wbits}</code> 比特）都放不下，被迫退化为一元迭代（<code>${unaryT}</code> Tof）；这正是必须转向 <b>GF(2) 布尔综合与双线性积配对</b> 的结构性原因！`
+    : `在 <code>Q<sub>cap</sub>=${Qcap}</code> 约束下，SelectSwap 最多展开到 <code>λ=${bestLam}</code> 份并行副本，将 Toffoli 降至 <b>${bestSS.toLocaleString()}</b>；而利用数据感知的 GF(2) 乘法复杂度综合可在紧凑宽度下进一步压向 <b>~${gf2Est.toLocaleString()}</b>。`;
+
+  const svg = document.getElementById('svg-qrom');
+  svg.innerHTML = '';
+  const W = 460, H = 190, m = {l:118, r:52, t:22, b:22};
+  const items = [
+    {lbl:'Unary Iteration', val:unaryT, col:'var(--muted)'},
+    {lbl:'SelectSwap (受限)', val:bestSS, col:'var(--inv)'},
+    {lbl:'GF(2) 双线性综合', val:gf2Est, col:'var(--qrom)'}
+  ];
+  const xmax = Math.max(unaryT, bestSS, gf2Est) * 1.08;
+  items.forEach((it, idx) => {
+    const y = m.t + idx * 52;
+    const bw = Math.max(6, (it.val / xmax) * (W - m.l - m.r));
+    svgEl('text', {x:m.l-10, y:y+21, 'text-anchor':'end', fill:'var(--ink)', 'font-size':11.5, 'font-weight':600}, svg).textContent = it.lbl;
+    svgEl('rect', {x:m.l, y:y+4, width:W-m.l-m.r, height:26, rx:6, fill:'var(--soft)'}, svg);
+    svgEl('rect', {x:m.l, y:y+4, width:bw, height:26, rx:6, fill:it.col}, svg);
+    svgEl('text', {x:m.l+bw+8, y:y+21, fill:'var(--ink)', 'font-size':11.5, 'font-family':'var(--mono)', 'font-weight':700}, svg).textContent = it.val.toLocaleString();
+  });
+}
+['qr-l','qr-w','qr-q'].forEach(id => document.getElementById(id).addEventListener('input', updateQrom));
+
+updateRot(); updateDqi(); updateSos(); updateQrom();
+
+// 3. Theme toggle, search & scroll spy
+const tbtn = document.getElementById('theme-btn');
+function applyTheme(t) {
+  document.documentElement.dataset.theme = t;
+  tbtn.textContent = t === 'dark' ? '☀ 浅色' : '☾ 深色';
+  try { localStorage.setItem('q26-theme', t); } catch (e) {}
+}
+tbtn.addEventListener('click', () => applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'));
+try { const sv = localStorage.getItem('q26-theme'); if (sv) applyTheme(sv); } catch (e) {}
+
+document.getElementById('search').addEventListener('input', e => {
+  const q = e.target.value.trim().toLowerCase();
+  let n = 0;
+  document.querySelectorAll('.searchable').forEach(s => {
+    const ok = !q || s.innerText.toLowerCase().includes(q);
+    s.classList.toggle('hidden', !ok);
+    if (ok) n++;
+  });
+  document.getElementById('sec-count').textContent = q ? `${n} 个匹配模块` : '8 个核心模块';
+});
+
+function onScroll() {
+  const max = document.documentElement.scrollHeight - innerHeight;
+  const p = max > 0 ? Math.min(100, Math.max(0, scrollY / max * 100)) : 0;
+  document.getElementById('prog').style.width = p + '%';
+  document.getElementById('side-prog').style.width = p + '%';
+  document.getElementById('prog-txt').textContent = Math.round(p) + '%';
+  let cur = 'foundations';
+  document.querySelectorAll('.searchable').forEach(s => {
+    if (!s.classList.contains('hidden') && s.getBoundingClientRect().top < 150) cur = s.id;
+  });
+  document.querySelectorAll('.nav-link').forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + cur));
+}
+addEventListener('scroll', onScroll, {passive: true});
+addEventListener('resize', onScroll);
+onScroll();
 </script>
 </body>
 </html>
