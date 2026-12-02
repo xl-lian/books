@@ -6,33 +6,19 @@
 <meta name="description" content="容错可验证量子线路编译领域知识手册（进阶版）：覆盖 Clifford+T 资源模型、测量式反计算、KickMix 可验证理论、量子算术与旋转合成、DQI 与 GF(2^m) 塔式域可逆译码、DF-THC-SOS 光谱放大与 Givens 树、QROM 与 GF(2) 布尔乘法复杂度综合。">
 <title>quantum26 · 容错量子线路编译领域知识手册（进阶）</title>
 <style>
-:root{
-  font-family:Inter,ui-sans-serif,system-ui,-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
-  --mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
-  --serif:"Songti SC","Noto Serif CJK SC",Georgia,"Times New Roman",serif;
-  --bg:#f5f4ef;--paper:#fffefa;--soft:#efeee6;--soft2:#e8e7dd;--ink:#212c29;--muted:#5e6b64;--line:#d8d8cc;
-  --sage:#5e7d69;--sage-deep:#3f5d4b;--sage-pale:#e6efe8;
-  --coral:#c06253;--coral-pale:#f7e7e2;
-  --inv:#2f6484;--inv-pale:#e5eff5;
-  --dqi:#7e4b7a;--dqi-pale:#f2e8f1;
-  --dft:#3e6f4a;--dft-pale:#e6f0e8;
-  --qrom:#966224;--qrom-pale:#f5eee2;
-  --shadow:0 14px 40px rgba(33,44,41,.06);
-}
-:root[data-theme="dark"]{
-  color-scheme:dark;
-  --bg:#161817;--paper:#202322;--soft:#282c2a;--soft2:#303533;--ink:#ecefed;--muted:#a1aca6;--line:#39403d;
-  --sage:#92b29d;--sage-deep:#b5ceb9;--sage-pale:#26322b;
-  --coral:#e09080;--coral-pale:#3a2825;
-  --inv:#7ab4d6;--inv-pale:#223039;
-  --dqi:#cfa0cb;--dqi-pale:#322631;
-  --dft:#8fc49c;--dft-pale:#243328;
-  --qrom:#ddb174;--qrom-pale:#362d20;
-  --shadow:0 14px 40px rgba(0,0,0,.28);
+/* Subject colors also key the diagrams and their legends. */
+:root {
+  --inv: var(--blue);
+  --dqi: var(--purple);
+  --dft: var(--sage);
+  --qrom: var(--amber);
+  --inv-pale: var(--accent-soft);
+  --dqi-pale: color-mix(in srgb, var(--purple) 10%, var(--surface));
+  --dft-pale: var(--sage-pale);
+  --qrom-pale: color-mix(in srgb, var(--amber) 10%, var(--surface));
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:84px}
-body{margin:0;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.8}
 a{color:inherit}
 button,input,select{font:inherit}
 code{font-family:var(--mono);font-size:.88em;background:var(--soft);padding:1px 6px;border-radius:5px;border:1px solid var(--line)}
@@ -41,52 +27,22 @@ sub,sup{font-size:.75em;line-height:0}
 .top-progress{position:fixed;inset:0 0 auto;height:3px;z-index:60}
 .top-progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--sage),var(--coral))}
 
-.topbar{position:sticky;top:0;z-index:40;height:64px;padding:0 max(20px,calc((100vw - 1440px)/2 + 20px));display:flex;align-items:center;justify-content:space-between;gap:16px;background:color-mix(in srgb,var(--paper) 92%,transparent);border-bottom:1px solid var(--line);backdrop-filter:blur(14px)}
-.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:750;letter-spacing:-.02em}
-.brand-mark{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--sage);color:#fff;font:700 16px var(--serif)}
-.brand-sub{padding-left:10px;border-left:1px solid var(--line);color:var(--muted);font-size:12px;font-weight:500}
-.top-nav{display:flex;align-items:center;gap:8px}
-.top-nav a,.top-nav button{border:1px solid var(--line);border-radius:999px;padding:6px 13px;background:var(--paper);color:var(--ink);text-decoration:none;cursor:pointer;font-size:12px;transition:border-color .15s}
-.top-nav a.primary{background:var(--coral-pale);border-color:var(--coral);color:var(--coral);font-weight:700}
-.top-nav a:hover,.top-nav button:hover{border-color:var(--sage)}
-
-.layout{max-width:1440px;margin:0 auto;padding:28px 20px 84px;display:grid;grid-template-columns:252px minmax(0,1fr);gap:30px;align-items:start}
-.sidebar{position:sticky;top:84px;max-height:calc(100vh - 100px);overflow:auto;padding-right:6px}
 .sidebar-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
-.sidebar-head b{font-size:14.5px}
 .sidebar-head span{font-size:11px;color:var(--muted)}
 .search-wrap{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;background:var(--paper);padding:7px 10px;margin-bottom:12px;color:var(--muted)}
 .search-wrap input{width:100%;border:0;outline:0;background:transparent;color:var(--ink);font-size:12px}
-.nav-list{display:grid;gap:3px}
-.nav-link{display:flex;align-items:baseline;gap:8px;padding:7px 10px;border-left:2px solid transparent;border-radius:0 8px 8px 0;text-decoration:none;color:var(--muted);font-size:12.5px;line-height:1.4;transition:background .15s,color .15s}
 .nav-link span{font-family:var(--mono);font-size:10.5px;color:var(--coral);flex:0 0 auto}
-.nav-link:hover,.nav-link.active{color:var(--ink);background:var(--sage-pale);border-left-color:var(--sage)}
 .side-foot{margin-top:18px;padding-top:12px;border-top:1px solid var(--line);font-size:11px;color:var(--muted);display:grid;gap:6px}
 .side-bar{height:4px;background:var(--line);border-radius:4px;overflow:hidden}
 .side-bar span{display:block;height:100%;width:0;background:var(--coral)}
 
-.main{min-width:0}
-.hero{padding:34px 38px;border:1px solid var(--line);border-radius:20px;background:var(--paper);box-shadow:var(--shadow);margin-bottom:20px}
-.eyebrow{font:700 11px/1.3 var(--mono);letter-spacing:.12em;color:var(--coral);text-transform:uppercase;margin:0 0 10px}
-.hero h1{margin:0;font-size:clamp(28px,3.8vw,44px);line-height:1.2;letter-spacing:-.035em}
-.hero h1 em{color:var(--sage-deep);font-style:normal}
-.hero p.lead{color:var(--muted);font-size:14.5px;max-width:860px;margin:14px 0 18px}
 .prereq-bar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .p-card{padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}
 .p-card span{display:block;font:700 10.5px/1.2 var(--mono);color:var(--coral);letter-spacing:.06em;text-transform:uppercase}
 .p-card strong{display:block;font-size:14.5px;color:var(--ink);margin:4px 0 2px}
 .p-card small{font-size:12px;color:var(--muted);line-height:1.45;display:block}
 
-.card-sec{scroll-margin-top:84px;margin:0 0 20px;padding:32px 36px;background:var(--paper);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
-.card-sec.accent-top{border-left:3px solid var(--coral)}
-.card-sec.accent-inv{border-left:3px solid var(--inv)}
-.card-sec.accent-dqi{border-left:3px solid var(--dqi)}
-.card-sec.accent-dft{border-left:3px solid var(--dft)}
-.card-sec.accent-qrom{border-left:3px solid var(--qrom)}
-.kicker{font:700 10.5px/1.2 var(--mono);letter-spacing:.14em;color:var(--coral);text-transform:uppercase}
-.card-sec h2{margin:6px 0 6px;font-size:24px;letter-spacing:-.025em;line-height:1.32}
 .card-sec .summary{margin:0 0 18px;color:var(--muted);font-size:13.5px}
-.card-sec h3{margin:26px 0 10px;font-size:17px;letter-spacing:-.015em;padding-bottom:6px;border-bottom:1px dashed var(--line)}
 .card-sec h3:first-of-type{margin-top:10px}
 .card-sec h4{margin:16px 0 6px;font-size:14.5px;color:var(--sage-deep)}
 .card-sec p{margin:9px 0}
@@ -176,57 +132,61 @@ td.num{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:now
 
 .hidden{display:none!important}
 footer{margin-top:26px;padding:16px 4px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--muted)}
-@media(max-width:980px){.layout{grid-template-columns:1fr}.sidebar{display:none}.prereq-bar{grid-template-columns:repeat(2,1fr)}.grid-3,.lab-grid{grid-template-columns:1fr}}
-@media(max-width:560px){.prereq-bar,.grid-2,.metric-grid{grid-template-columns:1fr}.hero,.card-sec{padding:22px 18px}.brand-sub{display:none}}
+@media(max-width:980px){.prereq-bar{grid-template-columns:repeat(2,1fr)}.grid-3,.lab-grid{grid-template-columns:1fr}}
+@media(max-width:560px){.prereq-bar,.grid-2,.metric-grid{grid-template-columns:1fr}}
 </style>
-<link rel="stylesheet" href="../competition-book.css">
+<link rel="stylesheet" href="../theme.css?v=2">
+<link rel="stylesheet" href="../book-return.css">
+<link rel="stylesheet" href="../competition-book.css?v=2">
+<script defer src="../competition-book.js"></script>
 </head>
 <body>
-<div class="shelf-navigation" role="navigation" aria-label="书籍导航"><a class="close-book" href="../?close=quantum26">‹ 合上书</a> <a href="experiment.html">实验进展</a></div>
 <div class="top-progress"><span id="prog"></span></div>
-<header class="topbar">
-  <a class="brand" href="#top"><span class="brand-mark">Q</span><span>quantum26 · 领域知识手册</span><span class="brand-sub">Field Study · 进阶学科体系</span></a>
-  <div class="top-nav">
-    <a class="primary" href="experiment.html">切换到：竞赛实验与进展 →</a>
-    <button id="theme-btn" type="button">☀ 浅色</button>
-  </div>
+<header class="book-cover" id="top">
+  <p class="eyebrow">DOMAIN STUDY HANDBOOK · FAULT-TOLERANT VERIFIABLE QUANTUM COMPILATION</p>
+  <h1>剔除入门科普，<br><em>构建容错量子编译的进阶学科体系。</em></h1>
+  <p class="lead">本手册假定读者已具备基础线性代数、布尔逻辑与基本量子门（X/Z/H/CNOT/Toffoli）常识，刻意跳过薛定谔方程、布洛赫球、量子纠缠科普与物理硬件细节，系统梳理<strong>可验证容错量子线路编译</strong>背后的五大核心学科：可逆计算与测量式反计算理论、定点量子算术与门合成、DQI 与特征 2 有限域代数译码、分子哈密顿量块编码与光谱放大、以及面向 QROM 的 <code>GF(2)</code> 布尔乘法复杂度综合。（具体竞赛版本与实验日志请见 <a href="experiment.html" style="text-decoration:underline">experiment.html</a>。）</p>
 </header>
+<nav class="shelf-navigation" aria-label="书籍导航">
+  <a class="close-book" href="../?close=quantum26">‹ 合上书</a>
+  <a href="experiment.html">实验进展</a>
+  <button id="theme-btn" type="button">☀ 浅色</button>
+</nav>
 
-<div class="layout" id="top">
-  <aside class="sidebar">
-    <div class="sidebar-head"><b>领域知识目录</b><span id="sec-count">8 个核心模块</span></div>
-    <label class="search-wrap"><span>⌕</span><input id="search" type="search" placeholder="搜索定理 / 算法 / 代数概念"></label>
-    <nav class="nav-list" id="nav-list">
-      <a class="nav-link" href="#foundations"><span>01</span>容错模型、MBU 与可验证性</a>
-      <a class="nav-link" href="#arithmetic"><span>02</span>量子算术与旋转门合成</a>
-      <a class="nav-link" href="#dqi-algebra"><span>03</span>DQI、有限域与可逆 RS 译码</a>
-      <a class="nav-link" href="#chemistry"><span>04</span>量子化学块编码与 DF-THC-SOS</a>
-      <a class="nav-link" href="#qrom-synthesis"><span>05</span>QROM 与 GF(2) 乘法复杂度</a>
-      <a class="nav-link" href="#field-map"><span>06</span>交叉学科图谱与经典文献</a>
-      <a class="nav-link" href="#theory-lab"><span>07</span>交互式原理与缩放律实验台</a>
-      <a class="nav-link" href="#quiz"><span>08</span>核心原理深度自测</a>
-    </nav>
-    <div class="side-foot">
-      <span>阅读进度 · <b id="prog-txt">0%</b></span>
-      <div class="side-bar"><span id="side-prog"></span></div>
-    </div>
-  </aside>
-
-  <main class="main">
-    <section class="hero">
-      <p class="eyebrow">DOMAIN STUDY HANDBOOK · FAULT-TOLERANT VERIFIABLE QUANTUM COMPILATION</p>
-      <h1>剔除入门科普，<br><em>构建容错量子编译的进阶学科体系。</em></h1>
-      <p class="lead">本手册假定读者已具备基础线性代数、布尔逻辑与基本量子门（X/Z/H/CNOT/Toffoli）常识，刻意跳过薛定谔方程、布洛赫球、量子纠缠科普与物理硬件细节，系统梳理<strong>可验证容错量子线路编译</strong>背后的五大核心学科：可逆计算与测量式反计算理论、定点量子算术与门合成、DQI 与特征 2 有限域代数译码、分子哈密顿量块编码与光谱放大、以及面向 QROM 的 <code>GF(2)</code> 布尔乘法复杂度综合。（具体竞赛版本与实验日志请见右侧 <a href="experiment.html" style="text-decoration:underline">experiment.html</a>。）</p>
+<div class="book-layout">
+  <nav class="toc" aria-label="目录">
+    <details open>
+      <summary>领域知识目录</summary>
+      <div class="sidebar-head"><span id="sec-count">8 个核心模块</span></div>
+      <label class="search-wrap"><span aria-hidden="true">⌕</span><input aria-label="搜索章节" id="search" type="search" placeholder="搜索定理 / 算法 / 代数概念"></label>
+      <div class="toc-links" id="nav-list">
+        <a class="nav-link" href="#foundations"><span>01</span>容错模型、MBU 与可验证性</a>
+        <a class="nav-link" href="#arithmetic"><span>02</span>量子算术与旋转门合成</a>
+        <a class="nav-link" href="#dqi-algebra"><span>03</span>DQI、有限域与可逆 RS 译码</a>
+        <a class="nav-link" href="#chemistry"><span>04</span>量子化学块编码与 DF-THC-SOS</a>
+        <a class="nav-link" href="#qrom-synthesis"><span>05</span>QROM 与 GF(2) 乘法复杂度</a>
+        <a class="nav-link" href="#field-map"><span>06</span>交叉学科图谱与经典文献</a>
+        <a class="nav-link" href="#theory-lab"><span>07</span>交互式原理与缩放律实验台</a>
+        <a class="nav-link" href="#quiz"><span>08</span>核心原理深度自测</a>
+      </div>
+      <div class="side-foot">
+        <span>阅读进度 · <b id="prog-txt">0%</b></span>
+        <div class="side-bar"><span id="side-prog"></span></div>
+      </div>
+    </details>
+  </nav>
+  <main class="book-content">
+    <div class="book-intro">
       <div class="prereq-bar">
         <div class="p-card"><span>CORE PILLAR I</span><strong>容错架构与可验证性</strong><small>Clifford+T 体积、Logical-AND / MBU、KickMix 单项式群与 2√ε 迹距离界</small></div>
         <div class="p-card"><span>CORE PILLAR II</span><strong>量子算术与门合成</strong><small>CDKM/Gidney/CSA、有符号 Horner 与原地开方、Mixed-Fallback 合成</small></div>
         <div class="p-card"><span>CORE PILLAR III</span><strong>有限域与可逆译码</strong><small>DQI 傅里叶对偶、GF(2ᵐ) 塔式域求逆、EEA / BM / Schur 与 Bézout 消逆</small></div>
         <div class="p-card"><span>CORE PILLAR IV–V</span><strong>化学块编码与布尔综合</strong><small>SOS 光谱放大、DF-THC 与 Givens 树、ANF 乘法复杂度与双线性配对 QROM</small></div>
       </div>
-    </section>
+    </div>
 
     <!-- ==================== MODULE 01 ==================== -->
-    <section class="card-sec accent-top searchable" id="foundations">
+    <section class="card-sec searchable" id="foundations">
       <div class="kicker">MODULE 01 · FAULT-TOLERANT MODEL, UNCOMPUTATION &amp; VERIFIABILITY</div>
       <h2>容错资源模型、测量式反计算与 KickMix 可验证理论</h2>
       <p class="summary">理解为什么容错量子编译的核心矛盾是“非 Clifford 门数 × 逻辑比特宽度”的时空体积，以及为什么一类庞大的经典算术子程序可以在经典机上获得严格量子正确性保证。</p>
@@ -352,7 +312,7 @@ footer{margin-top:26px;padding:16px 4px;display:flex;justify-content:space-betwe
     </section>
 
     <!-- ==================== MODULE 02 ==================== -->
-    <section class="card-sec accent-inv searchable" id="arithmetic">
+    <section class="card-sec searchable" id="arithmetic">
       <div class="kicker">MODULE 02 · QUANTUM ARITHMETIC &amp; SINGLE-QUBIT GATE SYNTHESIS</div>
       <h2>量子算术编译、定点函数逼近与单比特旋转合成</h2>
       <p class="summary">以第一量子化等离子体/库仑势模拟中的 1/√x 相位回踢为典型范式，系统拆解容错加法器谱系、三大定点函数算法与现代概率门合成的联合误差预算理论。</p>
@@ -416,7 +376,7 @@ footer{margin-top:26px;padding:16px 4px;display:flex;justify-content:space-betwe
     </section>
 
     <!-- ==================== MODULE 03 ==================== -->
-    <section class="card-sec accent-dqi searchable" id="dqi-algebra">
+    <section class="card-sec searchable" id="dqi-algebra">
       <div class="kicker">MODULE 03 · DQI, FINITE FIELD ALGEBRA &amp; REVERSIBLE REED–SOLOMON DECODING</div>
       <h2>解码量子干涉（DQI）、GF(2<sup>m</sup>) 有限域代数与可逆 RS 译码</h2>
       <p class="summary">剖析量子组合优化新范式 DQI 如何通过量子傅里叶对偶把困难优化化归为纠错码译码，并深入特征 2 有限域算术与三大可逆 Reed–Solomon 译码架构的代数精髓。</p>
@@ -530,7 +490,7 @@ footer{margin-top:26px;padding:16px 4px;display:flex;justify-content:space-betwe
     </section>
 
     <!-- ==================== MODULE 04 ==================== -->
-    <section class="card-sec accent-dft searchable" id="chemistry">
+    <section class="card-sec searchable" id="chemistry">
       <div class="kicker">MODULE 04 · QUANTUM CHEMISTRY BLOCK ENCODING &amp; DF-THC-SOS</div>
       <h2>容错量子化学、光谱放大与 DF-THC-SOS 张量分解</h2>
       <p class="summary">从第二量子化电子哈密顿量出发，深入剖析 LCU/Qubitization 块编码的查询复杂度、平方和（SOS）光谱放大如何打破 Λ 线性壁垒、DF-THC 张量结构以及 Givens 旋转树的量化误差动力学。</p>
@@ -621,7 +581,7 @@ footer{margin-top:26px;padding:16px 4px;display:flex;justify-content:space-betwe
     </section>
 
     <!-- ==================== MODULE 05 ==================== -->
-    <section class="card-sec accent-qrom searchable" id="qrom-synthesis">
+    <section class="card-sec searchable" id="qrom-synthesis">
       <div class="kicker">MODULE 05 · QROM ARCHITECTURES &amp; GF(2) MULTIPLICATIVE COMPLEXITY</div>
       <h2>量子只读存储器（QROM）与 GF(2) 布尔乘法复杂度综合</h2>
       <p class="summary">跨任务的核心底层编译学科：如何把大规模经典数据表编译为极低 Toffoli 成本的可逆量子查表电路，并借助代数范式（ANF）、双线性配对与无关项突破 L−2 的一元迭代下界。</p>
@@ -764,7 +724,7 @@ footer{margin-top:26px;padding:16px 4px;display:flex;justify-content:space-betwe
     </section>
 
     <!-- ==================== MODULE 07 ==================== -->
-    <section class="card-sec accent-top searchable" id="theory-lab">
+    <section class="card-sec searchable" id="theory-lab">
       <div class="kicker">MODULE 07 · INTERACTIVE THEORY &amp; SCALING LAW LAB</div>
       <h2>交互式领域原理与缩放律实验台</h2>
       <p class="summary">纯数学定理与复杂度公式的实时推演工具：直观感受旋转合成的对数律、DQI 的 2√ε 奇点惩罚、SOS 光谱放大的半圆几何以及 QROM 三大范式的时空权衡。</p>

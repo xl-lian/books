@@ -1,9 +1,9 @@
-<!doctype html><html lang="zh-CN"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:var(--bg);color:var(--ink)}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+<!doctype html><html lang="zh-CN"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 .adv-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:16px;margin-top:16px}
 .adv-card{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:14px;padding:18px 20px}
 .adv-card.gold{border-top-color:var(--accent2)}
 .adv-card.sage{border-top-color:var(--good)}
-.adv-card.purple{border-top-color:#B6A7C8}
+.adv-card.purple{border-top-color:var(--purple)}
 .adv-card h3{font-size:17px;margin:0 0 8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .adv-card .tag{font:700 11px var(--mono);padding:2px 7px;border-radius:999px;background:var(--surface2);color:var(--accent);border:1px solid var(--line)}
 .adv-card.gold .tag{color:var(--accent2)}
@@ -24,51 +24,20 @@ details.basics-fold .sec{margin-top:14px;padding-top:14px}
 .calc-row textarea{min-width:210px;height:34px;resize:vertical}
 .btn-go{background:var(--accent);color:var(--bg);border:0;border-radius:8px;padding:7px 14px;font:600 13px var(--sans);cursor:pointer}
 .big.pos{color:var(--good)} .big.neg{color:var(--bad)} .big.nil{color:var(--ink3)}
-</style><link rel="stylesheet" href="../competition-book.css"></head><body>
+</style>
 <meta name="claude:viewport-fit-sides" content="cover">
 <title>CASMI 2026 · 领域知识与进阶提分手册</title>
 <style>
-:root{
-  color-scheme:dark;
-  --bg:#242424; --surface:#2d2d2d; --surface2:#363636; --line:#454545;
-  --ink:#ebebeb; --ink2:#d0d0d0; --ink3:#b8b8b8;
-  --blue:#A6BAC5; --coral:#D49A8F; --sage:#A7B89A; --violet:#B6A7C8;
-  --accent:var(--blue); --accent2:var(--coral); --good:var(--sage); --bad:var(--coral); --warn:#ccb58c;
-  --accent-soft:color-mix(in srgb,var(--accent) 16%,var(--surface)); --peak:#979797; --on-accent:var(--bg); --shadow:none;
-  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,"Helvetica Neue",Arial,sans-serif;
-}
-:root[data-theme="light"]{
-  color-scheme:light;
-  --bg:#f6f5f3; --surface:#ffffff; --surface2:#eeedeb; --line:#d5d3d0;
-  --ink:#242424; --ink2:#484848; --ink3:#606060;
-  --blue:#425e6f; --coral:#8b5046; --sage:#4e6343; --violet:#6b547d;
-  --warn:#785d2d; --peak:#747474; --on-accent:#fff;
-}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:64px}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
-.wrap{width:70vw;max-width:100%;margin-inline:auto;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
-@media (max-width:760px){.wrap{width:auto}}
 a{color:var(--accent)}
 code,.mono{font-family:var(--mono);font-size:.88em}
 h1,h2,h3,h4{line-height:1.2;margin:0}
 p{margin:.5em 0}
 /* nav */
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--bg)}
-nav.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-nav.top .wrap{scrollbar-width:none;display:flex;gap:4px;align-items:center;overflow-x:auto;white-space:nowrap;padding-top:8px;padding-bottom:8px}
-nav.top b{font-size:13px;margin-right:10px;color:var(--ink)}
-nav.top a{font-size:13px;color:var(--ink2);text-decoration:none;padding:5px 10px;border-radius:999px}
-nav.top a:hover{background:var(--surface2)}
-nav.top a.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
-nav.top .sep{width:1px;height:18px;background:var(--line);margin:0 6px;flex:none}
-nav.top button{flex:none}
 /* hero */
-header.hero{padding-top:44px;padding-bottom:28px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,var(--surface),var(--bg))}
-.hero .grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1.4fr);gap:36px;align-items:center}
-.eyebrow{font:600 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
-.hero h1{font-size:clamp(28px,3.6vw,46px);letter-spacing:-.02em;margin:12px 0 14px}
-.hero p.lead{font-size:17px;color:var(--ink2)}
+.spectrum-intro{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1.4fr);gap:36px;align-items:center}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:22px}
 .kpi{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 .kpi b{color:var(--coral);display:block;font:700 clamp(16px,1.7vw,22px)/1.1 var(--mono);letter-spacing:-.02em;overflow-wrap:anywhere}
@@ -82,10 +51,6 @@ header.hero{padding-top:44px;padding-bottom:28px;border-bottom:1px solid var(--l
 .part b{display:block;font-size:17px;margin:4px 0}
 .part span{font-size:13px;color:var(--ink2)}
 /* sections */
-section.part-sec{padding-top:46px}
-.partHead{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:6px}
-.partHead .num{font:700 13px var(--mono);color:var(--on-accent);background:var(--accent);border-radius:6px;padding:3px 8px}
-.partHead h2{font-size:clamp(24px,2.6vw,32px);letter-spacing:-.015em}
 .partIntro{color:var(--ink2)}
 .sec{margin-top:30px;padding-top:22px;border-top:1px solid var(--line)}
 .sec>h3{font-size:20px;margin-bottom:4px}
@@ -107,7 +72,7 @@ button:hover{border-color:var(--accent)}
 button.on,.seg button.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600}
 .seg{display:inline-flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
 .seg button{padding:5px 11px;font-size:13px}
-label.f{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--ink3)}
+label.f{min-width:0;max-width:100%;display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--ink3)}
 input[type=range]{width:100%;accent-color:var(--accent)}
 .row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
 table{border-collapse:collapse;width:100%;font-size:13px}
@@ -148,7 +113,7 @@ svg text{font-family:var(--sans);fill:var(--ink3);font-size:11px}
 .dlist button span small{display:block;color:var(--ink3);font-size:12px;font-weight:400}
 .dlist button.on b{color:var(--accent)}
 .dpanel h3{font-size:22px;margin-bottom:4px}
-.dpanel .three{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:14px}
+.dpanel .three{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin-top:14px}
 .dpanel .three>div{background:var(--surface2);border-radius:10px;padding:10px 12px;font-size:13.5px}
 .dpanel .three h5{margin:0 0 4px;font:700 11px var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--ink3)}
 .flow{display:flex;flex-direction:column;gap:0}
@@ -162,12 +127,12 @@ svg text{font-family:var(--sans);fill:var(--ink3);font-size:11px}
 .stage.on .dot b{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .stage.on .body b{color:var(--accent)}
 .stage:hover .dot b{border-color:var(--accent)}
-.gloss{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.gloss{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px}
 .gloss .g{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 .gloss .g b{display:block;font-size:14px}
 .gloss .g span{font-size:13px;color:var(--ink2)}
 footer{margin-top:60px;padding:28px 0 60px;border-top:1px solid var(--line);color:var(--ink3);font-size:13px}
-@media (max-width:900px){.hero .grid,.diff,.cols.lop{grid-template-columns:1fr}.parts{grid-template-columns:1fr}.dlist{position:static}.bar{grid-template-columns:100px 1fr 58px}}
+@media (max-width:900px){.spectrum-intro,.diff,.cols.lop{grid-template-columns:1fr}.parts{grid-template-columns:1fr}.dlist{position:static}.bar{grid-template-columns:100px 1fr 58px}}
 
 .xgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr));gap:12px;align-items:start}
 .xcard{padding:12px 14px}
@@ -175,51 +140,67 @@ footer{margin-top:60px;padding:28px 0 60px;border-top:1px solid var(--line);colo
 .xcard summary::-webkit-details-marker{display:none}
 .xcard summary:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:6px}
 .xcard[open]{grid-column:1/-1}
-#lang-zh{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Segoe UI",sans-serif}
-nav.top .langBtn{flex:none;font-weight:600;padding:4px 12px}
-nav.top .langBtn{margin-right:8px}
-nav.top #themeBtn{margin-left:auto}
 @media(max-width:600px){.src{max-width:100%;white-space:normal;overflow-wrap:anywhere}}
 .course-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:12px}
 .course-grid h3{font-size:1.05rem;margin:0}.course-grid p{color:var(--ink2);margin:.55em 0}
 .course a{color:var(--accent)}.course details{margin-top:16px}.course summary{cursor:pointer;font-weight:650;padding:12px 0}
 .course iframe{display:block;width:100%;height:78vh;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
 </style>
+<link rel="stylesheet" href="../theme.css?v=2">
+<link rel="stylesheet" href="../book-return.css">
+<link rel="stylesheet" href="../competition-book.css?v=2">
+<script defer src="../competition-book.js"></script>
+</head>
+<body>
 <div id="tip"></div>
 
 <div id="lang-zh">
-<div class="shelf-navigation" role="navigation" aria-label="书籍导航"><a class="close-book" href="../?close=casmi26">‹ 合上书</a> <a href="experiment.html">实验看板</a></div>
+<header class="book-cover">
+  <div class="eyebrow">Enveda CASMI 2026 · 质谱 · 结构鉴定</div>
+  <h1>从几十个峰到一个分子</h1>
+  <p class="lead">这个领域的知识到底是什么，为什么从 MS/MS 谱图鉴定小分子这么难，现有方法又是怎么拿到分数的。内容全部来自比赛数据、本项目的代码输出和实验记录。</p>
+</header>
+<nav class="shelf-navigation" aria-label="书籍导航">
+  <a class="close-book" href="../?close=casmi26">‹ 合上书</a>
+  <a href="experiment.html">实验看板</a>
+  <button id="themeBtn" type="button">☀ 浅色</button>
+</nav>
 
-<nav class="top"><div class="wrap">
-  <b>质谱结构鉴定</b>
-  <a href="#advanced"><b>进阶提分</b></a><a href="#toolbox">实用工具与避坑</a><a href="experiment.html">最新实验看板 →</a><a href="#task">交互工作台</a><a href="#adducts">加合物</a><a href="#spectra">谱图</a><a href="#space">异构体</a>
-  <span class="sep"></span>
-  <a href="#difficulties">难点</a>
-  <span class="sep"></span>
-  <a href="#methods">流程</a><a href="#channels">证据通道</a><a href="#fragments">碎片</a><a href="#forward">正向模型</a><a href="#ranker">排序器</a><a href="#board">榜单</a>
-    <button id="themeBtn" title="切换主题">◐</button>
-</div></nav>
-
-<header class="hero"><div class="wrap">
-  <div class="grid">
-    <div>
-      <div class="eyebrow">Enveda CASMI 2026 · 质谱 · 结构鉴定</div>
-      <h1>从几十个峰到一个分子</h1>
-      <p class="lead">这个领域的知识到底是什么，为什么从 MS/MS 谱图鉴定小分子这么难，现有方法又是怎么拿到分数的。内容全部来自比赛数据、本项目的代码输出和实验记录。</p>
-      <div class="kpis" id="kpis"></div>
+<div class="book-layout">
+  <nav class="toc" aria-label="目录">
+    <details open>
+      <summary>目录</summary>
+      <div class="toc-links">
+        <a href="#toolbox">实用工具与避坑</a>
+        <a href="#advanced">进阶提分</a>
+        <a href="#task">交互工作台</a>
+        <a href="#adducts">加合物</a>
+        <a href="#spectra">谱图</a>
+        <a href="#space">异构体</a>
+        <a href="#difficulties">难点</a>
+        <a href="#methods">流程</a>
+        <a href="#channels">证据通道</a>
+        <a href="#fragments">碎片</a>
+        <a href="#forward">正向模型</a>
+        <a href="#ranker">排序器</a>
+        <a href="#board">榜单</a>
+      </div>
+    </details>
+  </nav>
+  <main class="book-content">
+    <div class="book-intro">
+      <div class="spectrum-intro">
+        <div class="kpis" id="kpis"></div>
+        <div class="heroSpec"><div id="heroSpec"></div><div class="cap" id="heroCap"></div></div>
+      </div>
+      <div class="parts">
+        <a class="part" href="#advanced"><small>核心 · 突破 0.514 冲金</small><b>进阶提分知识</b><span>分数预算解剖、DreaMS-GraphXEnc v1/v2 异构精排、双极性 [M−H]− 前向物理、Post-VT 首位不变量、零泄漏验证与合规风控。</span></a>
+        <a class="part" href="#toolbox"><small>实战工具 · 避坑清单</small><b>学习重点、计算器与配对练习</b><span>中性丢失计算器、MRR 名次变动计算器、天然产物常见丢失/修饰质量表、失误配对练习法与「该学/不该学」清单。</span></a>
+        <a class="part" href="#task"><small>交互工作台 · 精简基础</small><b>真实谱图与同分异构体实验</b><span>加合物中性质量计算器、真实谱图浏览、碰撞能量对比、化学空间密度与碎片证据实验室（纯科普已折叠）。</span></a>
+        <a class="part" href="experiment.html"><small>独立看板 · 截至 12/02</small><b>最新实验进展与冲刺计划 →</b><span>六大优化方向进度、DreaMS v1/v2 突破、v515 三大 Bug 复盘、干净淘汰项与 12/02–12/14 双终选方案。</span></a>
+      </div>
+      <p class="note" style="margin-top:20px"><b>数字从哪来。</b> 每个数字都属于以下之一：从 <span class="src">data/test.parquet</span> <span class="src">data/train.parquet</span> 或 PubChem 质量数组现场计算；本仓库代码（<span class="src">tools/fraglib.py</span>、RDKit 2026.03.3）的输出；或引自某份有名字的项目笔记。可见的 <span class="src">test.parquet</span> 是本地替身，只与比赛格式一致，因此仅用来展示谱图长什么样，从不用于评分。</p>
     </div>
-    <div class="heroSpec"><div id="heroSpec"></div><div class="cap" id="heroCap"></div></div>
-  </div>
-  <div class="parts">
-    <a class="part" href="#advanced"><small>核心 · 突破 0.514 冲金</small><b>进阶提分知识</b><span>分数预算解剖、DreaMS-GraphXEnc v1/v2 异构精排、双极性 [M−H]− 前向物理、Post-VT 首位不变量、零泄漏验证与合规风控。</span></a>
-    <a class="part" href="#toolbox"><small>实战工具 · 避坑清单</small><b>学习重点、计算器与配对练习</b><span>中性丢失计算器、MRR 名次变动计算器、天然产物常见丢失/修饰质量表、失误配对练习法与「该学/不该学」清单。</span></a>
-    <a class="part" href="#task"><small>交互工作台 · 精简基础</small><b>真实谱图与同分异构体实验</b><span>加合物中性质量计算器、真实谱图浏览、碰撞能量对比、化学空间密度与碎片证据实验室（纯科普已折叠）。</span></a>
-    <a class="part" href="experiment.html"><small>独立看板 · 截至 12/02</small><b>最新实验进展与冲刺计划 →</b><span>六大优化方向进度、DreaMS v1/v2 突破、v515 三大 Bug 复盘、干净淘汰项与 12/02–12/14 双终选方案。</span></a>
-  </div>
-  <p class="note" style="margin-top:20px"><b>数字从哪来。</b> 每个数字都属于以下之一：从 <span class="src">data/test.parquet</span> <span class="src">data/train.parquet</span> 或 PubChem 质量数组现场计算；本仓库代码（<span class="src">tools/fraglib.py</span>、RDKit 2026.03.3）的输出；或引自某份有名字的项目笔记。可见的 <span class="src">test.parquet</span> 是本地替身，只与比赛格式一致，因此仅用来展示谱图长什么样，从不用于评分。</p>
-</div></header>
-
-<main class="wrap">
 <section class="part-sec" id="toolbox">
   <div class="partHead"><span class="num">工具</span><h2>实战计算器、常见丢失表与避坑指南</h2></div>
   <p class="partIntro">合并原学习路线手册中最实用的实战工具：用于排查谱图与失误配对的中性丢失计算器、评估提分收益的 MRR 名次计算器，以及「该学什么 / 别浪费时间学什么」清单。</p>
@@ -451,7 +432,7 @@ nav.top #themeBtn{margin-left:auto}
     <p class="sub">选一张真实谱。悬停读数，点击固定峰，拖动框选缩放，双击复位。出现在"前体 − X"位置的峰，说明分子丢掉了质量为 X 的片段，常见丢失都有已知的精确质量。</p>
     <div class="cols lop">
       <div class="card">
-        <div class="row" style="margin-bottom:8px"><label class="f">谱图<select id="galSel" style="min-width:320px"></select></label><span class="legend" style="margin:0 0 6px"><span><i style="background:var(--peak)"></i>碎片峰</span><span><i style="background:var(--accent2)"></i>前体 m/z</span><span><i style="background:var(--blue)"></i>已固定</span></span></div>
+        <div class="row" style="margin-bottom:8px"><label class="f">谱图<select id="galSel"></select></label><span class="legend" style="margin:0 0 6px"><span><i style="background:var(--peak)"></i>碎片峰</span><span><i style="background:var(--accent2)"></i>前体 m/z</span><span><i style="background:var(--blue)"></i>已固定</span></span></div>
         <div id="galPlot"></div>
       </div>
       <div class="card">
@@ -634,8 +615,8 @@ nav.top #themeBtn{margin-left:auto}
 
 
 <footer><div>CASMI 2026 领域知识与进阶提分手册（纯中文合并版）· 更新于 2026-12-02 · <a href="experiment.html">前往最新实验看板 →</a></div></footer>
-</main>
-
+  </main>
+</div>
 </div>
 
 <script>
@@ -675,7 +656,12 @@ function bars(host,items,o={}){
 function niceStep(range,n){ const raw=range/n, p=10**Math.floor(Math.log10(raw)), m=raw/p; return (m<1.5?1:m<3.5?2:m<7.5?5:10)*p; }
 
 /* ---------- theme ---------- */
-$('#themeBtn').onclick=()=>{ const r=document.documentElement; r.dataset.theme=r.dataset.theme==='light'?'dark':'light'; };
+$('#themeBtn').onclick = function () {
+  const root = document.documentElement;
+  const light = root.dataset.theme !== 'light';
+  root.dataset.theme = light ? 'light' : 'dark';
+  this.textContent = light ? '☾ 深色' : '☀ 浅色';
+};
 
 /* ---------- spectrum plot ---------- */
 function plotSpectrum(host,o){
@@ -1227,13 +1213,11 @@ const DIFFS=[
 
 /* ---------- scrollspy ---------- */
 (()=>{
-  const links=$$('nav.top a[href^="#"]'), ids=links.map(a=>a.getAttribute('href').slice(1));
+  const links=$$('.toc a[href^="#"]'), ids=links.map(a=>a.getAttribute('href').slice(1));
   const secs=ids.map(id=>root.querySelector('#'+id));
   const io=new IntersectionObserver(es=>{ es.forEach(e=>{ if(e.isIntersecting){ links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id)); } }); },{rootMargin:'-20% 0px -70% 0px'});
   secs.forEach(s=>s&&io.observe(s));
 })();
-
-$$('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{ const t=root.querySelector(a.getAttribute('href')); if(t){ e.preventDefault(); t.scrollIntoView({behavior:'smooth'}); } }));
 
 })();
 

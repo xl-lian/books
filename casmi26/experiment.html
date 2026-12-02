@@ -6,44 +6,20 @@
 <meta name="color-scheme" content="dark">
 <title>CASMI 2026 · 实验进展与冲刺看板</title>
 <style>
-:root{
-  color-scheme:dark;
-  --bg:#1f2023; --surface:#282a2e; --surface2:#31343a; --line:#40444c;
-  --ink:#eceef2; --ink2:#c8cdd6; --ink3:#9aa2b1;
-  --coral:#D49A8F; --sage:#A7B89A; --blue:#9BB8C9; --purple:#B6A7C8; --amber:#DFC088;
-  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",Inter,Roboto,sans-serif;
-}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:64px}
-body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.65 var(--sans);-webkit-font-smoothing:antialiased}
-.wrap{width:min(1160px,92vw);margin-inline:auto;padding-inline:12px}
 a{color:var(--blue);text-decoration:none}
 a:hover{text-decoration:underline}
 code,.mono{font-family:var(--mono);font-size:.88em}
 code{background:var(--surface2);border-radius:5px;padding:1px 5px;color:var(--ink)}
 h1,h2,h3,h4{line-height:1.25;margin:0}
 p{margin:.55em 0}
-nav.top{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-nav.top .wrap{display:flex;gap:6px;align-items:center;overflow-x:auto;white-space:nowrap;padding-block:9px;scrollbar-width:none}
-nav.top a{font-size:13.5px;color:var(--ink2);padding:5px 10px;border-radius:999px}
-nav.top a:hover{background:var(--surface2);text-decoration:none;color:var(--ink)}
-nav.top .brand{font-weight:700;color:var(--ink);padding-left:0}
-nav.top .jump{margin-left:auto;background:var(--surface2);border:1px solid var(--line);color:var(--blue);font-weight:600}
-header.hero{padding:36px 0 26px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,var(--surface),var(--bg))}
-.eyebrow{font:600 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--blue)}
-.hero h1{font-size:clamp(26px,3.2vw,40px);letter-spacing:-.02em;margin:10px 0 10px}
-.lead{font-size:16px;color:var(--ink2);max-width:82ch}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;margin-top:20px}
 .kpi{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
 .kpi b{display:block;font:700 clamp(21px,2.1vw,28px)/1.1 var(--mono);color:var(--blue)}
 .kpi.good b{color:var(--sage)}
 .kpi.gold b{color:var(--amber)}
 .kpi span{display:block;font-size:12.5px;color:var(--ink3);margin-top:4px}
-section.part{padding-top:42px}
-.partHead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:8px}
-.num{font:700 12px var(--mono);color:var(--bg);background:var(--purple);border-radius:6px;padding:3px 8px}
-.partHead h2{font-size:clamp(21px,2.3vw,29px);letter-spacing:-.015em}
 .partIntro{color:var(--ink2);font-size:14.5px;margin-bottom:16px;max-width:86ch}
 .cols{display:grid;gap:16px}
 .c2{grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr))}
@@ -91,35 +67,43 @@ details.xcard .xbody b{color:var(--ink)}
 .callout b{color:var(--ink)}
 footer{margin-top:52px;border-top:1px solid var(--line);padding:18px 0 40px;color:var(--ink3);font-size:13px}
 </style>
-<link rel="stylesheet" href="../competition-book.css">
+<link rel="stylesheet" href="../theme.css?v=2">
+<link rel="stylesheet" href="../book-return.css">
+<link rel="stylesheet" href="../competition-book.css?v=2">
+<script defer src="../competition-book.js"></script>
 </head>
 <body>
-<div class="shelf-navigation" role="navigation" aria-label="书籍导航"><a class="close-book" href="../?close=casmi26">‹ 合上书</a> <a href="field-study.html">领域与进阶知识</a></div>
-
-<nav class="top"><div class="wrap">
-  <a class="brand" href="#latest">CASMI 2026 实验看板</a>
-  <a href="#latest">1 · 六大方向</a>
-  <a href="#breakthroughs">2 · 核心突破与复盘</a>
-  <a href="#ledger">3 · 高价值台账</a>
-  <a href="#eliminated">4 · 干净淘汰项</a>
-  <a href="#milestones">5 · 里程碑与双终选</a>
-  <a class="jump" href="field-study.html">领域与进阶知识 →</a>
-</div></nav>
-
-<header class="hero"><div class="wrap">
+<header class="book-cover">
   <div class="eyebrow">实验进展与冲刺看板 · 更新于 2026-12-02</div>
   <h1>最新实验总览：突破 0.514 公开上限，冲击 0.529+ 金牌区</h1>
   <p class="lead">已剔除 9–10 月早期无效尝试、纯入门科普与低收益单参数微调。本页只保留驱动 12/02–12/14 冲刺的核心突破、根因复盘、高价值实验台账与干净淘汰项。</p>
-  <div class="kpis">
+</header>
+<nav class="shelf-navigation" aria-label="书籍导航">
+  <a class="close-book" href="../?close=casmi26">‹ 合上书</a>
+  <a href="field-study.html">领域与进阶知识</a>
+</nav>
+
+<div class="book-layout">
+  <nav class="toc" aria-label="目录">
+    <details open>
+      <summary>目录</summary>
+      <div class="toc-links">
+        <a href="#latest">1 · 六大方向</a>
+        <a href="#breakthroughs">2 · 核心突破与复盘</a>
+        <a href="#ledger">3 · 高价值台账</a>
+        <a href="#eliminated">4 · 干净淘汰项</a>
+        <a href="#milestones">5 · 里程碑与双终选</a>
+      </div>
+    </details>
+  </nav>
+  <main class="book-content">
+    <div class="book-intro kpis">
     <div class="kpi"><b>0.509</b><span>账号当前最优 LB（ref 58833640，公开 VT 栈）</span></div>
     <div class="kpi"><b>0.514</b><span>公开代码上限（exp355 Post-VT ICEGL）</span></div>
     <div class="kpi gold"><b>0.529</b><span>金牌线 (#22) · 榜首 0.573 · Top-10 0.537</span></div>
     <div class="kpi good"><b>+0.0704</b><span>DreaMS-GraphXEnc v1 在锁定 np_gate 涨幅（p=3.28e-5）</span></div>
     <div class="kpi good"><b>+0.0249</b><span>双极性 [M−H]− GLACIER 在锁定 np_gate 涨幅</span></div>
-  </div>
-</div></header>
-
-<main class="wrap">
+    </div>
 
 <!-- ==================== 1. 六大方向总览 ==================== -->
 <section class="part" id="latest">
@@ -304,11 +288,11 @@ footer{margin-top:52px;border-top:1px solid var(--line);padding:18px 0 40px;colo
   </div>
 </section>
 
-</main>
-
-<footer><div class="wrap">
+<footer><div>
   CASMI 2026 实验进展与冲刺看板（纯中文精简版）· 更新于 2026-12-02 · <a href="field-study.html">前往领域与进阶知识手册 →</a>
 </div></footer>
+  </main>
+</div>
 
 <script>
 (function(){

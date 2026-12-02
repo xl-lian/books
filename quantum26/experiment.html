@@ -6,49 +6,20 @@
 <meta name="description" content="quantum26 实验进展与 Agent 循环总览：最新 2026-12-02 实验探针、排行榜状态、关键得分里程碑、高价值结构性证伪与下一步优先级。">
 <title>quantum26 · 最新实验与 Agent 循环</title>
 <style>
-:root{
-  font-family:Inter,ui-sans-serif,system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
-  --mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
-  --bg:#f5f4ef;--paper:#fffefa;--soft:#efeee6;--ink:#24302d;--muted:#67736c;--line:#dcdcd0;
-  --sage:#6f8c79;--sage-deep:#4c6a57;--sage-pale:#e7eee8;
-  --coral:#c46d5e;--coral-pale:#f7e8e3;
-  --inv:#3b6e8c;--dqi:#8f568a;--dft:#4c7a57;
-  --good:#3f7d58;--bad:#b84b44;--loop:#3b6e8c;--pub:#9a6b2f;
-  --shadow:0 14px 40px rgba(36,48,45,.06);
-}
-:root[data-theme="dark"]{
-  color-scheme:dark;
-  --bg:#181a19;--paper:#222524;--soft:#2b2f2d;--ink:#ecefed;--muted:#a4aea8;--line:#3b413e;
-  --sage:#96b29f;--sage-deep:#b2cab9;--sage-pale:#2a352f;
-  --coral:#df9384;--coral-pale:#3a2b28;
-  --inv:#7ab4d6;--dqi:#cfa0cb;--dft:#8fc49c;
-  --good:#78c295;--bad:#e07a73;--loop:#7ab4d6;--pub:#ddb374;
-  --shadow:0 14px 40px rgba(0,0,0,.25);
+/* Subject colors also key the diagrams and their legends. */
+:root {
+  --inv: var(--blue);
+  --dqi: var(--purple);
+  --dft: var(--sage);
+  --loop: var(--blue);
+  --pub: var(--amber);
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:84px}
-body{margin:0;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.75}
 a{color:inherit}
 button{font:inherit}
 code{font-family:var(--mono);font-size:.88em;background:var(--soft);padding:1px 5px;border-radius:5px;border:1px solid var(--line)}
 
-.topbar{position:sticky;top:0;z-index:40;height:64px;padding:0 max(20px,calc((100vw - 1320px)/2 + 20px));display:flex;align-items:center;justify-content:space-between;gap:16px;background:color-mix(in srgb,var(--paper) 92%,transparent);border-bottom:1px solid var(--line);backdrop-filter:blur(14px)}
-.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:750;letter-spacing:-.02em}
-.brand-mark{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--coral);color:#fff;font:700 15px Georgia,serif}
-.brand-sub{padding-left:10px;border-left:1px solid var(--line);color:var(--muted);font-size:12px;font-weight:500}
-.toc{display:flex;gap:14px;font-size:12.5px;color:var(--muted)}
-.toc a{text-decoration:none}
-.toc a:hover{color:var(--ink)}
-.top-nav{display:flex;align-items:center;gap:8px}
-.top-nav a,.top-nav button{border:1px solid var(--line);border-radius:999px;padding:6px 13px;background:var(--paper);color:var(--ink);text-decoration:none;cursor:pointer;font-size:12px}
-.top-nav a.primary{background:var(--sage-pale);border-color:var(--sage);color:var(--sage-deep);font-weight:700}
-.top-nav a:hover,.top-nav button:hover{border-color:var(--coral)}
-
-.wrap{max-width:1320px;margin:0 auto;padding:28px 20px 80px}
-.hero{padding:32px 36px;border:1px solid var(--line);border-radius:20px;background:var(--paper);box-shadow:var(--shadow);margin-bottom:20px}
-.eyebrow{font:700 11px/1.3 var(--mono);letter-spacing:.12em;color:var(--coral);text-transform:uppercase;margin:0 0 10px}
-.hero h1{margin:0;font-size:clamp(28px,3.8vw,42px);line-height:1.18;letter-spacing:-.035em}
-.hero p.lead{color:var(--muted);font-size:14.5px;max-width:840px;margin:12px 0 18px}
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .kpi{padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}
 .kpi.hl{border-color:var(--coral);background:var(--coral-pale)}
@@ -57,9 +28,6 @@ code{font-family:var(--mono);font-size:.88em;background:var(--soft);padding:1px 
 .kpi.hl strong{color:var(--coral)}
 .kpi small{font-size:11px;color:var(--muted)}
 
-section.block{scroll-margin-top:84px;margin:0 0 20px;padding:28px 32px;background:var(--paper);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
-.kicker{font:700 10.5px/1.2 var(--mono);letter-spacing:.14em;color:var(--coral);text-transform:uppercase}
-section.block h2{margin:6px 0 6px;font-size:23px;letter-spacing:-.03em}
 section.block .sub{margin:0 0 18px;color:var(--muted);font-size:13.5px}
 
 .chart-panel{border:1px solid var(--line);border-radius:14px;background:var(--soft);padding:16px 18px;margin-bottom:16px}
@@ -123,41 +91,47 @@ td.num{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:now
 
 .tip{position:fixed;pointer-events:none;z-index:90;padding:8px 11px;border-radius:8px;background:var(--paper);border:1px solid var(--coral);color:var(--ink);font-size:12px;line-height:1.5;box-shadow:var(--shadow);opacity:0;transition:opacity .12s;max-width:260px}
 footer{margin-top:20px;padding:14px 4px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--muted)}
-@media(max-width:980px){.toc{display:none}.kpis,.road-grid{grid-template-columns:repeat(2,1fr)}.tasks,.tl-grid{grid-template-columns:1fr}.detail-pane{position:static}}
-@media(max-width:560px){.kpis,.road-grid{grid-template-columns:1fr}.hero,section.block{padding:20px 16px}.brand-sub{display:none}}
+@media(max-width:980px){.kpis,.road-grid{grid-template-columns:repeat(2,1fr)}.tasks,.tl-grid{grid-template-columns:1fr}.detail-pane{position:static}}
+@media(max-width:560px){.kpis,.road-grid{grid-template-columns:1fr}}
 </style>
-<link rel="stylesheet" href="../competition-book.css">
+<link rel="stylesheet" href="../theme.css?v=2">
+<link rel="stylesheet" href="../book-return.css">
+<link rel="stylesheet" href="../competition-book.css?v=2">
+<script defer src="../competition-book.js"></script>
 </head>
 <body>
-<div class="shelf-navigation" role="navigation" aria-label="书籍导航"><a class="close-book" href="../?close=quantum26">‹ 合上书</a> <a href="field-study.html">进阶讲解</a></div>
-<header class="topbar">
-  <a class="brand" href="#top"><span class="brand-mark">E</span><span>quantum26 · 实验进展</span><span class="brand-sub">experiment · 2026-12-02</span></a>
-  <nav class="toc">
-    <a href="#scores">得分曲线</a>
-    <a href="#tasks">三任务现状</a>
-    <a href="#latest">最新实验</a>
-    <a href="#kills">结构性证伪</a>
-    <a href="#loop">Agent 循环</a>
-    <a href="#next">下一步</a>
-  </nav>
-  <div class="top-nav">
-    <a class="primary" href="field-study.html">切换到：进阶讲解指南 →</a>
-    <button id="theme-btn" type="button">☀ 浅色</button>
-  </div>
+<header class="book-cover" id="top">
+  <p class="eyebrow">KAGGLE · VERIFIABLE QUANTUM CIRCUIT COMPILATION · STATUS 2026-12-02</p>
+  <h1>最新实验总览与 Agent 循环前沿</h1>
+  <p class="lead">本页合并了原实验介绍与 Agent 循环监控页，已移除 11 月上中旬过旧、无效果或琐碎的早期实验记录，聚焦当前提交基线 <b>v30 (33.24048)</b>、11 月 26 日结构性证伪（ID-0143 / ID-0144）、12 月 1 日全榜快照（4,007 队）以及 12 月 1–2 日四组核心诊断与基础设施探针。</p>
 </header>
+<nav class="shelf-navigation" aria-label="书籍导航">
+  <a class="close-book" href="../?close=quantum26">‹ 合上书</a>
+  <a href="field-study.html">进阶讲解</a>
+  <button id="theme-btn" type="button">☀ 浅色</button>
+</nav>
 
-<div class="wrap" id="top">
-  <section class="hero">
-    <p class="eyebrow">KAGGLE · VERIFIABLE QUANTUM CIRCUIT COMPILATION · STATUS 2026-12-02</p>
-    <h1>最新实验总览与 Agent 循环前沿</h1>
-    <p class="lead">本页合并了原实验介绍与 Agent 循环监控页，已移除 11 月上中旬过旧、无效果或琐碎的早期实验记录，聚焦当前提交基线 <b>v30 (33.24048)</b>、11 月 26 日结构性证伪（ID-0143 / ID-0144）、12 月 1 日全榜快照（4,007 队）以及 12 月 1–2 日四组核心诊断与基础设施探针。</p>
-    <div class="kpis">
+<div class="book-layout">
+  <nav class="toc" aria-label="目录">
+    <details open>
+      <summary>目录</summary>
+      <div class="toc-links">
+        <a href="#scores">得分曲线</a>
+        <a href="#tasks">三任务现状</a>
+        <a href="#latest">最新实验</a>
+        <a href="#kills">结构性证伪</a>
+        <a href="#loop">Agent 循环</a>
+        <a href="#next">下一步</a>
+      </div>
+    </details>
+  </nav>
+  <main class="book-content">
+    <div class="book-intro kpis">
       <div class="kpi hl"><span>当前提交 v30（11-25）</span><strong>33.24048</strong><small>12-01 全榜第 1,135 / 4,007 名</small></div>
       <div class="kpi"><span>公开前沿集合（12-01）</span><strong>33.40293</strong><small>第 75–192 名（~116 队并列，重采涨 ~1,000 名）</small></div>
       <div class="kpi"><span>前 20 / 榜首（12-01）</span><strong>33.47 / 35.05</strong><small>金牌线 ~33.479（第 18）· 榜首 35.04794</small></div>
       <div class="kpi"><span>想法账本总计</span><strong>150 个想法</strong><small>40 验证 · 81 证伪 · 29 待推进 + 4 组 12 月探针</small></div>
     </div>
-  </section>
 
   <!-- 01 -->
   <section class="block" id="scores">
@@ -299,6 +273,7 @@ footer{margin-top:20px;padding:14px 4px;display:flex;justify-content:space-betwe
     <span>quantum26 · experiment.html（纯中文精简版 · 2026-12-02）</span>
     <span><a href="field-study.html">前往：进阶讲解与提分指南 →</a></span>
   </footer>
+  </main>
 </div>
 
 <div class="tip" id="tip"></div>

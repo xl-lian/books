@@ -1,15 +1,231 @@
+/* The five competition pages use the reading grid and accent colors from theme.css. */
+:root {
+  --serif: Georgia, "Iowan Old Style", "Songti SC", "Noto Serif CJK SC", serif;
+  --sans: system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --amber: #ceba96;
+
+  /* Bind the existing figures, tables and interactive controls to the book palette. */
+  --bg: var(--background);
+  --ink: var(--text);
+  --ink2: var(--secondary);
+  --ink-2: var(--secondary);
+  --ink3: var(--muted);
+  --ink-3: var(--muted);
+  --line: var(--border);
+  --paper: var(--surface);
+  --soft: var(--surface-raised);
+  --surface2: var(--surface-raised);
+  --surface-2: var(--surface-raised);
+  --soft2: var(--border);
+  --neutral-bg: var(--surface-raised);
+  --code-bg: var(--background);
+  --peak: var(--muted);
+  --accent: var(--blue);
+  --accent2: var(--coral);
+  --on-accent: var(--background);
+  --good: var(--sage);
+  --sage-deep: var(--sage);
+  --bad: var(--coral);
+  --warn: var(--amber);
+  --violet: var(--purple);
+  --accent-soft: color-mix(in srgb, var(--blue) 12%, var(--surface));
+  --sage-pale: color-mix(in srgb, var(--sage) 10%, var(--surface));
+  --coral-pale: color-mix(in srgb, var(--coral) 10%, var(--surface));
+  --shadow: none;
+}
+
+@media screen {
+  :root {
+    --background: #101012;
+    --navigation: #141416;
+    --surface: #19191c;
+    --surface-raised: #222225;
+    --border: #37373b;
+  }
+  :root[data-theme="light"] {
+    color-scheme: light;
+    --background: #f6f5f3;
+    --navigation: #eeedeb;
+    --surface: #fff;
+    --surface-raised: #f1f0ee;
+    --border: #d5d3d0;
+    --text: #242424;
+    --secondary: #484848;
+    --muted: #606060;
+    --blue: #425e6f;
+    --coral: #8b5046;
+    --sage: #4e6343;
+    --purple: #6b547d;
+    --amber: #785d2d;
+  }
+}
+
+html { scroll-padding-top: 4rem; }
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--text);
+  font: 17px/1.75 var(--serif);
+  -webkit-font-smoothing: antialiased;
+}
+.book-cover {
+  padding: clamp(40px, 6vw, 72px) 24px clamp(32px, 4vw, 52px);
+  text-align: center;
+  border-bottom: 1px solid var(--border);
+}
+.book-cover .eyebrow, .book-content :is(.kicker, .sec-h .eyebrow, .partHead .num) {
+  display: block;
+  margin: 0 0 8px;
+  color: var(--sage);
+  font: 600 12px/1.5 var(--sans);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.book-cover .eyebrow { color: var(--coral); }
+.book-cover h1 {
+  max-width: 30em;
+  margin: 12px auto 16px;
+  font: 600 clamp(30px, 4.2vw, 48px)/1.25 var(--serif);
+  text-wrap: balance;
+}
+.book-cover h1 em { font-style: normal; }
+.book-cover :is(.lead, .lede) {
+  max-width: 52em;
+  margin: 0 auto;
+  color: var(--secondary);
+  font-size: 17px;
+  text-wrap: pretty;
+}
+.book-cover a, .book-content a:not([class]) { color: var(--blue); }
+
 .shelf-navigation {
-  box-sizing: border-box;
+  position: sticky;
+  top: 0;
+  z-index: 40;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: .25rem 1rem;
-  padding: .5rem max(1rem, 5vw);
-  background: #242426;
-  border-bottom: 1px solid #4a474d;
-  font: 500 14px/1.5 system-ui, sans-serif;
+  gap: 8px 16px;
+  padding: 8px max(16px, 3vw);
+  border-bottom: 1px solid var(--border);
+  background: var(--navigation);
+  font: 500 14px/1.4 var(--sans);
 }
-.shelf-navigation a { display: inline-block; color: #a6bac5; padding: .3em 0; text-decoration: none; }
-.shelf-navigation a.close-book { color: #d4a09a; margin-right: auto; }
-.shelf-navigation a:hover, .shelf-navigation a:focus-visible { text-decoration: underline; }
-@media print { .shelf-navigation { display: none; } }
+.shelf-navigation a { color: var(--blue); text-decoration: none; }
+.shelf-navigation a:hover { text-decoration: underline; }
+.shelf-navigation .close-book { color: var(--coral); }
+.shelf-navigation button {
+  padding: 5px 12px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  cursor: pointer;
+  font: inherit;
+}
+.shelf-navigation button:hover { border-color: var(--blue); }
+.shelf-navigation .lang { display: flex; gap: 6px; border: 0; }
+.shelf-navigation button[aria-pressed="true"] {
+  color: var(--background);
+  border-color: var(--blue);
+  background: var(--blue);
+}
+
+.toc {
+  position: sticky;
+  top: 3.5rem;
+  align-self: start;
+  max-height: calc(100vh - 4rem);
+  overflow: auto;
+  padding: 24px clamp(16px, 2vw, 30px);
+  font: 14px/1.5 var(--sans);
+}
+.toc summary {
+  color: var(--text);
+  padding: 4px 0;
+  font-weight: 600;
+  cursor: pointer;
+}
+.toc details[open] > summary { margin-bottom: 10px; }
+.toc a {
+  display: flex;
+  align-items: baseline;
+  gap: .5em;
+  padding: 6px 10px;
+  border-left: 2px solid transparent;
+  color: var(--muted);
+  text-decoration: none;
+}
+.toc a:is(:hover, :focus-visible, .on, .active) {
+  color: var(--blue);
+  border-left-color: var(--blue);
+  background: var(--surface);
+}
+html:lang(en) .toc summary [lang="zh"],
+html:lang(zh) .toc summary [lang="en"] { display: none; }
+
+.book-content { padding: 24px 0 80px; }
+.book-intro, .book-content > section {
+  padding: clamp(18px, 3vw, 40px);
+  margin: 0 0 32px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+}
+.book-intro :is(.kpis, .prereq-bar):first-child { margin-top: 0; }
+.book-content h2 {
+  margin: 0 0 14px;
+  font: 600 clamp(23px, 2.6vw, 30px)/1.3 var(--serif);
+  text-wrap: balance;
+}
+.book-content :is(.partIntro, .sec-h p, .card-sec > .summary, .block > .sub) {
+  margin: 0 0 20px;
+  max-width: none;
+  color: var(--secondary);
+  font: inherit;
+}
+.book-content :is(.card-sec > h3, .sec > h3, .sub-h) {
+  margin: 28px 0 10px;
+  color: var(--blue);
+  font: 600 21px/1.4 var(--serif);
+}
+.book-content :is(.mini p, .card > ul, .adv-card > ul, .step p, .take p, .diff p) {
+  font-size: 15px;
+  line-height: 1.7;
+}
+.book-content table { font: 14px/1.55 var(--sans); }
+.book-content th { color: var(--muted); background: var(--surface-raised); }
+.book-content .card, .book-content .adv-card { min-width: 0; }
+.book-content :where(.card, .adv-card, .kpi, .lb, .step .box, .chart, .heroSpec) {
+  background: var(--background);
+}
+.book-content footer {
+  padding: 20px 0;
+  margin-top: 24px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font: 13px/1.6 var(--sans);
+}
+
+@media screen and (max-width: 980px) {
+  .toc {
+    position: static;
+    max-height: none;
+    padding: 12px 18px;
+    border-bottom: 1px solid var(--border);
+    background: var(--navigation);
+  }
+  .book-content { padding: 18px 16px 56px; }
+}
+@media (max-width: 540px) {
+  .book-cover { padding-inline: 18px; }
+  .book-cover :is(.lead, .lede) { text-align: start; }
+  .book-intro, .book-content > section { margin-bottom: 20px; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+@media print {
+  .shelf-navigation, .toc, .top-progress { display: none; }
+  .book-cover, .book-content { padding: 0; }
+  .book-intro, .book-content > section { border: 0; padding: 0; }
+}
